@@ -33,3 +33,6 @@ header img{border:0}
  html{cursor:url("images/nail.png") 0 0,auto}
  a,button{cursor:url("images/nail-active.png") 0 0,pointer}
 }
+.downloads{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.downloads a:not(.download){font-size:.92rem}
+.downloads .download{max-width:100%;text-align:center;padding-inline:clamp(12px,2vw,28px)}

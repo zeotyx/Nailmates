@@ -6,21 +6,26 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-0.21.1-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
 ## Before you download
 
-Each player needs a copy of **Hollow Knight 1.5.78.11833** for Windows and an internet connection. The installer downloads Modding API 77, HKMP 2.4.3 and HkmpPouch 2.0.0r automatically. Use the same public preview on both computers. The mod uses a hosted relay. No port forwarding or VPN is needed.
+Each player needs a copy of **Hollow Knight 1.5.78.11833** on Steam and an internet connection. The installer downloads Modding API 77, HKMP 2.4.3 and HkmpPouch 2.0.0r automatically. Use the same public preview on both computers. The mod uses a hosted relay. No port forwarding or VPN is needed.
 
 | Platform | Status |
 | --- | --- |
 | Windows PC, Steam game build | Primary target. Native Windows verification pending |
 | Linux running the Windows game through Wine | Previous development build tested with two clients. Public preview pending full gameplay testing |
-| Native Linux, macOS, consoles, other game versions | Unsupported in this release |
+| Native Linux x86-64 | GTK installer available. Native gameplay testing pending |
+| macOS, consoles, other game versions | Unsupported in this release |
 
 ## Install
+
+**Linux x86-64** — Extract the Linux archive and open **Nailmates**. Requires Python 3, GTK 3 and PyGObject. Select **Install Nailmates** or **Check and install**. The launcher detects Proton or native Steam files and adds itself to the Games menu after success. Existing custom builds are preserved.
+
+**Windows**
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
 2. Run [Nailmates-Setup-0.21.1-SilverCursor.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe) and click **Install Nailmates**. No separate mod manager is required.
