@@ -67,8 +67,10 @@ def package(key):
     return zipfile.ZipFile(io.BytesIO(data))
 
 
+NATIVE = ("hollow_knight.x86_64","hollow_knight","Hollow Knight.x86_64")
+
 def game_type(root):
-    native = any((root / n).is_file() for n in ("hollow_knight.x86_64","hollow_knight","Hollow Knight.x86_64"))
+    native = any((root / n).is_file() for n in NATIVE)
     proton = (root / "hollow_knight.exe").is_file()
     if native and proton:
         raise ValueError("Mixed native and Proton files. Verify your Steam installation first.")
@@ -77,11 +79,55 @@ def game_type(root):
     return "linux" if native else "windows"
 
 
+def launch(root):
+    if not root or not root.is_absolute() or not root.is_dir():
+        raise ValueError("Saved game folder is missing. Open Nailmates and choose your modded folder.")
+    platform = game_type(root)
+    managed = root/"hollow_knight_Data/Managed"
+    required = [MOD,"Mods/HKMP/HKMP.dll","Mods/HkmpPouch/HkmpPouch.dll","Assembly-CSharp.dll"]
+    for name in required:
+        path = managed/name
+        if not path.is_file() or path.read_bytes()[:2] != b"MZ":
+            raise ValueError("Missing or invalid "+name+". Run Check and install first.")
+    if b"SharedBoss" not in (managed/MOD).read_bytes() or b"Modding" not in (managed/"Assembly-CSharp.dll").read_bytes():
+        raise ValueError("Nailmates or Modding API is missing. Run Check and install first.")
+    env = os.environ.copy()
+    if platform=="linux":
+        exe = next(root/n for n in NATIVE if (root/n).is_file())
+        cmd = [str(exe)]
+    else:
+        exe = root/"hollow_knight.exe"
+        apps = root.parent.parent
+        compat = apps/"compatdata/367520"
+        wine = shutil.which("wine")
+        if wine:
+            # Keep Wine separate from Steam's managed Proton prefix.
+            prefix = Path(env.get("WINEPREFIX") or APP/"wine")
+            env["WINEPREFIX"] = str(prefix)
+            cmd = [wine,str(exe)]
+        elif apps.name=="steamapps" and (compat/"pfx").is_dir():
+            # Match the runtime Steam recorded for this library and prefix.
+            config = compat/"config_info"
+            lines = config.read_text().splitlines() if config.exists() else []
+            candidates = [Path(s.split("/files/")[0])/"proton" for s in lines if "/files/" in s and s.startswith("/")]
+            proton = next((p for p in candidates if p.is_file() and os.access(p,os.X_OK)),None)
+            if not proton:
+                raise ValueError("Matching Proton runtime missing. Start this copy once in Steam to set up Proton.")
+            env.update(STEAM_COMPAT_DATA_PATH=str(compat),STEAM_COMPAT_CLIENT_INSTALL_PATH=str(proton.parents[2]),
+                       STEAM_COMPAT_INSTALL_PATH=str(root),SteamAppId="367520",SteamGameId="367520")
+            cmd = [str(proton),"run",str(exe)]
+        else:
+            raise ValueError("Install Wine or initialize this game's Proton prefix in Steam.")
+    APP.mkdir(parents=True,exist_ok=True)
+    with (APP/"launch.log").open("a") as log:
+        print("Launching",exe,file=log,flush=True)
+        return subprocess.Popen(cmd,cwd=root,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+
+
 def find():
     if (APP/"game").exists():
         root = Path((APP/"game").read_text())
-        if root.is_dir():
-            return root
+        return root
     for steam in (DATA/"Steam", HOME/".steam/steam", HOME/".var/app/com.valvesoftware.Steam/.local/share/Steam"):
         vdf = steam/"steamapps/libraryfolders.vdf"
         paths = re.findall(r'"path"\s+"([^"]+)"', vdf.read_text()) if vdf.exists() else []
@@ -115,7 +161,7 @@ Actions=Play;
 
 [Desktop Action Play]
 Name=Play Hollow Knight
-Exec=xdg-open steam://rungameid/367520
+Exec="{exe}" --play
 """.encode())
 
 
@@ -281,7 +327,7 @@ def gui():
         setup.set_sensitive(bool(root))
         setup.set_label("Check and install" if ready else "Install Nailmates")
         if ready and ENTRY.exists():
-            status.set_text("Nailmates is installed. Launch the game through Steam.")
+            status.set_text("Play opens this folder with Wine using a separate save profile." if kind=="windows" and shutil.which("wine") else "Play opens the modded folder shown above.")
 
     def choose(_):
         nonlocal root
@@ -315,7 +361,19 @@ def gui():
     button("Choose folder",58,319,254,choose)
     button("Steam versions",368,319,254,lambda _:subprocess.Popen(["xdg-open","steam://gameproperties/367520/betas"]))
     setup = button("Install Nailmates",58,402,254,start)
-    play = button("Play Hollow Knight",368,402,254,lambda _:subprocess.Popen(["xdg-open","steam://rungameid/367520"]))
+    def play_selected(_):
+        try:
+            process = launch(root)
+            status.set_text("Starting Hollow Knight from the selected folder…")
+            def check():
+                if process.poll() is not None and process.returncode:
+                    status.set_text("Launch failed. See "+str(APP/"launch.log"))
+                else:
+                    status.set_text("Game started from the selected folder.")
+            GLib.timeout_add_seconds(6,check)
+        except (OSError,ValueError) as error:
+            status.set_text(str(error))
+    play = button("Play Hollow Knight",368,402,254,play_selected)
     refresh()
     win.connect("destroy",Gtk.main_quit)
     win.show_all()
@@ -336,7 +394,20 @@ def gui():
 
 
 if __name__=="__main__":
-    if "--install" in sys.argv:
+    if "--play" in sys.argv:
+        try:
+            result = launch(find()).wait()
+            if result:
+                raise ValueError("Game exited with an error. Check "+str(APP/"launch.log"))
+        except (ValueError,OSError) as exc:
+            import gi
+            gi.require_version("Gtk","3.0")
+            from gi.repository import Gtk
+            alert = Gtk.MessageDialog(text=str(exc),buttons=Gtk.ButtonsType.OK)
+            alert.run()
+            alert.destroy()
+            sys.exit(1)
+    elif "--install" in sys.argv:
         print(run(Path(sys.argv[2]).resolve()))
     else:
         try:

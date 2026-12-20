@@ -6,7 +6,7 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-0.21.1-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-0.21.1-Linux-x86_64-r2.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
@@ -24,6 +24,8 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833** on Steam and an inter
 ## Install
 
 **Linux x86-64** — Extract the Linux archive and open **Nailmates**. Requires Python 3, GTK 3 and PyGObject. Select **Install Nailmates** or **Check and install**. The launcher detects Proton or native Steam files and adds itself to the Games menu after success. Existing custom builds are preserved.
+
+Linux launcher revision 2 opens the selected modded folder directly. Choose the folder and run **Check and install** to save it for the Games menu. Windows game files use Wine when installed (separate saves unless WINEPREFIX is set), otherwise the matching Steam Proton prefix. Native Linux executables launch directly. Steam overlay and cloud sync are not guaranteed.
 
 **Windows**
 
