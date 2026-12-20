@@ -6,7 +6,7 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-0.21.1-Linux-x86_64-r2.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-0.21.1-Linux-x86_64-r3.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-SilverCursor.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
@@ -25,7 +25,7 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833** on Steam and an inter
 
 **Linux x86-64** — Extract the Linux archive and open **Nailmates**. Requires Python 3, GTK 3 and PyGObject. Select **Install Nailmates** or **Check and install**. The launcher detects Proton or native Steam files and adds itself to the Games menu after success. Existing custom builds are preserved.
 
-Linux launcher revision 2 opens the selected modded folder directly. Choose the folder and run **Check and install** to save it for the Games menu. Windows game files use Wine when installed (separate saves unless WINEPREFIX is set), otherwise the matching Steam Proton prefix. Native Linux executables launch directly. Steam overlay and cloud sync are not guaranteed.
+Linux launcher revision 3 uses the Steam client that manages your selected library, including standard and Flatpak Steam. To upgrade, extract the new archive, open Nailmates, choose the modded folder and select **Check and install**. Both Play buttons use the saved library after installation. If ownership is unclear, the launcher stops and asks you to check Steam Storage. Steam handles Proton for Windows game files.
 
 **Windows**
 

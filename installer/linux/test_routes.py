@@ -42,3 +42,35 @@ with tempfile.TemporaryDirectory() as temp:
             continue
         raise AssertionError("Unexpected fallback")
     print("Missing game and missing mod refused")
+    library = home/".local/share/Steam/steamapps"
+    steamgame = library/"common/Hollow Knight"
+    steamgame.mkdir(parents=True)
+    (library/"appmanifest_367520.acf").write_text('"installdir" "Hollow Knight"')
+    (library/"libraryfolders.vdf").write_text(f'"path" "{library.parent}"')
+    route = module["steam_command"]
+    route.__globals__["HOME"] = home
+    assert route(steamgame)==["steam","-applaunch","367520"]
+    flat = home/".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps"
+    shutil.copytree(library,flat)
+    (flat/"libraryfolders.vdf").write_text(f'"path" "{flat.parent}"')
+    assert route(flat/"common/Hollow Knight")==["flatpak","run","com.valvesoftware.Steam","-applaunch","367520"]
+    print("Both Steam clients routed independently")
+    (flat/"libraryfolders.vdf").write_text(f'"path" "{library.parent}"')
+    assert route(flat/"common/Hollow Knight")[0]=="flatpak"
+    external = home/"External Drive/steamapps"
+    shutil.copytree(library,external)
+    (library/"libraryfolders.vdf").write_text(f'"path" "{external.parent}"')
+    try:
+        route(external/"common/Hollow Knight")
+        raise AssertionError("Multiple copies in one client accepted")
+    except ValueError:
+        pass
+    (library/"appmanifest_367520.acf").unlink()
+    assert route(external/"common/Hollow Knight")[0]=="steam"
+    (flat/"libraryfolders.vdf").write_text(f'"path" "{external.parent}"')
+    try:
+        route(external/"common/Hollow Knight")
+        raise AssertionError("Ambiguous ownership accepted")
+    except ValueError:
+        pass
+    print("Flatpak sandbox paths, external library and ambiguous installs passed")

@@ -79,6 +79,52 @@ def game_type(root):
     return "linux" if native else "windows"
 
 
+def steam_clients():
+    system = HOME/".local/share/Steam"
+    flat = HOME/".var/app/com.valvesoftware.Steam/.local/share/Steam"
+    clients = {}
+    for client, command in [(system, ["steam"]), (HOME/".steam/steam", ["steam"]),
+                            (flat, ["flatpak","run","com.valvesoftware.Steam"])]:
+        client = client.resolve()
+        index = client/"steamapps/libraryfolders.vdf"
+        if not index.is_file():
+            continue
+        paths = re.findall(r'"path"\s+"([^"]+)"',index.read_text())
+        # Flatpak may record its private Steam directory under the sandbox path.
+        libraries = {client}
+        for path in paths:
+            library = Path(path).resolve()
+            if client == flat.resolve() and library == system.resolve():
+                library = client
+            libraries.add(library)
+        clients[client] = (command, sorted(libraries))
+    return clients.values()
+
+
+def steam_command(root):
+    root = root.resolve()
+    apps = root.parent.parent
+    if apps.name != "steamapps" or root.parent.name != "common":
+        return None
+    manifest = apps/"appmanifest_367520.acf"
+    if not manifest.is_file():
+        raise ValueError("No Steam manifest for this folder. Check the selected library.")
+    info = manifest.read_text()
+    if not re.search(r'"installdir"\s+"'+re.escape(root.name)+r'"', info):
+        raise ValueError("This folder does not match the Steam installation.")
+    owners = []
+    for command, libraries in steam_clients():
+        registered = [lib/"steamapps" for lib in libraries
+                      if (lib/"steamapps/appmanifest_367520.acf").is_file()]
+        if apps in registered:
+            if len(registered) != 1:
+                raise ValueError("Multiple Hollow Knight copies in one Steam client. Check Steam Storage.")
+            owners.append(command)
+    if len(owners)!=1:
+        raise ValueError("Cannot identify a unique Steam client for this library. Check Steam Storage.")
+    return owners[0]+["-applaunch","367520"]
+
+
 def launch(root):
     if not root or not root.is_absolute() or not root.is_dir():
         raise ValueError("Saved game folder is missing. Open Nailmates and choose your modded folder.")
@@ -92,32 +138,19 @@ def launch(root):
     if b"SharedBoss" not in (managed/MOD).read_bytes() or b"Modding" not in (managed/"Assembly-CSharp.dll").read_bytes():
         raise ValueError("Nailmates or Modding API is missing. Run Check and install first.")
     env = os.environ.copy()
-    if platform=="linux":
+    cmd = steam_command(root)
+    if cmd:
+        exe = root/"hollow_knight.exe" if platform=="windows" else next(root/n for n in NATIVE if (root/n).is_file())
+    elif platform=="linux":
         exe = next(root/n for n in NATIVE if (root/n).is_file())
         cmd = [str(exe)]
     else:
         exe = root/"hollow_knight.exe"
-        apps = root.parent.parent
-        compat = apps/"compatdata/367520"
         wine = shutil.which("wine")
-        if wine:
-            # Keep Wine separate from Steam's managed Proton prefix.
-            prefix = Path(env.get("WINEPREFIX") or APP/"wine")
-            env["WINEPREFIX"] = str(prefix)
-            cmd = [wine,str(exe)]
-        elif apps.name=="steamapps" and (compat/"pfx").is_dir():
-            # Match the runtime Steam recorded for this library and prefix.
-            config = compat/"config_info"
-            lines = config.read_text().splitlines() if config.exists() else []
-            candidates = [Path(s.split("/files/")[0])/"proton" for s in lines if "/files/" in s and s.startswith("/")]
-            proton = next((p for p in candidates if p.is_file() and os.access(p,os.X_OK)),None)
-            if not proton:
-                raise ValueError("Matching Proton runtime missing. Start this copy once in Steam to set up Proton.")
-            env.update(STEAM_COMPAT_DATA_PATH=str(compat),STEAM_COMPAT_CLIENT_INSTALL_PATH=str(proton.parents[2]),
-                       STEAM_COMPAT_INSTALL_PATH=str(root),SteamAppId="367520",SteamGameId="367520")
-            cmd = [str(proton),"run",str(exe)]
-        else:
-            raise ValueError("Install Wine or initialize this game's Proton prefix in Steam.")
+        if not wine:
+            raise ValueError("Standalone Windows copies require Wine.")
+        env.setdefault("WINEPREFIX",str(APP/"wine"))
+        cmd = [wine,str(exe)]
     APP.mkdir(parents=True,exist_ok=True)
     with (APP/"launch.log").open("a") as log:
         print("Launching",exe,file=log,flush=True)
@@ -128,13 +161,14 @@ def find():
     if (APP/"game").exists():
         root = Path((APP/"game").read_text())
         return root
-    for steam in (DATA/"Steam", HOME/".steam/steam", HOME/".var/app/com.valvesoftware.Steam/.local/share/Steam"):
-        vdf = steam/"steamapps/libraryfolders.vdf"
-        paths = re.findall(r'"path"\s+"([^"]+)"', vdf.read_text()) if vdf.exists() else []
-        for library in [steam, *map(Path, paths)]:
+    games = []
+    for _, libraries in steam_clients():
+        for library in libraries:
             root = library/"steamapps/common/Hollow Knight"
             if root.is_dir():
-                return root
+                games.append(root)
+    if games:
+        return next((g for g in games if (g/"hollow_knight_Data/Managed"/MOD).is_file()),games[0])
     return None
 
 
@@ -327,7 +361,7 @@ def gui():
         setup.set_sensitive(bool(root))
         setup.set_label("Check and install" if ready else "Install Nailmates")
         if ready and ENTRY.exists():
-            status.set_text("Play opens this folder with Wine using a separate save profile." if kind=="windows" and shutil.which("wine") else "Play opens the modded folder shown above.")
+            status.set_text("Play opens this game through its Steam library." if root.parent.parent.name=="steamapps" else "Play opens the modded folder shown above.")
 
     def choose(_):
         nonlocal root
@@ -369,7 +403,7 @@ def gui():
                 if process.poll() is not None and process.returncode:
                     status.set_text("Launch failed. See "+str(APP/"launch.log"))
                 else:
-                    status.set_text("Game started from the selected folder.")
+                    status.set_text("Launch requested for the selected folder.")
             GLib.timeout_add_seconds(6,check)
         except (OSError,ValueError) as error:
             status.set_text(str(error))
