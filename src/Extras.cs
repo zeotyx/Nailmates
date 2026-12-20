@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
  readonly KeyCode[] keys19=new KeyCode[10+extra22.Length];
  static string Plain(string s,int n){string r="";foreach(char c in s??"")if(c>=' '&&c<='~'&&c!='|'&&c!='<'&&c!='>'&&r.Length<n)r+=c;return r;}
  void All19(string s){if(Connected)try{pipe.Broadcast("social19",token+"|"+s,false,true);}catch(InvalidOperationException){}}
- void Clear19(){allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
+ void Clear19(){EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
  void Save19(){
  SavePrefs22();
  PlayerPrefs.SetInt("sb.accept",autoAccept?1:0);
@@ -26,12 +26,13 @@ public sealed partial class SharedBoss {
  bool Press19(int i)=>loaded19&&!book&&Input.GetKeyDown(keys19[i]);
  void Bind19(int i,KeyCode k){if(Array.IndexOf(keys19,k)>=0&&keys19[i]!=k)return;keys19[i]=k;PlayerPrefs.SetInt("sb.key"+i,(int)k);PlayerPrefs.Save();bind=-1;}
  void SendProfile(){
+ Send23();
  All19("version22|"+GetVersion());
  All19("profile|"+Plain(nick,14)+"|"+tint+"|"+flair+"|"+blade+"|"+charm+"|"+(linked?1:0)+"|"+(discover?1:0)+"|"+Plain(roomName,24)+"|"+Plain(objective,36));
  }
  void Read19(string[] a){
  if(!Connected)return;
- var p=PlayerData.instance;var h=HeroController.instance;string x=a[2];
+ var p=PlayerData.instance;var h=HeroController.instance;string x=a[2];Receive23(a);
  switch(a[1]){
  case "version22":version22=Plain(x,16);break;
  case "profile":
@@ -76,8 +77,8 @@ public sealed partial class SharedBoss {
  void Paint19(Vector3 w,int shade,int wings,string name){
  Vector2 c=ScreenAt(w);float u=Mathf.Abs(ScreenAt(w+Vector3.up).y-c.y);var dye=dyes[shade];
  if(!photo&&paired==0&&!resting&&name!=""){
- var box=new Rect(c.x-46,c.y-u*2-15,92,18);
- if(name==buddy&&Vector2.Distance(w,HeroController.instance.transform.position)<4)box.y-=20;
+ var box=new Rect(c.x-88,c.y-u*2-15,176,18);
+ if(name==Named23(buddy,peerTitle23)&&Vector2.Distance(w,HeroController.instance.transform.position)<4)box.y-=20;
  Stroke(new Vector2(box.x+10,box.yMax),new Vector2(box.xMax-10,box.yMax),1,dye);
  Label(box,name,14,dye);}
  if(!reduce22&&wings%2==1)for(int side=-1;side<=1;side+=2)for(int j=0;j<5;j++){
@@ -89,7 +90,7 @@ public sealed partial class SharedBoss {
  if(!hide22&&!book&&Connected&&Same&&!MenuActive()&&HeroController.instance&&Camera.main&&!MapOpen&&Event.current.type==EventType.Repaint){
  Vector3 me=HeroController.instance.transform.position, other=smooth22;
  if(!reduce22&&peerFlair>=2){int j=0;foreach(var w in tracks){var col=dyes[peerTint];col.a=++j*.05f;Stroke(ScreenAt(w),ScreenAt(w+Vector3.up*.08f),j*.42f,col);}}
- Paint19(me,tint,flair,nick);Paint19(other,peerTint,peerFlair,buddy);
+ Paint19(me,tint,flair,Named23(nick,title23));Paint19(other,peerTint,peerFlair,Named23(buddy,peerTitle23));
  if(flashEnd>Time.time||chargeEnd>Time.time){var a=ScreenAt(me);var b=ScreenAt(other);var point=Vector2.Lerp(a,b,Mathf.PingPong(Time.time*3,1));Stroke(a,b,2,dyes[1]);Stroke(point,point,8,Color.white);}
  if(wardEnd>Time.time){var c=ScreenAt(me);for(int j=0;j<32;j++){float z=j*Mathf.PI/16;Stroke(c+new Vector2(Mathf.Cos(z),Mathf.Sin(z))*22,c+new Vector2(Mathf.Cos(z+.2f),Mathf.Sin(z+.2f))*22,2,dyes[3]);}}
  }
@@ -112,7 +113,7 @@ public sealed partial class SharedBoss {
  case 1:
  nick=Edit(0,nick,14);if(B(1,"Name   "+new[]{"Silver","Frost","Rose","Amber"}[tint]))tint=(tint+1)%4;
  if(B(2,new[]{"No effects","Wings","Trail","Wings and trail"}[flair]))flair=(flair+1)%4;
- if(B(3,"Nail   "+new[]{"Original","Frost","Rose","Amber"}[blade]))blade=(blade+1)%4;
+ if(B(3,"Nail   "+(custom23?"Custom":new[]{"Original","Frost","Rose","Amber"}[blade]))){custom23=false;blade=(blade+1)%4;}
  for(int i=0;i<labels.Length;i++){if(i>0&&!sheets[i])LoadSheet(i);PreviewSkin(R(61+114*i,218,94,49),i);if(ActionButton(R(46+120*i,265,120,30),labels[i],s*.65f))Choose(i);}
  if(B(6,"Match host   "+OnOff(linked)))linked=!linked;break;
  case 2:

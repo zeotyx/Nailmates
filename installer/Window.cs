@@ -93,7 +93,7 @@ partial class Setup {
   Func<string,string,string> t=(en,cs)=>lang.SelectedIndex==1?cs:en;
   Action draw=()=>{
    label.Text=t("Version","Verze");motion.Text=t("Motion","Animace");
-   auto.Text=t("Automatically download the latest 0.22.x when installing","Při instalaci automaticky stáhnout nejnovější verzi 0.22.x");
+   auto.Text=t("Automatically download the latest 0.23.x when installing","Při instalaci automaticky stáhnout nejnovější verzi 0.23.x");
    diag.Text=t("Check files","Kontrola");relay.Text=t("Test relay","Test spojení");guide.Text=help?t("Open Steam","Otevřít Steam"):t("Version guide","Změna verze");
    remove.Text=t("Uninstall","Odinstalovat");launch.Text=t("Launch game","Spustit hru");install.Text=t("Install Nailmates","Instalovat Nailmates");
    info.Text=help?t("Steam → Library → Hollow Knight → Properties → Game Versions & Betas.\nSelect 1.5.78.11833 (Previous version). Wait for the download, then retry installation.","Steam → Knihovna → Hollow Knight → Vlastnosti → Beta verze.\nVyberte 1.5.78.11833 a po dokončení stahování opakujte instalaci."):

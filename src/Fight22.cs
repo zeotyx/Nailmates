@@ -18,7 +18,7 @@ public sealed partial class SharedBoss {
                     yield return null;
             }finally{waiting22=false;}
         }
-        if(arena)yield return orig(arena);
+        if(arena){Begin23(arena);yield return orig(arena);}
     }
     bool wait22=true;
     void Repair22(){

@@ -216,9 +216,10 @@ public sealed partial class SharedBoss {
         if(!hide22)SocialDraw();
         float s=Mathf.Clamp(Screen.height/800f,.72f,1.5f);
         if(!hide22&&!MenuActive() && Fresh){
+            float scale=s;s*=sizes23[scale23]*.01f;
             Rect r=new Rect(hudPlace22==1?12*s:Screen.width-228*s,hudPlace22==2?Screen.height-84*s:20*s,216*s,42*s);
             GUI.DrawTexture(r,BarImage("button"));
-            if(remoteDown!=0)DownBadge(r,s);else Masks(r);
+            if(remoteDown!=0)DownBadge(r,s);else Masks(r);s=scale;
         }
         if(MapOpen && Fresh){
             var r=new Rect(Screen.width*.5f-146*s,Screen.height-90*s,292*s,43*s);
@@ -234,7 +235,7 @@ public sealed partial class SharedBoss {
     bool finishing,recovering;
     float stable;
     void Retry(){
-        if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=5){Leave("Room closed");return;}
+        inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=5){Leave("Room closed");return;}
         string key=link.code;bool hosting=link.host;
         if(hosting && Hosting && Connected){
             link.Dispose();link=null;heard=-100;stable=0;

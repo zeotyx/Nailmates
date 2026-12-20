@@ -16,7 +16,7 @@ partial class Setup {
  }
  static void Fetch(Dictionary<string,byte[]> files,string url,string expected,params string[] names){
   using(var client=new WebClient()){
-   client.Headers[HttpRequestHeader.UserAgent]="Nailmates-Installer/0.22";
+   client.Headers[HttpRequestHeader.UserAgent]="Nailmates-Installer/0.23";
    var bytes=Download(client,url,names[0]);
    if(Digest(bytes)!=expected)throw new InvalidDataException("Download verification failed for "+names[0]+". No game files changed.");
    using(var zip=new ZipArchive(new MemoryStream(bytes),ZipArchiveMode.Read)){

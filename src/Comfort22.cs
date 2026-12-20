@@ -9,6 +9,7 @@ public sealed partial class SharedBoss {
     string lastBuddy22="";
     string priorRoom22="";
     void RestorePrefs22(){
+        ReadPrefs23();
         int v=PlayerPrefs.GetInt("nm.display",0);
         text22=(v&15)%3;hudPlace22=(v&15)/3%3;contrast22=(v&16)!=0;reduce22=(v&32)!=0;hide22=(v&64)!=0;
         hints22=(v&128)==0;wait22=(v&256)==0;
@@ -17,6 +18,7 @@ public sealed partial class SharedBoss {
         if(remembered22!="")ReadRules(remembered22);
     }
     void SavePrefs22(){
+        WritePrefs23();
         PlayerPrefs.SetInt("nm.display",text22+3*hudPlace22+(contrast22?16:0)+(reduce22?32:0)+(hide22?64:0)+(hints22?0:128)+(wait22?0:256));
         if(Hosting||!Connected)PlayerPrefs.SetString("nm.rules",Rules());
         PlayerPrefs.Save();

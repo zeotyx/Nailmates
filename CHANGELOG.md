@@ -1,3 +1,9 @@
+## 0.23.0 • Adventure
+
+Open Adventure from the co-op menu to save three character looks, choose titles, adjust RGB nail colors, scale partner masks and view session history. Inventory summaries require opt-in each session. Godhome adds personal time goals, per-arena records and optional victory photos. Photos use a recent combat frame to avoid the white transition. Find them under Nailmates/Victories in the game's save directory.
+
+Install the same version on both computers. Public packages include the normal Knight. Boss sync is experimental.
+
 ## 0.22.3 • Absolute Radiance nail timing
 
 Install 0.22.3 on both computers. Both players now see Radiance’s nails and their hitboxes on a shared timeline, 175 ms behind the host simulation. Movement and input stay immediate. Each nail takes 10 bytes per snapshot, down from 14. Leaving the shared arena restores local behavior.

@@ -60,6 +60,7 @@ public sealed partial class SharedBoss {
     spectating=!Carried&&down!=0&&Same&&remoteDown==0&&c;
     if(spectating){var p=c.transform.position;c.transform.position=new Vector3(partnerPos.x,partnerPos.y,p.z);}
  }
+ int lastMasks23=-1;float pulse23;
  void Masks(Rect r){
     if(!mask){
         mask=new Texture2D(40,44,TextureFormat.RGBA32,false);
@@ -70,9 +71,11 @@ public sealed partial class SharedBoss {
             mask.SetPixel(x,y,face?(eye?Color.black:Color.white):Color.clear);
         }mask.Apply();
     }
+    if(lastMasks23!=hp+blue){pulse23=Now;lastMasks23=hp+blue;}
+    float pulse=reduce22?1:1+.16f*Mathf.Sin(Mathf.Clamp01((Now-pulse23)/.35f)*Mathf.PI);
     int n=Math.Min(24,maxHp+blue);float w=Mathf.Min(r.height*.57f,r.width*.69f/Math.Max(1,n));
     var old=GUI.color;
-    for(int i=0;i<n;i++){GUI.color=i>=maxHp?Color.cyan:i<hp?Color.white:new Color(.4f,.46f,.58f);GUI.DrawTexture(new Rect(r.center.x+(i-n*.5f)*w,r.center.y-w*.55f,w,w*1.1f),mask);}
+    for(int i=0;i<n;i++){GUI.color=i>=maxHp?Color.cyan:i<hp?Color.white:new Color(.4f,.46f,.58f);GUI.DrawTexture(new Rect(r.center.x+(i-n*.5f)*w,r.center.y-w*.55f*pulse,w,w*1.1f*pulse),mask);}
     GUI.color=old;
  }
  void Silver(float w,float y,float ratio){
@@ -157,7 +160,7 @@ public sealed partial class SharedBoss {
  float kickAt;
  int echo;
  void FinishKick(){
-    kickAt=0;if(!Hosting)return;listed=false;
+    inventory23=false;items23="";kickAt=0;if(!Hosting)return;listed=false;
     retryCode=RoomLink.Generate();retryHost=true;recovering=true;lastRetry=Now+.8f;
     var old=link;link=null;old?.Dispose();
     var sm=server.ServerApi.ServerManager;

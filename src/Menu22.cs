@@ -5,7 +5,7 @@ public sealed partial class SharedBoss {
     int keyPage22,undoIndex22=-1,choice22=-1;
     KeyCode undo22;
     readonly string[] actions22={"Wave","Bow","Laugh","Heart","Sit","Hug","Hold","Carry","Photo","Capture","Wheel","Ready","Travel","Menu","Ping","SOUL","Ward","Retry","Ride","Sleep"};
-    readonly string[] tabs22={"Party","Wardrobe","Combat","Journal","Controls","Friends","Room rules","Connection","Campaign","Journey","Display"};
+    readonly string[] tabs22={"Party","Wardrobe","Combat","Journal","Controls","Friends","Room rules","Connection","Campaign","Journey","Display","Adventure"};
     static readonly KeyCode[] extra22={KeyCode.Tab,KeyCode.R,KeyCode.T,KeyCode.F12,KeyCode.P,KeyCode.F7,KeyCode.F8,KeyCode.F9,KeyCode.B,KeyCode.N};
     void Capture22(int i,KeyCode k){
         if(k==KeyCode.Escape){bind=-1;return;}
@@ -48,6 +48,7 @@ public sealed partial class SharedBoss {
     void Hud22(){
         Alerts22();
         if(!Connected||!HeroController.instance||MenuActive()||photo)return;
+        Clock23();
         if(wheel22){
             var c=new Vector2(Screen.width,Screen.height)/2;
             float r=Mathf.Min(Screen.height*.28f,Screen.width*.32f,174);
@@ -74,7 +75,7 @@ public sealed partial class SharedBoss {
         Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-740*s)/2+x*s,(Screen.height-460*s)/2+y*s,w*s,h*s);
         GUI.depth=-100;Frame20(R(0,0,740,460),s);
         for(int i=0;i<tabs22.Length;i++){
-            var rect=R(25,32+i*31,166,30);
+            var rect=R(25,27+i*29,166,30);
             if(tab19==i)GUI.DrawTexture(rect,BarImage("button"));
             Label(rect,tabs22[i],17*s,i==tab19?Color.white:dyes[1]);
             if(GUI.Button(rect,GUIContent.none,GUIStyle.none)){tab19=i;bind=-1;GUI.FocusControl(null);}
@@ -83,7 +84,8 @@ public sealed partial class SharedBoss {
         Label(R(220,32,486,38),tabs22[tab19],25*s,Color.white);
         if(ActionButton(R(22,384,170,40),"Close   "+KeyText(keys19[13]),s*.76f)){Save19();book=false;bind=-1;}
         if(Now<noticeUntil)Label(R(205,404,520,26),notice,15*s,dyes[3]);
-        if(tab19==4){
+        if(tab19==11)AdventureMenu23(R,s);
+        else if(tab19==4){
             for(int j=0;j<6;j++){
                 int i=keyPage22*6+j;if(i>=actions22.Length)break;
                 if(ActionButton(R(214,79+j*43,365,40),actions22[i]+"     "+(bind==i?"Press key or pad":KeyText(keys19[i])),s*.83f))bind=i;

@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Diagnostics;
 
 partial class Setup {
- const string Current="0.22.3";
+ const string Current="0.23.0";
  static string Selected=Current;
  static bool Inspect;
  static Action<string,int> Report=delegate{};
@@ -103,7 +103,7 @@ partial class Setup {
    dynamic data=new JavaScriptSerializer().DeserializeObject(c.DownloadString("https://api.github.com/repos/zeotyx/Nailmates/releases"));
    foreach(dynamic item in data){
     string tag=item["tag_name"];
-    if(!Regex.IsMatch(tag,@"^v0\.22\.[0-9]{1,5}$"))continue;
+    if(!Regex.IsMatch(tag,@"^v0\.23\.[0-9]{1,5}$"))continue;
     var ver=tag.Substring(1);
     foreach(dynamic asset in item["assets"]){
      if(asset["name"]!="Nailmates-"+ver+".zip"||!asset.ContainsKey("digest"))continue;

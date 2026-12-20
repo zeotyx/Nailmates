@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.22.3";
+    public override string GetVersion() => "0.23.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -877,7 +877,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         pipe.OnRecieve += Receive;Modding.ModHooks.TakeHealthHook+=RescueHealth;
         var panel=new GameObject("SharedBoss.HKMP");
         UnityEngine.Object.DontDestroyOnLoad(panel);
-        panel.AddComponent<SharedBossPanel>().mod=this;
+        var runner=panel.AddComponent<SharedBossPanel>();runner.mod=this;runner.StartCoroutine(VictoryFrames());
         On.HealthManager.Die+=PracticeDeath22;
         On.HealthManager.TakeDamage += Hit;
         On.HeroController.TakeDamage += (orig,hero,source,side,amount,hazard)=>{
@@ -959,7 +959,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
 public class SharedBossPanel:MonoBehaviour {
     internal SharedBoss mod;
     void Update(){mod?.UpdateRoom();mod?.CoopUpdate();mod?.MenuActive();}
-    void OnDestroy(){mod?.Shutdown();}
+    void OnDestroy(){mod?.DiscardVictory();mod?.Shutdown();}
     void OnGUI(){mod?.Draw();}
     void LateUpdate(){mod?.Correct();mod?.Watch();mod?.PaintPoses();mod?.PairLate();mod?.Skins();mod?.PaintNails();}
     void FixedUpdate(){mod?.Correct();}

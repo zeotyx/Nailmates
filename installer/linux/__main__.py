@@ -242,7 +242,7 @@ def install(root, report=print):
         if p.name.lower() in ("hkmp.dll","hkmppouch.dll","sharedboss.dll","nailmates.dll") and str(p.relative_to(managed)) not in files:
             raise ValueError("Move this duplicate outside Mods first: "+str(p))
     changes = {}
-    known_public = {'33ab1f57806362b222d63f1826dc6a5ddad2791c97994a59cd86b8207613a9c7', 'cf6f9948ade076a7176f58cffdf90931fdddb1950090ada9edcee3df849633f4', '8b1360505650f70af8c5ddb14096af6d846ec945f302ac67db33c86f8d7a71fb', 'b8a7f1f91aa5c2a591b3e93d1ac2323aa161a0a1c0b4666a54cc8c8f4c6df940', '62a617b9b3082226441927722c386e2bb1a151ffca32f3b52928ca64f925a63b'}
+    known_public = {'d5a2295b4adefbbf6c1fa483df17356a3eb18b59b80c245521890d878b54bcfe', '33ab1f57806362b222d63f1826dc6a5ddad2791c97994a59cd86b8207613a9c7', 'cf6f9948ade076a7176f58cffdf90931fdddb1950090ada9edcee3df849633f4', '8b1360505650f70af8c5ddb14096af6d846ec945f302ac67db33c86f8d7a71fb', 'b8a7f1f91aa5c2a591b3e93d1ac2323aa161a0a1c0b4666a54cc8c8f4c6df940', '62a617b9b3082226441927722c386e2bb1a151ffca32f3b52928ca64f925a63b'}
     custom = False
     for name, data in files.items():
         dest = managed/name

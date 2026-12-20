@@ -8,6 +8,25 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
+## 0.23 Adventure
+
+Open the co-op menu with F12 or your assigned Menu key. Choose **Adventure** and use the arrows to switch pages. Close the menu to save preferences. Both players need 0.23 for the new multiplayer features.
+
+| Addition | Where to use it |
+|---|---|
+| 1. Character presets | Appearance saves three looks per device. Applying a look restores skin, name color, effects, title and nail settings. It turns off Match host. |
+| 2. Player titles | Appearance adds a title above your Knight and sends it to your partner. Choose None to remove it. |
+| 3. Custom nail color | Nail color has RGB sliders, a color preview and an optional cycle. Reduced motion keeps the tint static. |
+| 4. Partner HUD scaling | Party changes the partner panel to 85%, 100%, 115% or 130%. |
+| 5. Animated masks | Partner masks pulse briefly on a health change. Reduced motion disables the pulse. |
+| 6. Inventory sharing | Party offers a read-only summary of Geo, grubs, essence and Simple Keys. Sharing starts off and ends when you leave. |
+| 7. Session history | History stores the five most recent session summaries locally. You can clear the list. |
+| 8. Timed challenges | Godhome sets a personal goal for the next arena. Going over the limit has no penalty. |
+| 9. Boss records | Godhome shows your last arena, elapsed time, best time and clear count. Records are local and grouped by arena across difficulties. |
+| 10. Victory screenshots | Godhome can capture the game when the boss death event fires. This starts off. |
+
+Victory photos save a recent fight frame under Nailmates/Victories in your save directory.
+
 ## My 20 picks for 0.22
 
 Priority order, not a promise that all 20 fit one release. Start with 1–6. Build 7–10 alongside them so the improvements are visible and easy to test.
