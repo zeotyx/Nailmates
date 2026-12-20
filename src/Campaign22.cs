@@ -44,20 +44,17 @@ public sealed partial class SharedBoss {
         if(!Directory.Exists(dir))return new string[0];
         var files=Directory.GetFiles(dir,"*.dat");Array.Sort(files,StringComparer.Ordinal);Array.Reverse(files);return files;
     }
-    void Backup22(string id){
+    void Backup22(string id,Action done=null){
         if(!Campaign22||copying22||InBossRoom()||PlayerData.instance.permadeathMode!=0)return;
         int n=Current22;copying22=true;
         GameManager.instance.SaveGame(ok=>{
             copying22=false;
             if(!ok||Current22!=n)return;
             try{
-                var path=Path.Combine(Folder22(n),id+".dat");
-                File.Copy(Slot22(n),path);
-                if(File.Exists(Slot22(n,".modded.json")))File.Copy(Slot22(n,".modded.json"),Path.ChangeExtension(path,"modded.json"));
+                SnapshotFiles24(n,id);
                 StoreRoom22(n);checkpoint22=id;All19("saved22|"+id);
                 File.WriteAllLines(Name22(n),new[]{campaign22,Plain(buddy,14),Rules(),Room22});
-                var files=Backups22();
-                for(int i=5;i<files.Length;i++){File.Delete(files[i]);File.Delete(Path.ChangeExtension(files[i],"modded.json"));}
+                dirty24=false;heartbeat24=Now;due24=Now+60;done?.Invoke();
                 Tell("Checkpoint saved");
             }catch(IOException e){LogError(e.Message);Tell("Checkpoint failed");}
         });
@@ -74,6 +71,7 @@ public sealed partial class SharedBoss {
         StartRoom(resumeHost22,resumeCode22);
     }
     void Resume22(int n){
+        Load24(n);
         resumeCode22="";outgoing22="";station22=int.MinValue;pendingStop22=stag22=0;confirmGeo22=0;
         var path=Path.Combine(Folder22(n),"session");
         if(n>=1&&n<=4&&File.Exists(path)){
@@ -117,10 +115,11 @@ public sealed partial class SharedBoss {
     }
     void CampaignMessage22(string[] a){
         if(!Fresh||a[0]!=savePartner||!HeroController.instance)return;
+        if(a[1]=="camp24"){Receive24(a);return;}
         string x=a[2];var h=HeroController.instance;
         switch(a[1]){
         case "backup22":
-            if(!Hosting&&allowBackup22&&Campaign22&&Same&&Now>=nextBackup22&&System.Text.RegularExpressions.Regex.IsMatch(x,@"^[0-9]{17}\z")){nextBackup22=Now+10;Backup22(x);}
+            if(!Hosting&&allowBackup22&&Campaign22&&Same&&Now>=nextBackup22&&System.Text.RegularExpressions.Regex.IsMatch(x,@"^[0-9]{17}\z")){nextBackup22=Now+2;Backup22(x);}
             break;
         case "saved22":if(x.Length==17)theirCheckpoint22=x;break;
         case "geo22":
@@ -143,6 +142,7 @@ public sealed partial class SharedBoss {
     float world22,nextBackup22;
     bool wasRest22,allowBackup22;
     void CampaignTick22(){
+        Tick24();
         if(!Connected||!HeroController.instance||!Fresh||Now<world22)return;
         world22=Now+.5f;SendGeo22();
         var p=PlayerData.instance;

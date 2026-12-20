@@ -1,3 +1,11 @@
+## 0.24.0 • Linked campaigns
+
+Choose **Multiplayer** on the title screen. On each PC, copy a normal save into an empty slot and continue that campaign. Host or join, meet in the same room outside combat, then both choose **F12 → Campaign → Link progression + auto backups**. Link again each session. A linked slot remembers its partner. Use a separate campaign for another pairing.
+
+The merge keeps supported movement abilities, spells, nail arts, boss and Dreamer milestones, station access, doors, shortcuts and selected NPC introductions. Geo, collectibles, consumables, benches, branching quest decisions and individual scene objects remain local. Re-enter a room to refresh its state. This preview does not synchronize every quest or scripted scene.
+
+Before leaving, meet outside combat, choose **Save checkpoint together** and confirm the same **Matched** timestamp on both computers. Multiplayer can recover an unreadable campaign from verified local checkpoints. Progress after the last good save can be lost. Back up your entire save directory before upgrading. Keep session files private.
+
 ## 0.23.1 • Playing together
 
 1. Hosts can copy a private invite link from Friends. Paste the full link into Join Game.

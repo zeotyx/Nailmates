@@ -6,9 +6,17 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-0.23.1-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-Setup-0.23.1.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.24.0/Nailmates-0.24.0-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.24.0/Nailmates-Setup-0.24.0.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
+
+## 0.24.0 • Linked campaigns
+
+Choose **Multiplayer** on the title screen. On each PC, copy a normal save into an empty slot and continue that campaign. Host or join, meet in the same room outside combat, then both choose **F12 → Campaign → Link progression + auto backups**. Link again each session. A linked slot remembers its partner. Use a separate campaign for another pairing.
+
+The merge keeps supported movement abilities, spells, nail arts, boss and Dreamer milestones, station access, doors, shortcuts and selected NPC introductions. Geo, collectibles, consumables, benches, branching quest decisions and individual scene objects remain local. Re-enter a room to refresh its state. This preview does not synchronize every quest or scripted scene.
+
+Before leaving, meet outside combat, choose **Save checkpoint together** and confirm the same **Matched** timestamp on both computers. Multiplayer can recover an unreadable campaign from verified local checkpoints. Progress after the last good save can be lost. Back up your entire save directory before upgrading. Keep session files private.
 
 ## 0.23.1 • Playing together
 
@@ -51,7 +59,7 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 **Windows**
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
-2. Run [Nailmates-Setup-0.23.1.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-Setup-0.23.1.exe) and click **Install Nailmates**. No separate mod manager is required.
+2. Run [Nailmates-Setup-0.24.0.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.24.0/Nailmates-Setup-0.24.0.exe) and click **Install Nailmates**. No separate mod manager is required.
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
@@ -59,12 +67,12 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 
 The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, installs all 12 DLLs and verifies the result. It backs up replaced files beside the originals. If installation fails, it attempts rollback. Close the game before rerunning to repair. If you have disabled copies in Lumafly, enable them first.
 
-**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-0.23.1.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
+**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.24.0/Nailmates-0.24.0.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
 
 ### Manage an installation
 
 - Use **Check files** for a read-only diagnosis. **Test relay** checks the public health endpoint, independently of the game.
-- Choose 0.21.0 or bundled 0.23.1. The optional automatic download checks GitHub when installing for newer compatible 0.23.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
+- Choose 0.21.0 or bundled 0.24.0. The optional automatic download checks GitHub when installing for newer compatible 0.24.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
 - Setup copies local Windows user*.dat* saves to `%LOCALAPPDATA%\Nailmates\Backups` before changes. Keep your own cloud and alternate profile backups.
 - Use **Launch game** when setup finishes. English and Czech controls are available. Technical diagnostics remain in English. Turn off **Motion** to freeze the header.
 - Close Hollow Knight and use **Uninstall** to restore the state before this installer changed files. Keep `Nailmates.restore` and the adjacent DLL backups. Changed files or missing backups stop restoration. If you upgraded an older installation, uninstall may restore that version. Legacy installations without a record require manually removing SharedBoss from Mods. Leave dependencies used by other mods installed.
@@ -90,9 +98,7 @@ Open **F12 → Party** for chat and optional automatic gesture acceptance. Visit
 
 ## Campaigns
 
-Use F12 → Campaign on each computer to copy a normal save to an empty slot. Load the copies from the title. Choose Rehost first, then Rejoin on the second computer. The campaign session file contains a private room code. Keep it private. Respawn points remain individual. Room passwords are not stored.
-
-Guests must enable host checkpoints each session. Confirm matching timestamps before restoring into empty slots. Back up your saves independently. Journey offers optional door sharing, Geo gifts and paid travel invitations. See [the test report](VERIFICATION-0.22.md) before enabling experimental features.
+For the supported fields, recovery behavior and test limits, read [Linked campaigns](VERIFICATION-0.24.md).
 
 ## Default controls
 

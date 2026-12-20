@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
  readonly KeyCode[] keys19=new KeyCode[10+extra22.Length];
  static string Plain(string s,int n){string r="";foreach(char c in s??"")if(c>=' '&&c<='~'&&c!='|'&&c!='<'&&c!='>'&&r.Length<n)r+=c;return r;}
  void All19(string s){if(Connected)try{pipe.Broadcast("social19",token+"|"+s,false,true);}catch(InvalidOperationException){}}
- void Clear19(){slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
+ void Clear19(){Stop24();slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
  void Save19(){
  SavePrefs22();
  PlayerPrefs.SetInt("sb.accept",autoAccept?1:0);

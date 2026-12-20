@@ -111,7 +111,8 @@ public sealed partial class SharedBoss {
                 var box=R(240,78,440,40);
                 campaign22=Plain(GUI.TextField(box,campaign22,22,GUIStyle.none),22);
                 Label(box,campaign22==""?"Name your adventure":campaign22,20*s,dyes[1]);
-                if(Row(1,"Copy to new campaign slot"))Create22();
+                if(!Campaign22){if(Row(1,"Copy to new campaign slot"))Create22();}
+                else if(Row(1,active24?"Unlink progression":offer24!=""?"Cancel linking":"Link progression + auto backups"))Link24();
                 if(Campaign22){
                     if(Hosting){if(Row(2,"Save checkpoint together"))Checkpoint22();}
                     else if(Row(2,"Allow host checkpoints     "+(allowBackup22?"On":"Off")))allowBackup22=!allowBackup22;
@@ -122,7 +123,7 @@ public sealed partial class SharedBoss {
                         if(Row(3,(id==theirCheckpoint22?"Matched   ":"Backup   ")+id+"   >"))restore22=(restore22+1)%files.Length;
                         if(Row(4,"Restore into empty slot"))Copy22(Current22,files[selected],campaign22);
                     }
-                    Label(R(220,324,475,42),"Resume slot "+Current22+"   "+campaignPeer22,17*s,dyes[1]);
+                    Label(R(220,324,475,42),"Slot "+Current22+"   "+status24,17*s,dyes[1]);
                 }else Label(R(215,238,490,50),"Load the new slot from the title screen.",17*s,dyes[1]);
             }
         }else if(tab19==10)Comfort22((i,title)=>ActionButton(R(216,78+i*49,492,44),title,s*.87f));
