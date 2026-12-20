@@ -121,3 +121,18 @@ Boss synchronization is experimental. Report the arena, phase and which player s
 [Build from source](CONTRIBUTING.md) · [License](LICENSE) · [Credits](CREDITS.md)
 
 Unofficial fan project. Hollow Knight belongs to Team Cherry.
+
+## Verify installer provenance
+
+From the download directory, run the command for your platform with GitHub CLI. Replace the version for later releases.
+
+```sh
+gh attestation verify Nailmates-Setup-0.24.1.exe --repo zeotyx/Nailmates --signer-workflow zeotyx/Nailmates/.github/workflows/installers.yml --deny-self-hosted-runners
+gh attestation verify Nailmates-0.24.1-Linux-x86_64.tar.gz --repo zeotyx/Nailmates --signer-workflow zeotyx/Nailmates/.github/workflows/installers.yml --deny-self-hosted-runners
+```
+
+For [0.24.1](https://github.com/zeotyx/Nailmates/attestations/84266153), the workflow matched the already published installers to pinned hashes and packaged them unchanged. They were originally compiled locally. Later releases compile both installers from tagged source with the supplied public mod DLL. This check covers the release workflow and exact file bytes. It provides neither a Windows publisher certificate nor a malware verdict.
+
+### Publishing a preview
+
+Update the version in the installer sources and packaging scripts. Push the release commit, prepare the public mod ZIP and SHA-256 sidecar under build, then run `bash scripts/publish-installers.sh VERSION NOTES_FILE "Release title"` with a maintainer account. Publishing the release triggers the installer workflow automatically. Leave the installer asset names free for Actions. The workflow verifies both downloads after upload. A manual run can recover a failed build before upload. Existing assets are never overwritten.
