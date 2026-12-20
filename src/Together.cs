@@ -11,7 +11,7 @@ public sealed partial class SharedBoss {
  bool Carrying=>paired==3&&remoteDown!=0;
  readonly List<Renderer> hidden=new List<Renderer>();
  void PairRead(string[] a){
-    if(int.TryParse(a[24],out int state)&&state>=0&&state<=3)peerWant=state;
+    if(int.TryParse(a[24],out int state)&&state>=0&&state<=5)peerWant=state;
     peerPhoto=a[25]=="1";
     if(!Hosting&&resting&&int.TryParse(a[26],out int phase)&&phase>0&&phase<4000)restStart=Time.time-phase*.001f;
  }
@@ -38,6 +38,8 @@ public sealed partial class SharedBoss {
     var p=PlayerData.instance;
     float dist=Vector2.Distance(h.transform.position,partnerPos);
     if(!MenuActive()){
+        if(Press19(18))RequestPair(4);
+        if(Press19(19))RequestPair(5);
         if(Press19(6-1))RequestPair(1);
         if(Press19(7-1))RequestPair(2);
         if(Press19(8-1))RequestPair(3);
@@ -77,7 +79,7 @@ public sealed partial class SharedBoss {
  void PairDraw(){
     if(!Same||!Camera.main||!HeroController.instance||MenuActive())return;
     if(!photo&&paired==0&&(want!=0||peerWant!=0)){
-        string[] names={"",KeyText(keys19[5])+"   Hug",KeyText(keys19[6])+"   Hold hands",KeyText(keys19[7])+"   Carry"};
+        string[] names={"",KeyText(keys19[5])+"   Hug",KeyText(keys19[6])+"   Hold hands",KeyText(keys19[7])+"   Carry",KeyText(keys19[18])+"   Ride",KeyText(keys19[19])+"   Sleep"};
         Label(new Rect(0,Screen.height*.19f,Screen.width,32),want==0?"Accept   "+names[peerWant]:"Waiting   "+names[want],17,Color.white);
     }
     if(Event.current.type!=EventType.Repaint)return;
@@ -99,7 +101,7 @@ public sealed partial class SharedBoss {
             Stroke(end,end,u*.22f,ink);Stroke(elbow-Vector2.up*u*.04f,end-Vector2.up*u*.04f,u*.04f,new Color(.58f,.64f,.78f));
         }
     }
-    if(resting||Hugging){
+    if(resting||Hugging||paired==5){
         for(int j=0;j<3;j++){
             float z=Mathf.Repeat((resting?Time.time-restStart:Now-pairStart)*.55f+j/3f,1);
             float size=u*(.4f+.32f*Mathf.Sin(z*Mathf.PI));

@@ -39,7 +39,7 @@ public sealed partial class SharedBoss {
  }
  void Arrival(){arrival++;burst=Time.time+1.4f;sent=0;}
  void Spark(Vector3 pos,float end){
-    if(Time.time>=end||!Camera.main)return;
+    if(reduce22||Time.time>=end||!Camera.main)return;
     var c=Camera.main.WorldToScreenPoint(pos);float t=(end-Time.time)/1.4f;
     for(int i=0;i<14;i++){
         float a=i*2.4f+t,r=(1-t)*Screen.height*.15f;

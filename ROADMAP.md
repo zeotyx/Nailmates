@@ -1,6 +1,6 @@
 # Nailmates • Play Hollow Knight together
 
-Proposed work after 0.21. See the [current release](CHANGELOG.md) for available features.
+See [0.22 test results](VERIFICATION-0.22.md) for implemented scope and remaining checks. See the [changelog](CHANGELOG.md) for release notes.
 
 ## What we want
 

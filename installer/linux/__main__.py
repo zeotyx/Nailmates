@@ -242,6 +242,7 @@ def install(root, report=print):
         if p.name.lower() in ("hkmp.dll","hkmppouch.dll","sharedboss.dll","nailmates.dll") and str(p.relative_to(managed)) not in files:
             raise ValueError("Move this duplicate outside Mods first: "+str(p))
     changes = {}
+    known_public = {'b8a7f1f91aa5c2a591b3e93d1ac2323aa161a0a1c0b4666a54cc8c8f4c6df940', '62a617b9b3082226441927722c386e2bb1a151ffca32f3b52928ca64f925a63b'}
     custom = False
     for name, data in files.items():
         dest = managed/name
@@ -251,6 +252,9 @@ def install(root, report=print):
         if old == data:
             continue
         if old is not None and name.startswith("Mods/"):
+            if name==MOD and digest(old) in known_public:
+                changes[name] = old
+                continue
             if name==MOD and old.startswith(b'MZ') and b'SharedBoss' in old:
                 custom = True
                 continue

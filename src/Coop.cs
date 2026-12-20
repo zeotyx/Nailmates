@@ -64,7 +64,7 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance; var p=PlayerData.instance;
         var sc=Scenes.GetActiveScene();var v=h.transform.position;
         lastPosition=v;lastLife=p.health;lastBlue=p.healthBlue;lastScene=sc.handle;
-        bool fight=Hosting && allowFight && ActiveFight();
+        bool fight=Hosting && !waiting22 && allowFight && ActiveFight();
         bool safe=h.cState.onGround && !h.cState.dead && !h.cState.hazardDeath && !p.atBench && down==0 && (!InBossRoom()||fight);
         gates.TryGetValue(sc.name,out string entry);
         if(fight && sc.name.StartsWith("GG_"))entry="door1";
@@ -141,9 +141,19 @@ public sealed partial class SharedBoss {
         if(confirmRoom!=partnerRoom||Now>confirmUntil){confirmRoom=partnerRoom;confirmUntil=Now+5;return;}
         joining=peerFight && !Same;confirmRoom="";travelGate=EntryForPartner();destination=partnerRoom;travelUntil=Now+12;Tell("Close map to travel");
     }
+    float nextGate22;
     void Travel(){
         var h=HeroController.instance;var gm=GameManager.instance;var p=PlayerData.instance;
         string room=Scenes.GetActiveScene().name;
+        if(h.cState.onGround && h.acceptingInput && !gates.ContainsKey(room) && Now>=nextGate22){
+            nextGate22=Now+1;
+            // A Stag arrival can have no entry gate. Advertise a real, active scene entrance.
+            foreach(var point in UnityEngine.Object.FindObjectsOfType<TransitionPoint>()){
+                if(!point.isActiveAndEnabled||point.gameObject.scene.name!=room||!System.Text.RegularExpressions.Regex.IsMatch(point.name,@"^(left|right|top|bot|door)[0-9]{1,3}\z"))continue;
+                gates[room]=point.name;
+                if(point.name==gm.entryGateName)break;
+            }
+        }
         if(h.cState.onGround && h.acceptingInput && !string.IsNullOrEmpty(gm.entryGateName) && !gates.ContainsKey(room)){
             var gate=GameObject.Find(gm.entryGateName);
             if(gate && gate.GetComponent<TransitionPoint>())gates[room]=gm.entryGateName;
@@ -190,7 +200,7 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        ExtraTick();PairTick();Rescue();
+        Stats22();Rejoin22();ExtraTick();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;
@@ -203,10 +213,10 @@ public sealed partial class SharedBoss {
         Travel();
     }
     void CoopHUD(){
-        SocialDraw();
+        if(!hide22)SocialDraw();
         float s=Mathf.Clamp(Screen.height/800f,.72f,1.5f);
-        if(!MenuActive() && Fresh){
-            Rect r=new Rect(Screen.width-228*s,20*s,216*s,42*s);
+        if(!hide22&&!MenuActive() && Fresh){
+            Rect r=new Rect(hudPlace22==1?12*s:Screen.width-228*s,hudPlace22==2?Screen.height-84*s:20*s,216*s,42*s);
             GUI.DrawTexture(r,BarImage("button"));
             if(remoteDown!=0)DownBadge(r,s);else Masks(r);
         }

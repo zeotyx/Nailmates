@@ -1,7 +1,7 @@
 using System;using System.Reflection;using System.Drawing;using System.Windows.Forms;
 class View{
  [STAThread]static void Main(){Application.EnableVisualStyles();
- var f=(Form)Assembly.LoadFrom("build/Nailmates-Setup-0.21.1.exe").GetType("Setup").GetMethod("Window",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
+ var f=(Form)Assembly.LoadFrom("build/Nailmates-Setup-0.22.0.exe").GetType("Setup").GetMethod("Window",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
  f.Show();Application.DoEvents();f.ClientSize=new Size(680,484);
  var sky=f.Controls[0];var tick=sky.GetType().GetField("tick");
  Action advance=()=>{System.Threading.Thread.Sleep(120);Application.DoEvents();};

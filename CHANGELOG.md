@@ -1,3 +1,13 @@
+## 0.22.0 • Co-op preview
+
+- Rehost or rejoin a campaign from its save. Both players need an empty slot to create a campaign. The game uses each player's own saved respawn point. A local session file stores the private room code. Keep that file private. The host should rehost first.
+- Allow paired checkpoints per session. Guests opt in under Campaign. Compare timestamps before restoring into empty slots. Keep independent backups. Door sharing is optional and can permanently unlock shortcuts.
+- Send Geo with confirmation, follow a Stag invitation using paid travel or decline it. Avoid changing saves while waiting for a receipt.
+- Try readiness in Godhome, recovery snapshots, ordinary enemy synchronization in Crossroads_01 and practice in No Eyes and Absolute Radiance. Practice and boss synchronization remain experimental.
+- Open F12 for controls, display, connection and session settings. Hold Tab for gestures. Try B for piggyback or N to rest together.
+- Windows setup bundles 0.22.0. Linux setup recognizes the two earlier public DLLs and keeps unknown custom builds. If setup reports a custom build, check the installed version before joining.
+
+See [the verification report](https://github.com/zeotyx/Nailmates/blob/main/VERIFICATION-0.22.md) for the scope of the two-client checks.
 ## 0.21.1 — Installer preview
 
 Restore and reinstall, save snapshots, version selection, optional 0.21.x updates, download progress, diagnostics, relay health, game launch, English and Czech controls, and an animated header with a motion toggle.

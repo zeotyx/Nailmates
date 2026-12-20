@@ -13,6 +13,7 @@ public sealed partial class SharedBoss {
  void Credit(HealthManager h,int n,bool guest){
     if(!h||!Recognize(h))return;
     if(!scores.TryGetValue(h,out var s))scores[h]=s=new[]{0,0,h.hp+(guest?0:n)};
+    if(!guest)damage22+=n;
     s[guest?1:0]+=n;focus=h;nextScore=0;
  }
  void SocialSend(string msg){if(Connected)try{pipe.Broadcast("social19",token+"|"+msg,true,true);}catch(InvalidOperationException){}}
@@ -22,11 +23,11 @@ public sealed partial class SharedBoss {
  void SocialMessage(string msg){
     if(msg==null||msg.Length>300)return;var a=msg.Split('|');
     if(a.Length<3||a[0]==token)return;
-    Read19(a);
+    Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
 
-    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=3)peerWant=req;
+    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=5)peerWant=req;
     if(a[1]=="ping"&&int.TryParse(a[2],out int probeId))pipe.Broadcast("social19",token+"|pong|"+probeId,false,false);
-    if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);nextPing=Now+1.5f;probe++;}
+    if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);Record22(ping);nextPing=Now+1.5f;probe++;}
     if(a[1]=="skin"&&a.Length==4&&int.TryParse(a[2],out int sn)&&int.TryParse(a[3],out int sid))LearnSkin(a[0],sn,sid);
     if(a[1]=="pose"&&a.Length==4)ReadPose(a[2],a[3]);
     if(a[1]=="e"&&int.TryParse(a[2],out int i)&&i>=0&&i<5){theirs=i;theirUntil=Now+3;}

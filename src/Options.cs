@@ -4,7 +4,7 @@ public sealed partial class SharedBoss {
  bool autoAccept,autoSit,mirroredSit,teamBonus=true,allowRest=true;
  int accepted,bleed=20,revive=2,restDelay=4,shieldSeconds=3;
  static string OnOff(bool value)=>value?"On":"Off";
- static KeyCode DefaultKey(int i)=>i<6?(KeyCode)((int)KeyCode.F1+i):i==9?KeyCode.Alpha0:(KeyCode)((int)KeyCode.Alpha1+i);
+ static KeyCode DefaultKey(int i)=>i>=10?extra22[i-10]:i<6?(KeyCode)((int)KeyCode.F1+i):i==9?KeyCode.Alpha0:(KeyCode)((int)KeyCode.Alpha1+i);
  static string KeyText(KeyCode k)=>k.ToString().Replace("Alpha","").Replace("JoystickButton","Pad ");
  void AutoPair(){
  if(!Same){autoSit=false;accepted=0;mirroredSit=false;return;}
@@ -39,9 +39,9 @@ public sealed partial class SharedBoss {
  }
  void Frame20(Rect frame,float s){
  var before=GUI.color;
- GUI.color=new Color(.01f,.018f,.045f,.95f);GUI.DrawTexture(frame,Texture2D.whiteTexture);
+ GUI.color=new Color(.01f,.018f,.045f,contrast22?1:.95f);GUI.DrawTexture(frame,Texture2D.whiteTexture);
  GUI.color=Color.white;
- GUI.DrawTextureWithTexCoords(frame,BarImage("panel"),new Rect(.16f,.32f,.68f,.32f));
+ if(!contrast22)GUI.DrawTextureWithTexCoords(frame,BarImage("panel"),new Rect(.16f,.32f,.68f,.32f));
  foreach(float sign in new[]{-1f,1f}){
  Vector2 c=frame.center+Vector2.up*(frame.height/2-14*s)*sign;
  var ice=new Color(.72f,.81f,.94f);

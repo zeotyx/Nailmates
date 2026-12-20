@@ -91,10 +91,10 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance;
         if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
         var anim=h.GetComponent<tk2dSpriteAnimator>();
-        localFrame=ownPose.Paint(h.gameObject,anim,Carried?6:Hugging?5:pose,Hugging?Now-pairStart:Now-began);
+        localFrame=ownPose.Paint(h.gameObject,anim,Carried||Rider22||Sleep22?6:paired==5?4:Hugging?5:pose,Hugging?Now-pairStart:Now-began);
         GameObject remote=null;
-        if(Same&&(Hugging||Carrying||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
+        if(Same&&(Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
             foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
-        otherFrame=otherPose.Paint(remote,anim,Carrying?6:Hugging?5:peerPose,Hugging?Now-pairStart:Now-peerBegan);
+        otherFrame=otherPose.Paint(remote,anim,Carrying||Mount22||Sleep22?6:paired==5?4:Hugging?5:peerPose,Hugging?Now-pairStart:Now-peerBegan);
     }
 }
