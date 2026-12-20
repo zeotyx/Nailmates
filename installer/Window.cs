@@ -6,58 +6,81 @@ using System.Threading.Tasks;
 using System.Linq;
 
 partial class Setup {
+ static readonly Image Vault=Image.FromStream(typeof(Setup).Assembly.GetManifestResourceStream("vault.png"));
+ class Choice:Button{
+  public bool primary;
+  protected override void OnPaint(PaintEventArgs e){
+   var g=e.Graphics;
+   bool active=Enabled&&(Focused||ClientRectangle.Contains(PointToClient(Cursor.Position)));
+   g.Clear(BackColor);
+   g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+   using(var pen=new Pen(active||primary?Color.AliceBlue:Color.SlateGray,1)){
+    foreach(int side in new[]{1,-1}){
+     var state=g.Save();
+     if(side==-1){g.TranslateTransform(Width,0);g.ScaleTransform(-1,1);}
+     g.DrawBezier(pen,0,21,10,19,6,2,26,2);
+     g.DrawBezier(pen,0,21,10,23,6,40,26,40);
+     if(active||primary){
+      g.DrawLine(pen,26,2,Width/2+1,2);g.DrawLine(pen,26,40,Width/2+1,40);
+      g.FillPolygon(Brushes.AliceBlue,new[]{new Point(7,21),new Point(14,18),new Point(20,21),new Point(14,24)});
+     }
+     g.Restore(state);
+    }
+   }
+   TextRenderer.DrawText(g,Text,Font,ClientRectangle,Enabled?ForeColor:Color.Gray,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding);
+  }
+  protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);Invalidate();}
+  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);Invalidate();}
+ }
  class Sky:Panel {
   public float tick;
   public bool done;
   public Sky(){DoubleBuffered=true;}
   protected override void OnPaint(PaintEventArgs e){
    var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-   g.Clear(Color.FromArgb(22,42,63));
-   for(int k=0;k<3;k++)using(var brush=new SolidBrush(Color.FromArgb(17-k*4,33-k*7,53-k*9))){
-    for(int x=-50;x<Width;x+=24){
-     int y=78+k*14+(int)(14*Math.Sin(x*.034+k)+10*Math.Cos(x*.019));
-     g.FillEllipse(brush,x,y,78,115);
-    }
-    g.FillRectangle(brush,0,108+k*4,Width,40);
-   }
+   g.DrawImage(Vault,0,0,680,484);
    for(int i=0;i<36;i++){
     float x=(i*157)%690+5*(float)Math.Sin(i+tick);
     float y=(i*47+tick*6)%118;
+    if(x>180&&x<500)continue;
     g.FillEllipse(i%3==0?Brushes.Silver:Brushes.SlateGray,x,y,2,2);
    }
    foreach(int sign in new[]{-1,1}){
-    float x=504+sign*(done?7:35+5*(float)Math.Sin(tick));
+    float x=340+sign*(done?151:200+5*(float)Math.Sin(tick));
     float y=57+sign*(done?0:8*(float)Math.Cos(tick));
     for(int r=24;r>3;r-=4)using(var b=new SolidBrush(Color.FromArgb(16,190,228,255)))g.FillEllipse(b,x-r,y-r,r*2,r*2);
     g.FillEllipse(Brushes.AliceBlue,x-4,y-4,8,8);
    }
-   using(var font=new Font("Georgia",32))g.DrawString("Nailmates",font,Brushes.AliceBlue,28,21);
-   using(var font=new Font("Segoe UI",11))g.DrawString("Hollow Knight   /   1.5.78.11833     •     Windows",font,Brushes.LightSteelBlue,34,78);
+   using(var format=new StringFormat{Alignment=StringAlignment.Center}){
+    using(var font=new Font("Times New Roman",31))g.DrawString("Nailmates",font,Brushes.White,new PointF(340,27),format);
+    using(var font=new Font("Georgia",10))g.DrawString("Hollow Knight   ·   1.5.78.11833   ·   Windows",font,Brushes.Lavender,new PointF(340,78),format);
+   }
   }
  }
  static Form Window(){
-  var bg=Color.FromArgb(9,19,35);var light=Color.FromArgb(192,225,244);
-  var w=new Form{Text="Nailmates   /   "+Current,ClientSize=new Size(680,484),Font=new Font("Segoe UI",11),BackColor=bg,ForeColor=Color.AliceBlue,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,AutoScaleMode=AutoScaleMode.None};
+  var bg=Color.FromArgb(6,8,17);var light=Color.FromArgb(215,224,242);
+  var w=new Form{Text="Nailmates   /   "+Current,ClientSize=new Size(680,484),Font=new Font("Georgia",11),BackColor=bg,ForeColor=Color.AliceBlue,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,AutoScaleMode=AutoScaleMode.None};
+  w.BackgroundImage=new Bitmap(Vault,680,484);w.BackgroundImageLayout=ImageLayout.None;
   w.MinimumSize=w.Size;
   Action<Control,int,int,int,int> add=(c,x,y,a,b)=>{c.SetBounds(x,y,a,b);w.Controls.Add(c);};
-  var sky=new Sky();add(sky,0,0,680,119);
+  var sky=new Sky();add(sky,0,0,680,132);
   var timer=new Timer{Interval=55};timer.Tick+=delegate{sky.tick+=.05f;sky.Invalidate();};timer.Start();
   Func<int,int,int,Button> button=(x,y,width)=>{
-   var b=new Button{FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(20,37,56),UseVisualStyleBackColor=false};
+   var b=new Choice{FlatStyle=FlatStyle.Flat,BackColor=bg,UseVisualStyleBackColor=false};
    b.FlatAppearance.BorderColor=Color.FromArgb(75,101,123);add(b,x,y,width,42);return b;};
-  var lang=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
+  var lang=new ComboBox{FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(26,35,54),ForeColor=light,DropDownStyle=ComboBoxStyle.DropDownList};
   lang.Items.AddRange(new[]{"English","Čeština"});lang.SelectedIndex=0;add(lang,484,138,162,32);
-  var versions=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
+  var versions=new ComboBox{FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(26,35,54),ForeColor=light,DropDownStyle=ComboBoxStyle.DropDownList};
   versions.Items.AddRange(new[]{Current,"0.21.0"});versions.SelectedIndex=0;add(versions,139,138,115,32);
   var label=new Label();add(label,34,140,100,28);
   var motion=new CheckBox{Checked=true};add(motion,302,135,174,32);
   motion.CheckedChanged+=delegate{timer.Enabled=motion.Checked;};
   var auto=new CheckBox();add(auto,34,179,610,29);
-  var info=new Label{UseMnemonic=false,ForeColor=light};add(info,34,220,612,78);
-  var bar=new ProgressBar();add(bar,34,301,612,7);
+  var info=new Label{Font=new Font("Segoe UI",11),UseMnemonic=false,ForeColor=light};add(info,34,220,612,78);
+  var bar=new ProgressBar{Style=ProgressBarStyle.Continuous,BackColor=bg,ForeColor=light};add(bar,34,301,612,7);
   var diag=button(34,331,146);var relay=button(190,331,146);var guide=button(346,331,146);var remove=button(502,331,144);
   var launch=button(34,408,242);var install=button(290,408,356);
-  install.BackColor=light;install.ForeColor=bg;
+  ((Choice)install).primary=true;install.Font=new Font("Georgia",14);
   bool busy=false,help=false;
   Func<string,string,string> t=(en,cs)=>lang.SelectedIndex==1?cs:en;
   Action draw=()=>{

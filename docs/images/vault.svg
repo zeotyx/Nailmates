@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="968" viewBox="0 0 680 484" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<radialGradient id="mist" cy=".08" r=".7"><stop stop-color="#455875"/><stop offset=".38" stop-color="#222e49"/><stop offset=".7" stop-color="#101525"/><stop offset="1" stop-color="#060811"/></radialGradient>
+<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#060811" stop-opacity="0"/><stop offset="1" stop-color="#060811"/></linearGradient>
+<path id="leaf" d="M0 0Q-16 -9 -6 -37Q6 -16 0 0"/>
+<g id="edge">
+<path fill="#10182b" d="M0 0H224Q132 7 125 96L111 132L95 99Q92 37 61 48V140H0M173 140Q177 43 159 32Q199 46 190 139"/>
+<path fill="#070a15" d="M0 0H147Q73 9 67 87L45 150H0"/>
+<path stroke="#080b17" fill="none" stroke-width="2" d="M84 0Q89 70 33 115M113 0Q99 64 73 79M152 0Q117 25 147 91"/>
+<g fill="#050710" transform="translate(49 110)">
+<use xlink:href="#leaf" transform="rotate(-13) scale(2)"/><use xlink:href="#leaf" transform="rotate(42) scale(1.7)"/><use xlink:href="#leaf" transform="rotate(78) scale(2.4)"/><use xlink:href="#leaf" transform="translate(47 8) rotate(25) scale(1.6)"/><use xlink:href="#leaf" transform="translate(57 12) rotate(65) scale(2)"/>
+</g></g>
+<g id="wing" stroke="#d7e4f7" fill="none" stroke-width="1.1">
+<path d="M0 0C-8 -3 -12 -18 -29 -14C-15 -13 -26 2 -12 -2C-6 -5 -16 -12 -16 -6M-4 0Q-29 -12 -43 1Q-58 10 -68 -1Q-52 7 -39 -3C-28 -11 -37 -18 -42 -12C-46 -7 -37 -5 -38 -10M-27 2C-37 14 -17 15 -21 7Q-24 4 -26 8M-49 0Q-70 -9 -94 -2L-167 0L-84 1"/>
+<path fill="#f3f6ff" d="M0 -7L4 0L0 8L-4 0ZM-70 0Q-62 -11 -54 -8Q-60 -3 -70 0M-175 0L-165 -2L-160 0L-165 2Z"/>
+</g>
+<g id="crest"><use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/></g>
+<g id="corner" fill="none" stroke="#a9bbd5">
+<path d="M0 90V8Q0 0 8 0H108M4 54Q19 27 5 14Q13 7 14 5Q27 19 54 4M2 32Q24 10 32 19C41 29 24 33 26 23M32 2Q10 24 19 32C29 41 33 24 23 26"/>
+</g>
+</defs>
+<path fill="url(#mist)" d="M0 0H680V484H0Z"/>
+<use xlink:href="#edge"/><use xlink:href="#edge" transform="translate(680) scale(-1 1)"/>
+<path fill="url(#shade)" d="M0 45H680V142H0Z"/>
+<path fill="#060811" d="M0 141H680V484H0Z"/>
+<use xlink:href="#crest" transform="translate(340 23) scale(.67)"/>
+<use xlink:href="#crest" transform="translate(340 110) scale(1 -1)"/>
+<use xlink:href="#crest" transform="translate(340 463) scale(.57 -.57)"/>
+<use xlink:href="#corner" x="9" y="9"/><use xlink:href="#corner" transform="translate(671 9) scale(-1 1)"/>
+<use xlink:href="#corner" transform="translate(9 475) scale(1 -1)"/><use xlink:href="#corner" transform="translate(671 475) scale(-1 -1)"/>
+<path fill="none" stroke="#53627b" stroke-width=".6" d="M9 99V385M671 99V385M117 9H563M117 475H563M65 389H615"/>
+</svg>

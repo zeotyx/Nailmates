@@ -6,7 +6,7 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-Silver.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
@@ -23,7 +23,7 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833** for Windows and an in
 ## Install
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
-2. Run [Nailmates-Setup-0.21.1.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1.exe) and click **Install Nailmates**. No separate mod manager is required.
+2. Run [Nailmates-Setup-0.21.1-Silver.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1-Silver.exe) and click **Install Nailmates**. No separate mod manager is required.
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
