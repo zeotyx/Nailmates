@@ -1,0 +1,100 @@
+using UnityEngine;
+using System;
+public sealed partial class SharedBoss {
+    int pose=-1,peerPose=-1,change,peerChange=-1,lifeAt;
+    float began,peerBegan;
+    Vector2 sitAt;
+    string localFrame="",otherFrame="";
+    readonly DisplayPose ownPose=new DisplayPose(),otherPose=new DisplayPose();
+    sealed class DisplayPose {
+        tk2dSprite target;
+        int original,shown=-1;
+        Mesh adjusted;
+        Vector3[] baseline;
+        void Restore(){
+            if(adjusted&&target&&target.spriteId==shown&&baseline!=null&&adjusted.vertexCount==baseline.Length)adjusted.vertices=baseline;
+            adjusted=null;baseline=null;
+        }
+        public void Clear(){
+            Restore();
+            if(target&&target.spriteId==shown)target.SetSprite(original);
+            target=null;shown=-1;
+        }
+        public string Paint(GameObject go,tk2dSpriteAnimator anim,int id,float elapsed){
+            if(!go||!anim||id<0){Clear();return "";}
+            var sprite=go.GetComponent<tk2dSprite>()??go.GetComponentInChildren<tk2dSprite>();
+            if(!sprite){Clear();return "no sprite";}
+            if(target!=sprite){Clear();target=sprite;original=sprite.spriteId;}
+            if(sprite.spriteId!=shown){Restore();original=sprite.spriteId;}
+            if(id!=4&&id!=0)Restore();
+            string clip;float f;
+            if(id==5){clip="LookDown";f=Mathf.Clamp01(elapsed*3);}
+            else if(id==6){clip="Sitting Asleep";f=-1;}
+            else if(id==4){clip="Sit Idle";f=-1;}
+            else if(id==0){
+                float phase=elapsed%.82f;
+                if(elapsed>=1.64f){clip="LookUp";f=Mathf.Clamp01((2-elapsed)*5);}
+                else if(phase<.12f){clip="LookDown";f=phase/.12f;}
+                else if(phase<.62f){clip="Airborne";f=(phase-.12f)/.5f;}
+                else {clip="Land";f=(phase-.62f)/.2f;}
+            }
+            else if(id==1){clip="LookDown";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*3);}
+            else {clip="LookUp";f=.5f-.5f*Mathf.Cos(elapsed*14);}
+            var c=anim.GetClipByName(clip);
+            if(c==null||c.frames.Length==0){Clear();return "missing "+clip;}
+            int n=c.frames.Length;
+            int k=f<0?(int)(elapsed*Mathf.Max(1,c.fps))%n:Mathf.Clamp(Mathf.RoundToInt(f*(n-1)),0,n-1);
+            var frame=c.frames[k];shown=frame.spriteId;
+            if(sprite.spriteId!=shown){adjusted=null;baseline=null;}
+            if(sprite.spriteId!=shown)sprite.SetSprite(frame.spriteCollection,shown);
+            if(id==4||id==0){
+                var mf=sprite.GetComponent<MeshFilter>();
+                if(mf&&mf.sharedMesh){
+                    var mesh=mf.sharedMesh;
+                    if(adjusted!=mesh){adjusted=mesh;baseline=mesh.vertices;}
+                    var v=mesh.vertices;
+                    if(v.Length==baseline.Length){
+                        float shift=(.26f+.025f*Mathf.Sin(elapsed*3f))*Mathf.Clamp01(elapsed*5);
+                        if(id==0){
+                            float u=Mathf.Clamp01((elapsed%.82f-.12f)/.5f);
+                            shift=elapsed>=1.64f?0:-4*u*(1-u)*(elapsed<.82f?1.05f:1.55f);
+                        }
+                        for(int j=0;j<v.Length;j++)v[j].y=baseline[j].y-shift;
+                        mesh.vertices=v;
+                    }
+                }
+            }
+            return clip+" "+k+"/"+n;
+        }
+    }
+    void ChangePose(int id){
+        pose=id;began=Now;sent=0;change++;
+        if(id>=0){sitAt=HeroController.instance.transform.position;lifeAt=PlayerData.instance.health+PlayerData.instance.healthBlue;}
+        SocialSend("pose|"+id+"|"+change);
+    }
+    void ReadPose(string id,string seq){
+        if(!int.TryParse(id,out int v)||v< -1||v>4||v==3||!int.TryParse(seq,out int version)||version<=peerChange)return;
+        peerChange=version;peerPose=v;peerBegan=Now;
+    }
+    bool Still(){
+        var h=HeroController.instance;
+        return h && h.cState.onGround && h.acceptingInput && !h.cState.dead && !h.cState.hazardDeath && !h.cState.attacking && !h.cState.dashing && down==0 && !PlayerData.instance.atBench;
+    }
+    void PoseTick(){
+        if(pose<0)return;
+        var h=HeroController.instance;
+        if(!Connected||!h||down!=0||PlayerData.instance.health+PlayerData.instance.healthBlue<lifeAt||
+           (!MenuActive()&&(!Still()||Vector2.Distance(h.transform.position,sitAt)>.06f||Mathf.Abs(h.GetComponent<Rigidbody2D>().velocity.x)>.1f))||
+           (pose!=4&&Now-began>2))ChangePose(-1);
+    }
+    internal void PaintPoses(){
+        var h=HeroController.instance;
+        if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
+        var anim=h.GetComponent<tk2dSpriteAnimator>();
+        localFrame=ownPose.Paint(h.gameObject,anim,Carried?6:Hugging?5:pose,Hugging?Now-pairStart:Now-began);
+        GameObject remote=null;
+        if(Same&&(Hugging||Carrying||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
+            foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
+        otherFrame=otherPose.Paint(remote,anim,Carrying?6:Hugging?5:peerPose,Hugging?Now-pairStart:Now-peerBegan);
+    }
+}

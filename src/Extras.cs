@@ -1,0 +1,147 @@
+using UnityEngine;
+using System;
+using System.IO;
+using System.Collections.Generic;
+using Scenes=UnityEngine.SceneManagement.SceneManager;
+public sealed partial class SharedBoss {
+ string nick="",buddy="",draft="",line="",pin="",pal="",favorite="",otherServer="",objective="",theirGoal="";
+ int tint,peerTint,flair,peerFlair,charm,peerCharm,blade,peerBlade,tab19,bind=-1,slot19,mapIndex,bonus;
+ bool book,linked,otherLinked,discover,otherDiscover,loaded19;
+ float next19,chatEnd,pinEnd,inviteEnd,wardEnd,chargeEnd,flashEnd,trailAt,giftAt,vote,peerVote;
+ readonly Queue<Vector3> tracks=new Queue<Vector3>();
+ readonly Color[] dyes={Color.white,new Color(.58f,.87f,1),new Color(1,.58f,.75f),new Color(1,.81f,.46f)};
+ readonly KeyCode[] keys19=new KeyCode[10];
+ static string Plain(string s,int n){string r="";foreach(char c in s??"")if(c>=' '&&c<='~'&&c!='|'&&c!='<'&&c!='>'&&r.Length<n)r+=c;return r;}
+ void All19(string s){if(Connected)try{pipe.Broadcast("social19",token+"|"+s,false,true);}catch(InvalidOperationException){}}
+ void Clear19(){ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
+ void Save19(){
+ PlayerPrefs.SetInt("sb.accept",autoAccept?1:0);
+ PlayerPrefs.SetString("sb.nick",nick);PlayerPrefs.SetString("sb.friend",pal);PlayerPrefs.SetString("sb.favorite",favorite);
+ PlayerPrefs.SetInt("sb.look",tint+4*flair+16*blade+64*charm);PlayerPrefs.Save();next19=0;}
+ void Backup19(){
+ try{var dir=Application.persistentDataPath;var dest=Path.Combine(dir,"SharedBoss-backups",DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
+ foreach(var f in Directory.GetFiles(dir,"user*.dat")){Directory.CreateDirectory(dest);File.Copy(f,Path.Combine(dest,Path.GetFileName(f)));}Tell("Backup complete");}
+ catch(Exception e){LogError(e.Message);Tell("Backup failed");}}
+ bool Press19(int i)=>loaded19&&!book&&Input.GetKeyDown(keys19[i]);
+ void Bind19(int i,KeyCode k){if(Array.IndexOf(keys19,k)>=0&&keys19[i]!=k)return;keys19[i]=k;PlayerPrefs.SetInt("sb.key"+i,(int)k);PlayerPrefs.Save();bind=-1;}
+ void SendProfile(){
+ All19("profile|"+Plain(nick,14)+"|"+tint+"|"+flair+"|"+blade+"|"+charm+"|"+(linked?1:0)+"|"+(discover?1:0)+"|"+Plain(roomName,24)+"|"+Plain(objective,36));
+ }
+ void Read19(string[] a){
+ if(!Connected)return;
+ var p=PlayerData.instance;var h=HeroController.instance;string x=a[2];
+ switch(a[1]){
+ case "profile":
+ if(a.Length!=11)return;
+ for(int i=3;i<=6;i++)if(a[i].Length!=1||a[i][0]<'0'||a[i][0]>'3')return;
+ buddy=Plain(x,14);peerTint=a[3][0]-48;peerFlair=a[4][0]-48;peerBlade=a[5][0]-48;peerCharm=a[6][0]-48;otherLinked=a[7]=="1";otherDiscover=a[8]=="1";otherServer=Plain(a[9],24);theirGoal=Plain(a[10],36);break;
+ case "say":line=buddy+" - "+Plain(x,64);chatEnd=Now+7;break;
+ case "mark":pin=Plain(x,42);pinEnd=Now+12;break;
+ case "come":inviteEnd=Now+20;Tell("Summoned - F12 / Party");break;
+ case "chart":if(discover&&otherDiscover&&p!=null&&p.permadeathMode==0&&x.Length<60&&Application.CanStreamedLevelBeLoaded(x)&&!p.scenesMapped.Contains(x))p.scenesMapped.Add(x);break;
+ case "vote":if(Same&&x==partnerRoom)peerVote=Now+12;break;
+ case "gift":if(Same&&h&&down==0&&Time.time>=giftAt){giftAt=Time.time+.6f;if(x=="soul"){h.AddMPCharge(11);chargeEnd=Time.time+1;}else if(x=="mask")wardEnd=Time.time+(Bond(3)?12:8);}break;
+ case "strike":if(Same&&!Hosting){flashEnd=Time.time+.45f;bonus++;}break;
+ }}
+ void Gift19(bool maskGift){var h=HeroController.instance;var p=PlayerData.instance;if(!Same||!h||down!=0||remoteDown!=0||Time.time<chargeEnd)return;
+ if(maskGift){if(p.health<=1||p.healthBlue>0)return;h.TakeHealth(1);}else{if(p.MPCharge<11)return;h.TakeMP(11);}
+ chargeEnd=Time.time+1;SocialSend("gift|"+(maskGift?"mask":"soul"));}
+ void Chat19(){if(draft.Trim()=="")return;All19("say|"+draft);line=nick+" - "+draft;chatEnd=Now+7;draft="";}
+ void Ping19(){pin=Scenes.GetActiveScene().name;pinEnd=Now+12;All19("mark|"+pin);}
+ void ExtraTick(){
+ if(!loaded19){loaded19=true;autoAccept=PlayerPrefs.GetInt("sb.accept",0)==1;nick=PlayerPrefs.GetString("sb.nick",alias??"Knight");pal=PlayerPrefs.GetString("sb.friend","");favorite=PlayerPrefs.GetString("sb.favorite","");
+ int v=PlayerPrefs.GetInt("sb.look",0);tint=v%4;flair=v/4%4;blade=v/16%4;charm=v/64%4;
+ for(int i=0;i<10;i++)keys19[i]=(KeyCode)PlayerPrefs.GetInt("sb.key"+i,(int)DefaultKey(i));}
+ if(Input.GetKeyDown(KeyCode.F12)||Input.GetKeyDown(KeyCode.F11)){if(photo)Photo(false);if(book)Save19();book=!book;bind=-1;}
+ if(book&&bind>=0&&Input.anyKeyDown)foreach(KeyCode k in Enum.GetValues(typeof(KeyCode)))if((int)k<323||(int)k>=330){if(k!=KeyCode.F12&&k!=KeyCode.F11&&Input.GetKeyDown(k)){Bind19(bind,k);break;}}
+ var h=HeroController.instance;if(!Connected||!h)return;
+ if(Now>=next19){next19=Now+1;SendProfile();var p=PlayerData.instance;
+ if(discover&&otherDiscover&&p.permadeathMode==0&&p.scenesMapped.Count>0)for(int j=0;j<Math.Min(6,p.scenesMapped.Count);j++)All19("chart|"+p.scenesMapped[mapIndex++%p.scenesMapped.Count]);}
+ if(!Same){tracks.Clear();return;}
+ if(linked&&otherLinked&&!Hosting&&remoteStyle!=skin&&remoteStyle>=0&&remoteStyle<labels.Length)Choose(remoteStyle);
+ if(Time.time>=trailAt){trailAt=Time.time+.07f;tracks.Enqueue(partnerPos);if(tracks.Count>12)tracks.Dequeue();}
+ if(vote>Now&&peerVote>Now&&Arena19()&&!MenuActive()){vote=peerVote=0;GameManager.instance.ChangeToScene(partnerRoom,"door1",0f);}
+ }
+ bool Arena19()=>Same&&partnerRoom.StartsWith("GG_")&&InBossRoom()&&down==0&&remoteDown==0;
+ HealthManager lastTarget;bool lastSide;float lastBlow;
+ bool Bond(int type)=>Same&&charm==type&&peerCharm==type;
+ int Strike19(HealthManager h,bool guest,int damage){
+ if(!teamBonus||!Hosting||!Same||!Recognize(h))return 0;
+ bool joint=h==lastTarget&&guest!=lastSide&&Time.time-lastBlow<.65f;
+ lastTarget=h;lastSide=guest;lastBlow=Time.time;
+ if(!joint)return 0;lastTarget=null;bonus++;flashEnd=Time.time+.45f;SocialSend("strike|1");return Bond(1)?4:2;}
+ void Paint19(Vector3 w,int shade,int wings,string name){
+ Vector2 c=ScreenAt(w);float u=Mathf.Abs(ScreenAt(w+Vector3.up).y-c.y);var dye=dyes[shade];
+ if(!photo&&paired==0&&!resting&&name!=""){
+ var box=new Rect(c.x-46,c.y-u*2-15,92,18);
+ if(name==buddy&&Vector2.Distance(w,HeroController.instance.transform.position)<4)box.y-=20;
+ Stroke(new Vector2(box.x+10,box.yMax),new Vector2(box.xMax-10,box.yMax),1,dye);
+ Label(box,name,14,dye);}
+ if(wings%2==1)for(int side=-1;side<=1;side+=2)for(int j=0;j<5;j++){
+ var tip=c+new Vector2(side*(1.3f-.12f*j),-.9f+.21f*j+.25f*Mathf.Sin(Time.time*6))*u;
+ var a=c+new Vector2(side*.22f,-.2f)*u;Stroke(a,tip,u*.09f,dye);}
+ }
+ void ExtraDraw(){
+ if(photo)return;
+ if(!book&&Connected&&Same&&!MenuActive()&&HeroController.instance&&Camera.main&&!MapOpen&&Event.current.type==EventType.Repaint){
+ Vector3 me=HeroController.instance.transform.position, other=partnerPos;
+ if(peerFlair>=2){int j=0;foreach(var w in tracks){var col=dyes[peerTint];col.a=++j*.05f;Stroke(ScreenAt(w),ScreenAt(w+Vector3.up*.08f),j*.42f,col);}}
+ Paint19(me,tint,flair,nick);Paint19(other,peerTint,peerFlair,buddy);
+ if(flashEnd>Time.time||chargeEnd>Time.time){var a=ScreenAt(me);var b=ScreenAt(other);var point=Vector2.Lerp(a,b,Mathf.PingPong(Time.time*3,1));Stroke(a,b,2,dyes[1]);Stroke(point,point,8,Color.white);}
+ if(wardEnd>Time.time){var c=ScreenAt(me);for(int j=0;j<32;j++){float z=j*Mathf.PI/16;Stroke(c+new Vector2(Mathf.Cos(z),Mathf.Sin(z))*22,c+new Vector2(Mathf.Cos(z+.2f),Mathf.Sin(z+.2f))*22,2,dyes[3]);}}
+ }
+ if(!book&&Now<chatEnd)Label(new Rect(0,Screen.height*.72f,Screen.width,26),line,17,Color.white);
+ if(!book&&Now<pinEnd)Label(new Rect(0,Screen.height*.78f,Screen.width,24),"Meet at "+pin,16,dyes[3]);
+ if(!book)return;
+ float s=Mathf.Min(Screen.width/480f,Screen.height/420f,1.55f);
+ Rect R(float x,float y,float w,float h)=>new Rect(Screen.width/2+(x-225)*s,Screen.height/2+(y-200)*s,w*s,h*s);
+ GUI.depth=-100;Frame20(R(8,7,434,386),s);
+ bool B(int i,string title)=>ActionButton(R(38,77+i*36,374,34),title,s*.88f);
+ string Edit(int i,string value,int n){var box=R(68,81+i*36,314,26);GUI.DrawTexture(box,BarImage("button"));var v=Plain(GUI.TextField(box,value,n,GUIStyle.none),n);Label(box,v==""?(tab19==0?"Write a message":tab19==1?"Nickname":"My objective"):v,16*s,Color.white);return v;}
+ string[] pages={"Party","Wardrobe","Battle","Journal","Controls","Friends","Room rules"};
+ if(ActionButton(R(38,32,80,40),"<",s))tab19=(tab19+6)%7;
+ Label(R(119,32,212,40),pages[tab19],22*s,Color.white);
+ if(ActionButton(R(332,32,80,40),">",s))tab19=(tab19+1)%7;
+ switch(tab19){
+ case 0:
+ if(B(6,"Auto-accept gestures     "+OnOff(autoAccept))){autoAccept=!autoAccept;Save19();}
+ draft=Edit(0,draft,64);if(B(1,"Send message"))Chat19();
+ if(B(2,"Pin my room"))Ping19();
+ if(B(3,"Invite partner here"))All19("come|1");
+ if(inviteEnd>Now&&B(4,(confirmRoom==partnerRoom&&confirmUntil>Now?"Confirm":"Travel")+" - "+Fare+" Geo"))RequestTravel();
+ if(B(5,"Share explored rooms   "+OnOff(discover))){discover=!discover;next19=0;}
+ if(inviteEnd<=Now)Label(R(40,224,370,24),line,15*s,dyes[1]);break;
+ case 1:
+ nick=Edit(0,nick,14);if(B(1,"Name   "+new[]{"Silver","Frost","Rose","Amber"}[tint]))tint=(tint+1)%4;
+ if(B(2,new[]{"No effects","Wings","Trail","Wings and trail"}[flair]))flair=(flair+1)%4;
+ if(B(3,"Nail   "+new[]{"Original","Frost","Rose","Amber"}[blade]))blade=(blade+1)%4;
+ for(int i=0;i<labels.Length;i++){if(i>0&&!sheets[i])LoadSheet(i);PreviewSkin(R(61+114*i,218,94,49),i);if(ActionButton(R(46+120*i,265,120,30),labels[i],s*.65f))Choose(i);}
+ if(B(6,"Match host   "+OnOff(linked)))linked=!linked;break;
+ case 2:
+ if(B(0,"Offer 11 SOUL"))Gift19(false);if(B(1,"Offer mask for ward"))Gift19(true);
+ if(B(2,"Bond   "+new[]{"Off","Strike","Rest","Ward"}[charm]+(Bond(charm)&&charm!=0?" Active":"")))charm=(charm+1)%4;
+ if(Arena19()&&B(3,peerVote>Now?"Accept rematch":"Vote rematch")){vote=Now+12;SocialSend("vote|"+partnerRoom);}
+ Label(R(35,244,380,30),"Damage   "+ownHits+" / "+otherHits+"    Team hits   "+bonus,17*s,Color.white);break;
+ case 3:objective=Edit(0,objective,36);
+ Label(R(38,115,374,30),"Partner   "+theirGoal,16*s,dyes[1]);
+ for(int i=0;i<5;i++){int j=18+i+slot19*5;if(j>=flags.Length)break;
+ Label(R(38,146+30*i,374,28),(PlayerData.instance.GetBool(flags[j])?"Done   ":"Open   ")+System.Text.RegularExpressions.Regex.Replace(flags[j],"([A-Z])"," $1"),15*s,Color.white);}
+ if(B(6,"Next objectives"))slot19=(slot19+1)%Math.Max(1,(flags.Length-18+4)/5);break;
+ case 4:
+ for(int i=0;i<10;i++)if(ActionButton(R(36+190*(i/5),85+i%5*43,188,40),new[]{"Wave","Bow","Laugh","Heart","Sit","Hug","Hold","Carry","Photo","Capture"}[i]+" "+(bind==i?"...":KeyText(keys19[i])),s*.64f))bind=i;
+ if(B(6,"Reset keys")){for(int j=0;j<10;j++){keys19[j]=DefaultKey(j);PlayerPrefs.DeleteKey("sb.key"+j);}bind=-1;}break;
+ case 6:RulePage(B);break;
+ case 5:
+ if(B(0,"Remember   "+buddy)&&buddy!="")pal=buddy;if(B(1,"Favorite   "+(Hosting?roomName:otherServer)))favorite=Hosting?roomName:otherServer;
+ Label(R(38,157,374,30),"Friend   "+pal+"    Server   "+favorite,16*s,Color.white);
+ if(B(3,"Back up saves"))Backup19();
+ if(Now<noticeUntil)Label(R(40,267,370,24),notice,15*s,Color.white);break;
+ }
+ if(B(7,"Save and close   F12")){Save19();book=false;bind=-1;}
+ }
+ void Check19(){
+ var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");
+ try{foreach(var file in Directory.GetFiles(dir,"SharedBoss-Setup-*.exe")){
+ string f=Path.GetFileNameWithoutExtension(file);if(Version.TryParse(f.Substring("SharedBoss-Setup-".Length),out var v)&&v>new Version(GetVersion())){Tell("New installer in Downloads "+v);return;}}}catch(IOException){}catch(UnauthorizedAccessException){}
+ Tell("No newer local installer");}
+}

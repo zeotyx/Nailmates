@@ -1,0 +1,115 @@
+# Nailmates • Play Hollow Knight together
+
+Proposed work after 0.21. See the [current release](CHANGELOG.md) for available features.
+
+## What we want
+
+We want to explore independently, meet up easily and see the same fight on both screens. If one of us enters a boss room first, the other should have time to arrive. If the connection drops, getting back into the fight should be simple.
+
+Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
+
+## My 20 picks for 0.22
+
+Priority order, not a promise that all 20 fit one release. Start with 1–6. Build 7–10 alongside them so the improvements are visible and easy to test.
+
+| Rank | Feature | What counts as working |
+|---:|---|---|
+| 1 | Wait at boss entrances | Both players see who is ready. Crossing first cannot trap the other outside. |
+| 2 | Automatic fight repair | Detect a phase or projectile mismatch and restore the host’s live fight without restarting it. |
+| 3 | Rejoin a fight | Reconnect during a phase change with the right HP, hazards and arena state. |
+| 4 | Smooth remote movement | Reduce jitter without delaying local input or sliding through teleports. |
+| 5 | Projectile timing | Both players see the same spawn, path and disappearance in No Eyes and Absolute Radiance. |
+| 6 | Connection diagnostics | Show current latency, typical spikes and time since the last update on demand. |
+| 7 | Spacious settings | Give Controls, Combat and Room rules dedicated pages with readable descriptions. |
+| 8 | Contextual action prompts | Show only useful actions, their current bindings and the cost or cooldown. |
+| 9 | Rebind every action | Keyboard and controller capture, conflict detection, undo and reset per action. |
+| 10 | Radial emote wheel | Hold, point and release to perform a paired or solo action. |
+| 11 | Multiplayer profiles | Create a named campaign together and keep both solo saves separate. |
+| 12 | Rotating backups | Preview and restore a matched pair of saves from a known checkpoint. |
+| 13 | Resume adventure | Return to the last agreed safe point with the same partner and room rules. |
+| 14 | Send Geo | Choose an amount, confirm and deliver it once, even after a retry. |
+| 15 | Shared doors and switches | Both see the same shortcut open, including after leaving and returning. |
+| 16 | Optional Stag invitations | Accept, decline or ignore a destination without interrupting solo travel. |
+| 17 | Ordinary enemy sync | Begin with one Crossroads room. Both see the same targets, health and deaths. |
+| 18 | Piggyback | Carry a willing, living partner. Either player can safely end the ride. |
+| 19 | Cuddle and sleep | Sit close, lean together and drift off. Movement or damage wakes you. |
+| 20 | Duo phase practice | Both select the same Godhome checkpoint and retry it without story rewards. |
+
+## 1 • Networking research and engineering plan
+
+### What 0.21 tells us
+
+The [relay client](src/Link.cs) sends local UDP traffic through a WebSocket. The [player update loop](src/Coop.cs) already sends health changes promptly and uses faster intervals for movement and carrying. The [combat code](src/SharedBoss.cs) already projects position along velocity for up to 60 ms and ignores corrections older than 110 ms. The next step is to measure where a prediction goes wrong.
+
+The following are 20 once-per-second HUD samples per client per build, collected on one PC with two Wine clients. Repeated HUD values are possible. These are short observations, not independent Internet benchmarks.
+
+| Build | Host median / maximum | Guest median / maximum |
+|---|---:|---:|
+| 0.20 host · guest | 173 / 206 ms | 171 / 218 ms |
+| 0.21 host · guest | 164 / 337 ms | 146.5 / 201 ms |
+
+The host saw a larger spike despite a lower median. Measure the slowest moments as well as the typical ones. A smoother remote character can still be displaying older information.
+
+### Ten investigations
+
+1. **Adaptive interpolation.** Stamp updates with a host tick and sequence number. Keep a short history of remote poses. Render between the last two suitable samples. Grow the delay only when the buffer runs dry, shrink it slowly, and clear it at doors, teleports and phase cuts. Keep the local character responsive. Compare visible jumps and added delay side by side. [Snapshot interpolation](https://gafferongames.com/post/snapshot_interpolation/) and [entity interpolation](https://www.gabrielgambetta.com/entity-interpolation.html) explain the tradeoff.
+2. **Projectile prediction.** Give every spawn a fight ID and unique generation so a reused projectile cannot inherit an old trajectory. Send spawn time, origin, motion type and despawn. Predict simple straight flight for a bounded time. Correct homing attacks from the host and use explicit events for beams, telegraphs, collisions and scripted transitions. Check No Eyes spirits separately from Radiance orbs, beams, swords and climbing. [Fiedler’s collision examples](https://gafferongames.com/post/snapshot_interpolation/) show why velocity alone fails on abrupt changes.
+3. **Automatic repair.** Compare compact summaries of the same host tick, including arena, phase, HP and live hazard IDs. On persistent disagreement, request missing entities, then a complete fight snapshot if needed. Apply it as one update and discard earlier events. Never award drops or advance a quest during repair. Test a deliberately missed despawn, repeated death and a skipped phase. [Authoritative reconciliation](https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html) provides a model for separating confirmed and pending changes.
+4. **Delta compression.** Measure bytes per message class first. Separate rarely changing rules and progress from frequent coordinates. Encode changes against an acknowledged baseline, send periodic full snapshots and request a replacement if the base is absent. Compare bytes, allocations and decode time during a projectile burst. [Snapshot compression](https://gafferongames.com/post/snapshot_compression/) explains the baseline requirement.
+5. **Spike protection.** Coalesce stale position samples before sending. Bound pending work and preserve one-time events. During a stall, stop projecting beyond the prediction limit, show a subtle reconnect indicator and repair before resuming. WebSocket traffic travels over TCP, so queued data can delay newer traffic. [RFC 6455](https://www.rfc-editor.org/info/rfc6455/) and [MDN’s queue explanation](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount) motivate measuring our own queue before the socket.
+6. **Diagnostics.** Record actual ping replies, median and 95th percentile round-trip time, arrival variation, update age, queued bytes, corrections and frame time. Count missing application updates separately from intentional coalescing. A gap on this relay does not establish physical packet loss. Use [RFC 3550’s timing definitions](https://datatracker.ietf.org/doc/html/rfc3550#section-6.4.1) as a measurement reference. Keep raw room codes, passwords and chat out of exports.
+7. **Reconnect.** Retain a short-lived participant slot and distinguish a dropped connection from leaving voluntarily. Check the same campaign and fight generation, load a fresh snapshot, then replay newer confirmed events once. If the host ended the room, offer campaign resume at a safe checkpoint. [Session lifecycle reference](https://docs.unity.com/en-us/mps-sdk/session-states). This is a design reference, not a new service dependency.
+8. **Ordinary enemies.** Assign host IDs at room entry and at each spawn. Send aggro, movement, damage, death and respawn. Keep loot personal. Test two identical enemies crossing paths, a player leaving the room, and a late join after a kill. [MonsterSync](https://github.com/zamirax/MonsterSyncHKMP) documents enemy sync and sub-phase limitations. [A player report](https://www.reddit.com/r/HollowKnight/comments/1vzylo1/struggling_with_the_hkmp_boss_sync/) illustrates why shared HP alone is insufficient.
+9. **Traffic priority.** Reserve capacity for hits, revives, transitions, spawns and despawns. Next send nearby threats and movement. Defer cosmetics and distant idle entities, gradually increasing their priority to avoid starvation. Schedule before the WebSocket send. [State synchronization](https://gafferongames.com/post/state_synchronization/) describes a priority accumulator and a per-update budget.
+10. **Adaptive performance.** Offer Auto, Stable and Responsive profiles. Use sustained queue growth, buffer underruns and frame time to adjust smoothing and cosmetic frequency. Require several stable seconds before switching back. Keep damage rules identical. Compare against a fixed profile under the same scripted conditions. [State synchronization](https://gafferongames.com/post/state_synchronization/) discusses adapting bandwidth as conditions change.
+
+### Release tests
+
+Run two isolated clients first, then two PCs on separate networks. Repeat identical movement, simultaneous attacks, mid-phase joins, portal crossings and reconnects. Include host and guest roles reversed. Record at least five minutes per condition and repeat three times. Try normal relay conditions, added delay, fluctuating delay and a two-second interruption. Separate simulated faults from real network results.
+
+Compare median and p95 latency, frame time, visible corrections, stale hazards and recovery time. Record synchronized clips from both sides. Block release on duplicate rewards, lost gifts, a trapped partner, mismatched boss deaths or corrupted saves. Keep a manual repair button until automatic recovery has proved reliable.
+
+## 2 • A shared adventure with individual choices
+
+- **Gifts.** Each player keeps their Geo. Choose an amount and recipient, preview both balances and confirm. Use a unique receipt so retries cannot pay twice. No automatic split or shared wallet.
+- **Collectibles and Grubs.** Treat these as deliberate gifts too. My proposed default is to offer a specific discovery for the partner to claim once while preserving the original rescue. A Grub is a world event, so transferring rescue credit needs a separate design decision before implementation. Preview effects on rewards and completion. Never silently merge collections.
+- **World.** Share switches, doors and shortcuts within the multiplayer profile. Sync NPC quest stages. Show both players the consequence of an irreversible choice and wait for agreement. Handle conflicting choices before writing saves.
+- **Benches and travel.** Keep benches, healing and respawn choices individual. Keep existing teleportation. A Stag invitation shows the destination and any cost. Declining or timing out leaves the other player in place.
+- **Arena waiting is a priority.** Offer Wait for both, Start solo and Cancel at the threshold. Start the fight once both have loaded and are ready. If one disconnects, let the other wait or continue. Preserve the existing late-join option.
+- **Dreams.** Invite the other player into dream sequences. Confirm readiness before scripted entrances and restore each player to a safe return point.
+- **Campaigns.** Name a multiplayer profile and choose a new game or a copy of a solo save. Keep solo files isolated. Rotate matched backups before milestones, merges and upgrades. Resume from a shared checkpoint with a summary of the last session and saved rules.
+
+[Asyncronus Hollow Knight](https://github.com/Muurrcc/AHK-asyncronus-hollow-knight) provides precedents for arena waiting and rotating backups. [ItemSync](https://github.com/Shadudev/HollowKnight.MultiWorld/blob/master/ItemSyncMod/README.md) provides a reference for persistent multiplayer pickups. Our transfers require an explicit choice.
+
+## 3 • Animated interactions
+
+Use visible body movement and synchronized timing. Support a clean start, loop, interruption and exit on both clients. Let either player cancel. Keep living carries separate from rescue carries. Use separate consent for movement and following.
+
+- Head pats, cuddling, falling asleep, piggyback rides, forehead touches and high fives.
+- Paired dances, flower gifts, comforting a downed partner and blowing kisses.
+- Walking hand in hand with matched pace, bench cuddles without shared bench progress, follow partner, surprise hug invitations and victory celebrations.
+- Original ideas include a tiny bow followed by a spin, tapping nails together before a fight, a sleepy shoulder lean and a two-player lantern walk.
+
+## 4 • Co-op combat and controls
+
+Combine spells within a timing window. Add partner parries, shared Focus, protective dashes, alternating combos, last stand, mask sacrifice, Dream Nail rescue, intelligent boss targeting, dynamic duo difficulty, shared Shade recovery and perfect-dodge effects.
+
+Every active ability gets a keyboard and controller binding. Show the actual current binding beside the action only when useful. For example, show **[8] Carry** near a downed partner and the rescue countdown beside it. Show SOUL or mask costs before use. Passive effects get a short explanation in the Combat page. Avoid covering boss telegraphs. Let players hide hints independently.
+
+## 5 • Godhome and challenges
+
+Duo Pantheons, custom boss rushes, random bosses, phase practice, endless waves, one-mask runs, shared health, Soul Link damage, timed challenges, custom modifiers, boss statistics and instant retries. Start with Absolute Radiance climbing and No Eyes. Require matching checkpoints and both votes. Keep practice rewards and records separate from campaign progression. [GodseekerPlus](https://github.com/Clazex/HollowKnight.GodSeekerPlus) demonstrates targeted phase practice.
+
+## 6 • Visuals and settings
+
+Keep the silver ornaments and cool blue palette. Replace the cramped page carousel with a category list and one spacious content pane. On narrow windows, open one category at a time. Show four or five generously spaced rows, visible values, a preview and a short explanation of the selected option. Use ornament around the selected row. Add text scaling, high contrast, reduced motion and a controller focus indicator.
+
+Add subtle floating particles, animated borders, soft transitions and selection sounds. Expand nail colors to RGB and gradients, colored spells, custom dash trails, wing styles, death and respawn effects, matching sets, live previews, nameplates, titles, animated partner masks, directional damage hints, personal map markers and unlockable cosmetics.
+
+## 7 • Everyday improvements
+
+Radial emote wheel, quick invite links, recent partners and favorites, version checks before joining, trusted one-click updates with rollback, saved server rules, HUD hiding, character presets, reconnect countdown, permission-based inventory viewing, shared objectives, adjustable HUD position and scale, full controller navigation, optional victory screenshots, session history and statistics. Expand existing 0.21 features where they already cover part of the idea.
+
+## 8 • Optional game modes
+
+Hide and Seek, Hunter and Prey, Geo Race, Randomizer Co-op, Hardcore Duo, Bodyguard, Treasure Hunt, Friendly Duel, Boss Bingo and Survival Night. Use separate rules and records per mode. Require explicit agreement for PvP and permanent consequences. Keep campaign profiles protected. [HKMP Prop Hunt](https://github.com/jngo102/HKMP.PropHunt) is a useful example of multiplayer minigames.

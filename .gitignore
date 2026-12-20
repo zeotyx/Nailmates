@@ -1,0 +1,11 @@
+build/
+*.key
+*.dll
+*.exe
+*.zip
+*.dat
+*.log
+.env*
+.wrangler/
+relay/
+relay.txt
