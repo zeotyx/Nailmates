@@ -21,7 +21,7 @@ jobs:
           if ($status.AntivirusSignatureAge -gt 0) { Update-MpSignature }
           if ((Get-MpComputerStatus).AntivirusSignatureAge -gt 1) { throw "Stale signatures" }
           Get-MpComputerStatus | Format-List AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
-          Set-MpPreference -DisableRealtimeMonitoring $false
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false
           function Confirm-Protection {
             $s = Get-MpComputerStatus
             $s | Format-List AntivirusEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled,IoavProtectionEnabled
