@@ -41,3 +41,22 @@ jobs:
           name: Nailmates-MSIX
           path: build/store/*.msix*
           if-no-files-found: error
+      - name: Test registration of unpacked preview on disposable runner
+        if: vars.STORE_IDENTITY_NAME == ''
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $name='zeotyx.NailmatesPreview'
+          if (Get-AppxPackage -Name $name) {throw 'Already installed'}
+          Add-AppxPackage -Register (Resolve-Path build/store/unpacked/AppxManifest.xml).Path
+          $pkg=Get-AppxPackage -Name $name
+          if (!$pkg) {throw 'Registration missing'}
+          try {
+            Write-Host $pkg.PackageFullName
+            Start-Process explorer.exe "shell:AppsFolder\$($pkg.PackageFamilyName)!Nailmates"
+            Start-Sleep 12
+            $p=Get-Process Nailmates | Where-Object MainWindowTitle -like 'Nailmates*0.24.1'
+            if (!$p) {throw 'No window after packaged activation'}
+            Write-Host $p.MainWindowTitle
+            $null=$p.CloseMainWindow()
+          } finally {Remove-AppxPackage -Package $pkg.PackageFullName}
