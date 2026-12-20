@@ -36,10 +36,21 @@ jobs:
             Write-Host $p.MainWindowTitle
             if ($p.HasExited -or $p.MainWindowTitle -notlike 'Nailmates*0.24.1') {throw 'Missing main window'}
           } finally {if (!$p.HasExited) { $null=$p.CloseMainWindow() }}
+      - name: Test motion and translation and capture Store windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory build/store/screens
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:build/Preview.exe installer/Preview.cs
+          if ($LASTEXITCODE) {throw 'Preview compilation failed'}
+          & ./build/Preview.exe build/store/unpacked/Nailmates.exe build/store/screens/
+          if ($LASTEXITCODE) {throw 'Preview checks failed'}
+          if ((Get-ChildItem build/store/screens/*.png).Count -ne 3) {throw 'Missing screenshots'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Nailmates-MSIX
-          path: build/store/*.msix*
+          path: |
+            build/store/*.msix*
+            build/store/screens/*.png
           if-no-files-found: error
       - name: Test registration of unpacked preview on disposable runner
         if: vars.STORE_IDENTITY_NAME == ''
