@@ -9,15 +9,19 @@ public sealed partial class SharedBoss {
         if(victoryFrame)UnityEngine.Object.Destroy(victoryFrame);
         victoryFrame=null;
     }
-    IEnumerator VictoryFrames(){
-        var end=new WaitForEndOfFrame();
-        while(true){
-            yield return new WaitForSecondsRealtime(1.25f);
-            if(!capture23||!run23||arena23!=Room22){DiscardVictory();continue;}
-            if(!Same||book||MenuActive()||!ActiveFight()||rehearsal22)continue;
-            yield return end;
-            if(run23&&capture23&&Same&&Room22==arena23&&!book&&!MenuActive())SampleVictory();
+    float nextPhoto;
+    internal void UpdateVictory(SharedBossPanel runner){
+        if(!capture23||!run23||arena23!=Room22){
+            if(victoryFrame)DiscardVictory();
+            return;
         }
+        if(Now<nextPhoto||!Same||book||rehearsal22||!ActiveFight()||MenuActive())return;
+        nextPhoto=Now+1.25f;
+        runner.StartCoroutine(CaptureCombatFrame(run23));
+    }
+    IEnumerator CaptureCombatFrame(BossSceneController arena){
+        yield return new WaitForEndOfFrame();
+        if(arena&&arena==run23&&capture23&&Same&&Room22==arena23&&!book&&!MenuActive())SampleVictory();
     }
     void SampleVictory(){
         Texture2D shot=null;
@@ -30,13 +34,13 @@ public sealed partial class SharedBoss {
                 if(value>.85f)light++;
                 if(value<.035f)dark++;
             }
-            if(light>40||dark>86)return;
+            if(light>40||dark>90)return;
             DiscardVictory();victoryFrame=shot;shot=null;
-        }catch(Exception e){capture23=false;LogError(e.Message);}
+        }catch(Exception e){LogError("Victory frame failed: "+e.Message);}
         finally{if(shot)UnityEngine.Object.Destroy(shot);}
     }
     void SaveVictory(){
-        if(!victoryFrame)return;
+        if(!victoryFrame){Tell("No clear combat frame available");return;}
         try{
             string folder=Path.Combine(Application.persistentDataPath,"Nailmates","Victories");
             Directory.CreateDirectory(folder);

@@ -48,7 +48,7 @@ public sealed partial class SharedBoss {
     void Hud22(){
         Alerts22();
         if(!Connected||!HeroController.instance||MenuActive()||photo)return;
-        Clock23();
+        Clock23();DrawParty231();
         if(wheel22){
             var c=new Vector2(Screen.width,Screen.height)/2;
             float r=Mathf.Min(Screen.height*.28f,Screen.width*.32f,174);
@@ -64,8 +64,9 @@ public sealed partial class SharedBoss {
         if(waiting22)Label(new Rect(Screen.width*.11f,Screen.height*.32f,Screen.width*.78f,30),
             KeyText(keys19[11])+"  Ready   You "+OnOff(myReady)+"   Partner "+OnOff(peerReady)+"   "+Mathf.CeilToInt(release22-Now)+" s",22,Color.white);
         else if(hints22&&Fresh&&!wheel22){
-            string hint=remoteDown!=0?KeyText(keys19[7])+"   Carry   /   Stay close to revive":
+            string hint=Same&&remoteDown!=0?KeyText(keys19[7])+"   Carry   /   Revive in "+revive+"s    "+RescueTime231()+" left":
                 CanTravel()?KeyText(keys19[12])+"   "+(confirmUntil>Now?"Confirm":"Travel")+"   "+Fare+" Geo":
+                Same&&!InBossRoom()&&Vector2.Distance(partnerPos,HeroController.instance.transform.position)<4&&Cost231()!=""?Cost231():
                 Same&&!InBossRoom()?KeyText(keys19[10])+"   Gestures     "+KeyText(keys19[13])+"   Party":"";
             Label(new Rect(0,Screen.height*.88f,Screen.width,24),hint,16,Color.white);
         }
@@ -94,8 +95,13 @@ public sealed partial class SharedBoss {
             if(ActionButton(R(212,348,240,40),"Next   "+(keyPage22+1)+" / "+((keys19.Length+5)/6),s*.8f)){keyPage22=(keyPage22+1)%((keys19.Length+5)/6);bind=-1;}
             if(ActionButton(R(465,348,235,40),"Undo",s*.8f))UndoKey22();
         }else if(tab19==7){
-            Label(R(220,290,490,40),StatsLine22(),18*s,Color.white);
-            Label(R(220,96,490,40),Network22(),16*s,dyes[1]);
+            Label(R(220,262,490,32),StatsLine22(),17*s,Color.white);
+            Label(R(220,120,490,32),Summary231(),16*s,dyes[1]);
+            if(ActionButton(R(216,303,240,41),profiles231[profile231]+" motion",.76f*s))profile231=(profile231+1)%3;
+            if(ActionButton(R(462,303,240,41),"Refresh fight",.76f*s))RepairParty231();
+            if(ActionButton(R(216,350,240,41),"Hit direction   "+OnOff(hitHints231),.74f*s))hitHints231=!hitHints231;
+            if(ActionButton(R(462,350,240,41),"Partner goal   "+OnOff(showGoal231),.74f*s))showGoal231=!showGoal231;
+            Label(R(220,80,490,36),Network22(),16*s,dyes[1]);
             if(ActionButton(R(220,157,486,43),"Wait in Godhome    "+OnOff(wait22),s))wait22=!wait22;
             if(ActionButton(R(220,215,486,43),"Action hints    "+OnOff(hints22),s))hints22=!hints22;
         }else if(tab19==8||tab19==9){

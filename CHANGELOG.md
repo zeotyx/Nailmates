@@ -1,3 +1,18 @@
+## 0.23.1 • Playing together
+
+1. Hosts can copy a private invite link from Friends. Paste the full link into Join Game.
+2. Versioned links catch a mismatched release before joining. Plain room codes still work without this check.
+3. Refresh fight requests a fresh host snapshot in the same room.
+4. Auto, Stable and Responsive motion profiles adjust partner smoothing.
+5. The Connection page shows median round-trip time and jitter across recent ping replies.
+6. Unchanged cosmetic updates are sent less frequently with periodic refreshes.
+7. A short directional hint identifies the source of a hit that cost health.
+8. The rescue prompt shows the partner's remaining countdown.
+9. Nearby prompts show the current key and cost for giving SOUL or a ward.
+10. Pin your partner's objective to your HUD outside combat.
+
+Use Connection to change motion, refresh a fight or toggle direction and goal hints. Use Journal to enter an objective. Update both players together. Keep invite links private.
+
 ## 0.23.0 • Adventure
 
 Open Adventure from the co-op menu to save three character looks, choose titles, adjust RGB nail colors, scale partner masks and view session history. Inventory summaries require opt-in each session. Godhome adds personal time goals, per-arena records and optional victory photos. Photos use a recent combat frame to avoid the white transition. Find them under Nailmates/Victories in the game's save directory.

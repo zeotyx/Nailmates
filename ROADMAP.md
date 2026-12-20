@@ -1,12 +1,27 @@
 # Nailmates • Play Hollow Knight together
 
-See [0.22 test results](VERIFICATION-0.22.md) for implemented scope and remaining checks. See the [changelog](CHANGELOG.md) for release notes.
+See [0.23 test results](VERIFICATION-0.23.md) and [0.22 test results](VERIFICATION-0.22.md) for implemented scope and remaining checks. See the [changelog](CHANGELOG.md) for release notes.
 
 ## What we want
 
 We want to explore independently, meet up easily and see the same fight on both screens. If one of us enters a boss room first, the other should have time to arrive. If the connection drops, getting back into the fight should be simple.
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
+
+## 0.23.1 • Playing together
+
+1. Hosts can copy a private invite link from Friends. Paste the full link into Join Game.
+2. Versioned links catch a mismatched release before joining. Plain room codes still work without this check.
+3. Refresh fight requests a fresh host snapshot in the same room.
+4. Auto, Stable and Responsive motion profiles adjust partner smoothing.
+5. The Connection page shows median round-trip time and jitter across recent ping replies.
+6. Unchanged cosmetic updates are sent less frequently with periodic refreshes.
+7. A short directional hint identifies the source of a hit that cost health.
+8. The rescue prompt shows the partner's remaining countdown.
+9. Nearby prompts show the current key and cost for giving SOUL or a ward.
+10. Pin your partner's objective to your HUD outside combat.
+
+Use Connection to change motion, refresh a fight or toggle direction and goal hints. Use Journal to enter an objective. Update both players together. Keep invite links private.
 
 ## 0.23 Adventure
 

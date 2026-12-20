@@ -6,9 +6,24 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.0/Nailmates-0.23.0-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.0/Nailmates-Setup-0.23.0.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-0.23.1-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-Setup-0.23.1.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
+
+## 0.23.1 • Playing together
+
+1. Hosts can copy a private invite link from Friends. Paste the full link into Join Game.
+2. Versioned links catch a mismatched release before joining. Plain room codes still work without this check.
+3. Refresh fight requests a fresh host snapshot in the same room.
+4. Auto, Stable and Responsive motion profiles adjust partner smoothing.
+5. The Connection page shows median round-trip time and jitter across recent ping replies.
+6. Unchanged cosmetic updates are sent less frequently with periodic refreshes.
+7. A short directional hint identifies the source of a hit that cost health.
+8. The rescue prompt shows the partner's remaining countdown.
+9. Nearby prompts show the current key and cost for giving SOUL or a ward.
+10. Pin your partner's objective to your HUD outside combat.
+
+Use Connection to change motion, refresh a fight or toggle direction and goal hints. Use Journal to enter an objective. Update both players together. Keep invite links private.
 
 ## 0.23.0 • Adventure
 
@@ -36,7 +51,7 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 **Windows**
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
-2. Run [Nailmates-Setup-0.23.0.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.23.0/Nailmates-Setup-0.23.0.exe) and click **Install Nailmates**. No separate mod manager is required.
+2. Run [Nailmates-Setup-0.23.1.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-Setup-0.23.1.exe) and click **Install Nailmates**. No separate mod manager is required.
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
@@ -44,12 +59,12 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 
 The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, installs all 12 DLLs and verifies the result. It backs up replaced files beside the originals. If installation fails, it attempts rollback. Close the game before rerunning to repair. If you have disabled copies in Lumafly, enable them first.
 
-**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.23.0/Nailmates-0.23.0.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
+**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.23.1/Nailmates-0.23.1.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
 
 ### Manage an installation
 
 - Use **Check files** for a read-only diagnosis. **Test relay** checks the public health endpoint, independently of the game.
-- Choose 0.21.0 or bundled 0.23.0. The optional automatic download checks GitHub when installing for newer compatible 0.23.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
+- Choose 0.21.0 or bundled 0.23.1. The optional automatic download checks GitHub when installing for newer compatible 0.23.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
 - Setup copies local Windows user*.dat* saves to `%LOCALAPPDATA%\Nailmates\Backups` before changes. Keep your own cloud and alternate profile backups.
 - Use **Launch game** when setup finishes. English and Czech controls are available. Technical diagnostics remain in English. Turn off **Motion** to freeze the header.
 - Close Hollow Knight and use **Uninstall** to restore the state before this installer changed files. Keep `Nailmates.restore` and the adjacent DLL backups. Changed files or missing backups stop restoration. If you upgraded an older installation, uninstall may restore that version. Legacy installations without a record require manually removing SharedBoss from Mods. Leave dependencies used by other mods installed.

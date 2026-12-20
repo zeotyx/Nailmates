@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.23.0";
+    public override string GetVersion() => "0.23.1";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -292,8 +292,9 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
 
         if(link!=null||Connected||Hosting)return;
         if(retryCode==null && !recovering){retries=0;myReady=peerReady=false;ping=-1;}
-        string code=hosting?(input==""?RoomLink.Generate():input):input.Trim().ToUpperInvariant().Replace("-","").Replace(" ","");
-        if(!RoomLink.Valid(code)){roomMessage="Enter a 12-character code";return;}
+        roomMessage="";
+        string code=hosting?(input==""?RoomLink.Generate():input):ParseInvite231(input);
+        if(!RoomLink.Valid(code)){if(roomMessage=="")roomMessage="Enter a 12-character code";return;}
         if(!recovering){Backup19();damage22=rooms22=0;together22=0;}
         try{
             int port=0;
@@ -460,8 +461,8 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             var area=R(42,134,236,44);
             GUI.DrawTexture(area,BarImage("button"));
             GUI.SetNextControlName("SharedBossCode");
-            codeInput=GUI.TextField(area,codeInput,22,GUIStyle.none).ToUpperInvariant().Replace(" ","").Replace("-","");
-            Label(area,codeInput.Length==0?"Click to type":codeInput,17*scale,Color.white);
+            codeInput=GUI.TextField(area,codeInput,100,GUIStyle.none);
+            Label(area,codeInput.Length==0?"Code or invite link":codeInput.StartsWith(InviteRoot,StringComparison.OrdinalIgnoreCase)?"Invite link":codeInput,17*scale,Color.white);
             if(ActionButton(R(38,189,118,46),"Back",scale)){entering=false;roomMessage="";}
             if(ActionButton(R(164,189,118,46),"Join",scale))StartRoom(false,codeInput);
             if(ActionButton(R(38,232,244,34),"Browse servers",scale)){entering=false;browsing=true;page=0;RoomLink.Browse();}
@@ -877,15 +878,19 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         pipe.OnRecieve += Receive;Modding.ModHooks.TakeHealthHook+=RescueHealth;
         var panel=new GameObject("SharedBoss.HKMP");
         UnityEngine.Object.DontDestroyOnLoad(panel);
-        var runner=panel.AddComponent<SharedBossPanel>();runner.mod=this;runner.StartCoroutine(VictoryFrames());
+        panel.AddComponent<SharedBossPanel>().mod=this;
         On.HealthManager.Die+=PracticeDeath22;
         On.HealthManager.TakeDamage += Hit;
         On.HeroController.TakeDamage += (orig,hero,source,side,amount,hazard)=>{
             // Unity can deliver trigger callbacks to disabled scripts.
             if(source && masked.Count!=0 && source.name==NailName &&
                source.GetComponent<DamageHero>() is DamageHero original && masked.ContainsKey(original))return;
-            if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected))
+            if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected)){
+                var health=PlayerData.instance;
+                int before=health==null?0:health.health+health.healthBlue;
                 orig(hero,source,side,amount,hazard);
+                DamageHint231(source,hero,before);
+            }
         };
         Log("SharedBoss damage relay ready");
     }
@@ -961,7 +966,7 @@ public class SharedBossPanel:MonoBehaviour {
     void Update(){mod?.UpdateRoom();mod?.CoopUpdate();mod?.MenuActive();}
     void OnDestroy(){mod?.DiscardVictory();mod?.Shutdown();}
     void OnGUI(){mod?.Draw();}
-    void LateUpdate(){mod?.Correct();mod?.Watch();mod?.PaintPoses();mod?.PairLate();mod?.Skins();mod?.PaintNails();}
+    void LateUpdate(){mod?.Correct();mod?.Watch();mod?.PaintPoses();mod?.PairLate();mod?.Skins();mod?.PaintNails();mod?.UpdateVictory(this);}
     void FixedUpdate(){mod?.Correct();}
 }
 

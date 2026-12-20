@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Linq;
 class Verify {
  static void Main(string[] args){
- var install=Assembly.LoadFrom("build/Nailmates-Setup-0.23.0.exe").GetType("Setup").GetMethod("Install");
+ var install=Assembly.LoadFrom("build/Nailmates-Setup-0.23.1.exe").GetType("Setup").GetMethod("Install");
  string root=Path.Combine(Path.GetTempPath(),"nm-check-"+Guid.NewGuid());
  string d=root+"/hollow_knight_Data/Managed/";
  Directory.CreateDirectory(d);

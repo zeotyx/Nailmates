@@ -49,7 +49,11 @@ public sealed partial class SharedBoss {
         linked=false;Choose(v[0]);Save19();Tell("Look applied");
     }
     void Send23(){
-        All19("look23|"+Style23+"|"+rgb23);
+        string look=Style23+"|"+rgb23;
+        if(!Fresh)lastLook231="";
+        else if(look!=lastLook231||Now>=lookDue231){
+            All19("look23|"+look);lastLook231=look;lookDue231=Now+5;
+        }
         var p=PlayerData.instance;
         if(!inventory23||!Fresh||p==null)return;
         All19("bag23|"+p.geo+"|"+p.grubsCollected+"|"+p.dreamOrbs+"|"+p.simpleKeys);

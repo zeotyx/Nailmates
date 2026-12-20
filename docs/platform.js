@@ -17,3 +17,27 @@ if (preferred) {
   other.classList.remove("download");
   other.textContent = preferred === "windows" ? "Get Linux x86-64 instead" : "Get Windows instead";
 }
+
+// Keep the room code in the URL fragment. Never send it to the site.
+function showInvite() {
+  const panel = document.getElementById("invite");
+  const button = document.getElementById("copyInvite");
+  const message = document.getElementById("inviteMessage");
+  const match = /^#join=(\d+\.\d+\.\d+)\/([ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12})$/.exec(location.hash);
+  panel.hidden = !location.hash.startsWith("#join=");
+  button.hidden = !match;
+  button.textContent = "Copy invite link";
+  message.textContent = match
+    ? "Open Nailmates " + match[1] + ", choose Join Game and paste this link. Keep it private."
+    : "This invite is incomplete. Ask the host for a new link.";
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      button.textContent = "Invite copied";
+    } catch {
+      message.textContent = "Copy the full address from your browser and paste it into Join Game.";
+    }
+  };
+}
+showInvite();
+window.addEventListener("hashchange", showInvite);

@@ -47,7 +47,7 @@ public sealed partial class SharedBoss {
         if(!Same){smoothRoom22="";return;}
         float delta=Vector2.Distance(smooth22,partnerPos);
         smooth22=smoothRoom22!=partnerRoom||delta>3.5f||Now-heard>.45f||reduce22?
-            partnerPos:Vector2.Lerp(smooth22,partnerPos,1-Mathf.Exp(-28*Time.unscaledDeltaTime));
+            partnerPos:Vector2.Lerp(smooth22,partnerPos,1-Mathf.Exp(-Rate231()*Time.unscaledDeltaTime));
         smoothRoom22=partnerRoom;
         foreach(var p in pipe.ClientApi.ClientManager.Players){
             if(!p.IsInLocalScene||p.Username==alias||!p.PlayerObject)continue;
@@ -89,7 +89,7 @@ public sealed partial class SharedBoss {
     void Record22(int ms){if(latency22.Count==60)latency22.RemoveAt(0);latency22.Add(ms);}
     string Network22(){
         var values=latency22.ToArray();Array.Sort(values);
-        return (ping<0?"Measuring":ping+" ms")+(values.Length==0?"":"    p95 "+values[(values.Length-1)*95/100]+" ms")+
+        return (ping<0?"Measuring":ping+" ms")+(values.Length==0?"":"    p95 "+values[(values.Length*95+99)/100-1]+" ms")+
         (Fresh?"    Last "+Mathf.RoundToInt((Now-heard)*1000)+" ms":"    No partner")+"    Repairs "+repairs22;
     }
 }

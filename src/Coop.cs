@@ -82,6 +82,7 @@ public sealed partial class SharedBoss {
         int.TryParse(a[15],out echo);
         
         if(!Hosting&&a[17]=="1"){Leave("Removed by host");return;}
+        if(int.TryParse(a[9],out int timer)){seconds231=Mathf.Clamp(timer,0,120);secondsAt231=Now;}
         peerFight=!Hosting && a[11]=="1";peerGate=a[10];heard=Now;partnerRoom=a[1];hp=life;maxHp=max;blue=shields;remoteDown=fallen;
         if(a.Length>=28)ReadRules(a[27]);if(a.Length>=27)PairRead(a);partnerPos=new Vector2(x,y);grounded=a[8]=="1";
     }

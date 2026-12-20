@@ -94,7 +94,7 @@ public sealed partial class SharedBoss {
     GUI.color=new Color(.8f+.2f*pulse,.91f,1,.65f+.35f*pulse);
     GUI.DrawTexture(new Rect(r.x+51*s-size/2,r.center.y-size/2,size,size),BarImage("silver5"));
     GUI.color=old;
-    Label(new Rect(r.x+70*s,r.y,112*s,r.height),PartnerName(),16*s,Color.white);
+    Label(new Rect(r.x+70*s,r.y,112*s,r.height),PartnerName()+"   "+RescueTime231(),16*s,Color.white);
  }
  void Bubble(Vector3 pos,int i,float until){
     var p=Camera.main.WorldToScreenPoint(pos+Vector3.up*3.1f);
