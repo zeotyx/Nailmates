@@ -1,0 +1,27 @@
+name: Test installer builds without publishing
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build both formats with released mod
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.24.1 -p 'Nailmates-0.24.1.zip'
+          echo 'c6310c0bc4edf5f7f7ab13a96236466ff7201bcdcbfbc389b4091fbc01274805  Nailmates-0.24.1.zip' | sha256sum -c
+          unzip Nailmates-0.24.1.zip SharedBoss/SharedBoss.dll -d build
+          if ! command -v mcs >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y mono-devel
+          fi
+          bash scripts/installer.sh
+          bash scripts/linux.sh
+          file build/*.exe | grep PE32
+          tar -tzf build/*.tar.gz | grep -x Nailmates
+          python3 -c 'import zipfile,pathlib; assert zipfile.ZipFile("build/Nailmates").read("SharedBoss.dll")==pathlib.Path("build/SharedBoss/SharedBoss.dll").read_bytes()'
