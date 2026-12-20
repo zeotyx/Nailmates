@@ -1,0 +1,124 @@
+name: Package and attest installers
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (vX.Y.Z)
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: installers-${{ inputs.tag || github.event.release.tag_name }}
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Validate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          echo "V=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Collect published mod and validate digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist build/SharedBoss
+          zip="Nailmates-$V.zip"
+          gh release download "$TAG" -p "$zip" -p "$zip.sha256"
+          hash=$(sha256sum "$zip" | cut -d' ' -f1)
+          test "$hash" = "$(awk 'NR==1{print $1}' "$zip.sha256")"
+          if [[ "$TAG" == v0.24.1 ]]; then
+            test "$hash" = c6310c0bc4edf5f7f7ab13a96236466ff7201bcdcbfbc389b4091fbc01274805
+          fi
+          unzip -p "$zip" SharedBoss/SharedBoss.dll >build/SharedBoss/SharedBoss.dll
+          test -s build/SharedBoss/SharedBoss.dll
+          sha256sum "$zip" build/SharedBoss/SharedBoss.dll
+      - name: Preserve original 0.24.1 release inputs (no recompilation)
+        if: env.TAG == 'v0.24.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" -p 'Nailmates-Setup-0.24.1.exe' -p 'Nailmates-0.24.1-Linux-x86_64.tar.gz'
+          sha256sum -c <<'HASHES'
+          5db86a1d48af1705fe572d7bfed2417e6637b5da20f41fe1f8c8abdd3af3c22c  Nailmates-Setup-0.24.1.exe
+          4f9dd5ea932f4de64d6e19bc5f03123a1851b5010c3083245ddbb57b363c8824  Nailmates-0.24.1-Linux-x86_64.tar.gz
+          HASHES
+          cp Nailmates-Setup-0.24.1.exe Nailmates-0.24.1-Linux-x86_64.tar.gz dist/
+      - name: Build installers from tagged source
+        if: env.TAG != 'v0.24.1'
+        run: |
+          if ! command -v mcs >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y mono-devel
+          fi
+          bash scripts/installer.sh
+          bash scripts/linux.sh
+          cp "build/Nailmates-Setup-$V.exe" "build/Nailmates-$V-Linux-x86_64.tar.gz" dist/
+      - name: Create checksums
+        working-directory: dist
+        run: |
+          for f in *.exe *.tar.gz; do sha256sum "$f" > "$f.sha256"; done
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            dist/*.exe
+            dist/*.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: env.TAG != 'v0.24.1'
+        with:
+          name: installers
+          path: dist/
+          retention-days: 3
+  publish:
+    needs: package
+    if: (inputs.tag || github.event.release.tag_name) != 'v0.24.1'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: installers
+          path: dist
+      - name: Publish without overwriting existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/*
+  verify:
+    needs: [package, publish]
+    if: always() && needs.package.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Verify both public downloads against workflow identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${TAG#v}
+          for f in "Nailmates-Setup-$v.exe" "Nailmates-$v-Linux-x86_64.tar.gz"; do
+            gh release download "$TAG" -p "$f" -p "$f.sha256"
+            test "$(sha256sum "$f" | cut -d' ' -f1)" = "$(awk 'NR==1{print $1}' "$f.sha256")"
+            for attempt in 1 2 3 4; do
+              if gh attestation verify "$f" -R "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/installers.yml" --signer-digest "$GITHUB_SHA"; then break; fi
+              test "$attempt" -lt 4 || exit 1
+              sleep 5
+            done
+          done
