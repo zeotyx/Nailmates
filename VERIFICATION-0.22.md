@@ -1,3 +1,21 @@
+# 0.22.1 • Absolute Radiance
+
+Two Wine clients shared a relay room on one Linux computer. The host used the private skin build and the guest used the public DLL. Test saves were isolated. The probe changed the boss HP on the host for the encounter and sampled the guest and host controllers approximately every 200 ms.
+
+| Host boss HP | Observed on both clients |
+|---|---|
+| 3000 | Idle 1 |
+| 2500 | Idle 2 |
+| 2100 | Set Phase 3, Rage1 Start and Idle 3 |
+| 1800 | Stun 1, Tendrils1, Idle 4 and Arena 2 Idle |
+| 1050 | Set Ascend, Ascend Tele, Plat Setup and Ascend Cast |
+
+Before the patch, scripted HP reductions down to 600 left the phase controller in Idle 1. This test ends during ascent. It does not cover the final kill, rewards, every attack sequence or a normal playthrough.
+
+The older 66/70 measurement excluded fallback objects. Counting active fallbacks with enabled renderers and colliders gave 70/70 in a fresh baseline run. The patched run matched 80/80 distinct sampled host IDs at least once on the guest. Of those, 70 used a fallback at some point. Samples were taken about every 40 ms. This cannot identify the original four objects retroactively or establish identical paths, collisions or lifetimes. The existing game loading exception described below also appeared in this run.
+
+Both installer payloads matched the public build. Upgrade checks used an isolated 0.22.0 fixture, Windows setup under Mono and Linux setup in a temporary data directory.
+
 # Nailmates 0.22.0 preview • two-client checks
 
 The first two batches follow ROADMAP.md in order. I picked 21–30 for accessibility, recovery and session management. File checks and compilation preceded gameplay. Tests span the initial preview and follow-up revisions. The two Wine clients ran on one Linux computer with disposable profiles and the same public-skin build. These tests use a relay room and a scripted probe calling game and mod methods. A successful state check does not prove a physical input works or that two screens match frame by frame.

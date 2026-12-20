@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.22.0";
+    public override string GetVersion() => "0.22.1";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -70,7 +70,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     }
     void Replica(string key,string name,Vector2 point,float angle) {
         if(!replicas.TryGetValue(key,out var go) || !go) {
-            if(replicas.Count>=48 || !templates.TryGetValue(name,out var src) || !src) return;
+            if(replicas.Count>=96 || !templates.TryGetValue(name,out var src) || !src) return;
             var mesh=src.GetComponentInChildren<MeshFilter>(true);
             var render=mesh?mesh.GetComponent<MeshRenderer>():null;
             var col=src.GetComponent<Collider2D>();
@@ -521,7 +521,11 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 float gap=Vector2.Distance(a.transform.position,goal);
                 if(gap<dist){dist=gap;d=a;}
             }
-            if(!d){if(!replicas.ContainsKey(k))Repair22();Replica(k,fields[5],goal,angle);return;}
+            if(!d){
+                Replica(k,fields[5],goal,angle);
+                if(!replicas.ContainsKey(k))Repair22();
+                return;
+            }
             hazards[k]=d;
         }
         Drop(k);
@@ -539,7 +543,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             }
             poses[d]=new Pose{pos=goal,velocity=speed,angle=angle,time=Time.time};
         }
-        if(muted.Remove(d)) d.enabled=true;
+        muted.Remove(d);if(!d.enabled)d.enabled=true;
         var t=d.transform;
         var body=d.GetComponentInParent<Rigidbody2D>();
         if(body && (!body.GetComponent<HealthManager>() || body.gameObject==d.gameObject)){body.position+=goal-(Vector2)t.position;body.velocity=new Vector2(vx,vy);}
@@ -592,12 +596,15 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             if(Time.realtimeSinceStartup>stream){ResetHazards();return;}
             foreach(var k in new List<string>(hazards.Keys)) {
                 var d=hazards[k];
-                if(!d || !available.Contains(d) || Time.time-touched[d]>0.12f)hazards.Remove(k);
+                if(!d || !available.Contains(d) || !touched.TryGetValue(d,out var updated) || Time.time-updated>0.22f){
+                    if(d)poses.Remove(d);
+                    hazards.Remove(k);
+                }
             }
             foreach(var d in available) {
                 if(!d)continue;
                 if(!touched.ContainsKey(d)) touched[d]=Time.time;
-                if(Time.time-touched[d]>0.12f && muted.Add(d))d.enabled=false;
+                if(Time.time-touched[d]>0.22f && muted.Add(d))d.enabled=false;
             }
             return;
         }
@@ -744,6 +751,9 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 if(bosses.TryGetValue(key,out var existing)) {if(!existing || existing.gameObject!=h.gameObject)bosses[key]=null;continue;} bosses[key]=h;
                 var controller=Control(h);
                 if(controller && Hosting) owners[controller.Fsm]=key;
+                if(Hosting && current.name=="GG_Radiance")
+                    foreach(var aux in h.GetComponents<PlayMakerFSM>())
+                        if(Auxiliary(h,aux))owners[aux.Fsm]=key+"#"+aux.FsmName;
             }
         }
         if(Time.time<send) return;
@@ -763,6 +773,14 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 if(!other.isActiveAndEnabled || !Auxiliary(h,other)) continue;
                 string sub=entry.Key+"#"+other.FsmName;
                 owners[other.Fsm]=sub;
+                if(current.name=="GG_Radiance"&&other.FsmName=="Phase Control"){
+                    CheckRadiance(h,other);
+                    if(!states.TryGetValue(sub,out var knownPhase)||knownPhase!=other.ActiveStateName||Time.time>=refresh){
+                        states[sub]=other.ActiveStateName;
+                        server.BroadcastInScene("step5",sub+"|"+(++sequence)+"|"+other.ActiveStateName,current.name,new byte[0],true);
+                    }
+                    continue;
+                }
                 server.BroadcastInScene("step5",sub+"|"+(++sequence)+"|"+other.ActiveStateName,current.name,new byte[0],false);
             }
             var pos=h.transform.position;
@@ -795,6 +813,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(distance>5f)Repair22();
         if(int.TryParse(p[9],out int live)&&live>0&&live<=100000){
             if(int.TryParse(p[10],out int ceiling)&&ceiling>=live&&ceiling<=100000&&(!scores.TryGetValue(h,out var previous)||previous[2]<ceiling)){scores[h]=new[]{0,0,ceiling};h.hp=live;}
+            if(Room22=="GG_Radiance"&&h.hp!=live)h.hp=live;
             if(Now<catchUntil&&catchRoom==Scenes.GetActiveScene().name){caughtUp=true;h.hp=live;}
         }
         var local=f ? f.ActiveStateName??"" : "";

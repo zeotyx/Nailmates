@@ -1,3 +1,10 @@
+## 0.22.1 • Absolute Radiance
+
+- The host runs the encounter’s own phase checks when synchronized damage crosses a threshold. Guests receive reliable phase updates and host HP corrections.
+- Updated the fallback projectile pool and removed unnecessary repair requests when a fallback is already active. Stale projectile positions are discarded when a binding expires.
+- Linux setup recognizes the 0.22.0 public DLL. Both players should update together. Use test saves for experimental boss fights.
+
+[Two-client test results](https://github.com/zeotyx/Nailmates/blob/main/VERIFICATION-0.22.md)
 ## 0.22.0 • Co-op preview
 
 - Rehost or rejoin a campaign from its save. Both players need an empty slot to create a campaign. The game uses each player's own saved respawn point. A local session file stores the private room code. Keep that file private. The host should rehost first.
