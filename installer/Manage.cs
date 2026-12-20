@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Diagnostics;
 
 partial class Setup {
- const string Current="0.22.2";
+ const string Current="0.22.3";
  static string Selected=Current;
  static bool Inspect;
  static Action<string,int> Report=delegate{};

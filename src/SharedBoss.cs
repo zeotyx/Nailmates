@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.22.2";
+    public override string GetVersion() => "0.22.3";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -489,6 +489,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(ActionButton(selector,labels[skin],scale))Choose((skin+(previous?labels.Length-1:1))%labels.Length);
     }
     internal void Correct(){
+        PresentVolley();
 
         if(!sync || !projectiles || Time.timeScale==0 || Time.realtimeSinceStartup>stream)return;
         foreach(var pair in poses){
@@ -504,8 +505,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         }
     }
     void ResetHazards() {
-        foreach(var d in new List<DamageHero>(localCollider.Keys))RestoreCollider(d);
-        localCollider.Clear();
+        ClearVolley();
         poses.Clear();radiantSamples.Clear();nailIds.Clear();nailSerial=0;nailRefresh=0;
         live.Clear();previous.Clear();
         foreach(var d in muted) if(d) d.enabled=true;
@@ -520,7 +520,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(last.TryGetValue(k,out var old) && old>=seq) return;
         if(fields.Length==3){
             last[k]=seq; radiantSamples.Remove(id);Drop(k);
-            if(hazards.TryGetValue(k,out var expired)&&expired){RestoreCollider(expired);poses.Remove(expired);}
+            if(hazards.TryGetValue(k,out var expired)&&expired){poses.Remove(expired);}
             if(hazards.TryGetValue(k,out var gone) && gone && muted.Add(gone)) gone.enabled=false;
             hazards.Remove(k);return;
         }
@@ -534,7 +534,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             sample=RadiantSample(id,goal,new Vector2(vx,vy),angle,stamp);
         }
         if(!hazards.TryGetValue(k,out var d) || !d || !d.gameObject.activeInHierarchy || d.name!=fields[5]) {
-            if(d){RestoreCollider(d);poses.Remove(d);}
+            if(d){poses.Remove(d);}
             hazards.Remove(k); d=null; float dist=60;
             foreach(var a in available) {
                 if(!a || a.name!=fields[5] || hazards.ContainsValue(a))continue;
@@ -584,16 +584,19 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         }
     }
     void Projectiles(string room,bool host) {
+        bool sharedVolley=room=="GG_Radiance" && Same && version22==GetVersion();
+        if(!sharedVolley && (masked.Count!=0||volleys.Count!=0))ResetHazards();
         if(Time.time>=shotScan) {
             shotScan=Time.time+(room=="GG_Radiance"?0.018f:0.03f);
             shots.Clear(); available.Clear(); live.Clear();
-            string stamp=host&&room=="GG_Radiance"&&version22=="0.22.2"?"|"+DateTime.UtcNow.Ticks:"";
+            string stamp=host&&sharedVolley?"|"+DateTime.UtcNow.Ticks:"";
             foreach(var d in UnityEngine.Object.FindObjectsOfType<DamageHero>()) {
                 if((d.gameObject.scene.name==room || (d.name.EndsWith("(Clone)") && d.gameObject.scene.name=="DontDestroyOnLoad")) && Tracked(d) && (d.isActiveAndEnabled || muted.Contains(d))) {
                     available.Add(d);templates[d.name]=d;
+                    if(sharedVolley && d.name==NailName)MaskNail(d);
                     if(host){
+                        if(sharedVolley && d.name==NailName)continue;
                         int id=d.GetInstanceID();live.Add(id);
-                        if(stamp!="" && d.name==NailName)continue;
                         var rb=d.GetComponentInParent<Rigidbody2D>();
                         var vel=rb?rb.velocity:Vector2.zero;
                         server.BroadcastInScene("haz7",string.Format(inv,"{0}|{1}|{2}|{3:R}|{4:R}|{5}|{6:R}|{7:R}|{8:R}",room,id,++sequence,d.transform.position.x,d.transform.position.y,d.name,vel.x,vel.y,d.transform.eulerAngles.z)+stamp,room,new byte[0],!previous.Contains(id)||Now<force22);
@@ -622,7 +625,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             foreach(var k in new List<string>(hazards.Keys)) {
                 var d=hazards[k];
                 if(!d || !available.Contains(d) || !touched.TryGetValue(d,out var updated) || Time.time-updated>0.22f){
-                    if(d){RestoreCollider(d);poses.Remove(d);}
+                    if(d){poses.Remove(d);}
                     hazards.Remove(k);
                 }
             }
@@ -787,10 +790,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         }
         if(Time.time<send) return;
         Cleanup(false);
-        if(bosses.Count==0) {if(muted.Count>0)ResetHazards();return;}
+        if(bosses.Count==0) {if(muted.Count>0||volleys.Count>0)ResetHazards();return;}
         send=Time.time+(current.name=="GG_Radiance"?0.018f:0.03f);
         bool host=Hosting;
-        if(projectiles) Projectiles(current.name,host);
+        if(projectiles) Projectiles(current.name,host);else if(masked.Count>0||volleys.Count>0)ResetHazards();
         if(!host) return;
         foreach(var entry in bosses) {
             var h=entry.Value;
@@ -877,7 +880,13 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         panel.AddComponent<SharedBossPanel>().mod=this;
         On.HealthManager.Die+=PracticeDeath22;
         On.HealthManager.TakeDamage += Hit;
-        On.HeroController.TakeDamage += (orig,hero,source,side,amount,hazard)=>{if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected))orig(hero,source,side,amount,hazard);};
+        On.HeroController.TakeDamage += (orig,hero,source,side,amount,hazard)=>{
+            // Unity can deliver trigger callbacks to disabled scripts.
+            if(source && masked.Count!=0 && source.name==NailName &&
+               source.GetComponent<DamageHero>() is DamageHero original && masked.ContainsKey(original))return;
+            if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected))
+                orig(hero,source,side,amount,hazard);
+        };
         Log("SharedBoss damage relay ready");
     }
     static string Key(HealthManager h) {
@@ -914,7 +923,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(data.EventName=="coop19"){Status(data.EventData);return;}
         if(!sync)return;
         if(!projectiles && (data.EventName=="haz7" || data.EventName=="shot3"))return;
-        if(data.EventName=="volley"){ReadNails(data.EventData);return;}
+        if(data.EventName=="volley23"){ReadNails(data.EventData);return;}
         if(data.EventName=="haz7") { Hazard(data.EventData); return; }
         if(data.EventName=="step5" || data.EventName=="enter7") { Step(data.EventData,data.EventName=="enter7"); return; }
         if(data.EventName=="phase4") { ApplyPhase(data.EventData); return; }

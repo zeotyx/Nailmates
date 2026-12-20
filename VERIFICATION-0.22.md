@@ -1,3 +1,24 @@
+# 0.22.3 • Absolute Radiance nail volleys
+
+Two Wine clients shared a relay room on one Linux computer. The host ran the private build and the guest ran the public DLL. Both used disposable profiles. The host now buffers nails for 175 ms and both clients interpolate their visible projectiles and trigger shapes from those snapshots. Original nails continue simulating on the host.
+
+| Measurement | 0.22.2 | 0.22.3 |
+|---|---:|---:|
+| Tracked IDs present on both clients | 70/70 | 70/70 |
+| Active frames with identical ID sets | 84.2% | 98.51% |
+| Active frames with identical IDs and every distance ≤ 0.1 units | 34.0% | 96.19% |
+| Median distance in game units | 0.090 | 0.020 |
+| 95th percentile distance | 0.877 | 0.082 |
+| Collider state disagreement | 1.96% | 0.0504% |
+
+The probe sampled transforms and component flags at the end of each rendered frame. It counted native host nail IDs separately from visible replicas. Each guest frame was paired with its closest host UTC timestamp without lag correction. Median timestamp separation was 1 ms. Pairs with neither client showing tracked hazards were excluded. The two versions were tested in separate runs with different attack patterns.
+
+Of 7,458 active pairs, 7,347 had the same IDs and 7,174 passed the full position check. Of 259,671 matched observations, 251,476 were within 0.1 units. The largest error was 2.272 units. Both renderers were enabled for every matched observation. Trigger states differed 131 times, including 79 enabled only on the guest.
+
+This measures tracked nails in the Attuned statue fight. It does not establish pixel accuracy, actual damage, accuracy on independent computer clocks or coverage of every boss attack. The probe used protected heroes, assisted positioning, scripted damage thresholds, nail strikes and automated dialogue. The existing SetupHeroRefs loading exception was still logged.
+
+The probe captured 30,737 host frames and 30,025 guest frames without frame-number gaps. Both clients recorded the final kill, returned to the workshop and retained the Attuned clear after restarting. Geo stayed unchanged.
+
 # 0.22.2 • Absolute Radiance
 
 Two Wine clients on one Linux computer used the relay with separate disposable profiles. The host used the private skin build. The guest DLL matched the public package. Both started without the Attuned clear. The test used the Hall of Gods statue challenge handler, scripted damage thresholds, assisted positioning and nail attacks. The probe advanced dialogue with CONVO_FINISH. It did not write the completion flag.

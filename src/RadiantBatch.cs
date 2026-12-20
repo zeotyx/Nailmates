@@ -9,13 +9,6 @@ public sealed partial class SharedBoss {
     readonly HashSet<int> nailIds=new HashSet<int>();
     long nailSerial;
     float nailRefresh;
-    readonly Dictionary<DamageHero,bool> localCollider=new Dictionary<DamageHero,bool>();
-    void RestoreCollider(DamageHero d){
-        if(!d||!localCollider.TryGetValue(d,out bool enabled))return;
-        var c=d.GetComponent<Collider2D>();
-        if(c)c.enabled=enabled;
-        localCollider.Remove(d);
-    }
     void SendNails(long stamp){
         var ids=new HashSet<int>();
         using(var bytes=new MemoryStream())
@@ -26,13 +19,9 @@ public sealed partial class SharedBoss {
                 int id=d.GetInstanceID();
                 ids.Add(id);
                 Vector2 pos=d.transform.position;
-                var body=d.GetComponentInParent<Rigidbody2D>();
-                var v=body?body.velocity:Vector2.zero;
                 w.Write(id);
                 w.Write((short)Mathf.Clamp(Mathf.RoundToInt(pos.x*128),-32768,32767));
                 w.Write((short)Mathf.Clamp(Mathf.RoundToInt(pos.y*128),-32768,32767));
-                w.Write((short)Mathf.Clamp(Mathf.RoundToInt(v.x*128),-12799,12799));
-                w.Write((short)Mathf.Clamp(Mathf.RoundToInt(v.y*128),-12799,12799));
                 // The top bit carries the collider flag without adding a packet byte.
                 var collider=d.GetComponent<Collider2D>();
                 int angle=Mathf.RoundToInt(d.transform.eulerAngles.z*80);
@@ -42,39 +31,100 @@ public sealed partial class SharedBoss {
             if(!changed&&ids.Count==0&&Now<nailRefresh)return;
             nailIds.Clear();nailIds.UnionWith(ids);
             nailRefresh=Now+.5f;
-            server.BroadcastInScene("volley",Convert.ToBase64String(bytes.ToArray()),Room22,new byte[0],changed||Now<force22);
+            var payload=bytes.ToArray();
+            QueueVolley(payload,true);
+            server.BroadcastInScene("volley23",Convert.ToBase64String(payload),Room22,new byte[0],changed||Now<force22);
         }
     }
     void ReadNails(string message){
-        if(Hosting||!projectiles||!Same||Room22!="GG_Radiance"||bosses.Count==0||message==null||message.Length>1820)return;
+        if(Hosting||!sync||version22!=GetVersion()||!projectiles||!Same||Room22!="GG_Radiance"||bosses.Count==0||message==null||message.Length>1820)return;
         byte[] bytes;
         try{bytes=Convert.FromBase64String(message);}catch(FormatException){return;}
-        if(bytes.Length<16||(bytes.Length-16)%14!=0||bytes.Length>16+96*14)return;
+        if(bytes.Length<16||(bytes.Length-16)%10!=0||bytes.Length>16+96*10)return;
+        QueueVolley(bytes,false);
+    }
+
+    struct NailFrame {
+        public Vector2 pos;
+        public float angle;
+        public bool hit;
+    }
+    class Volley : Dictionary<int,NailFrame> { public long stamp; }
+    readonly List<Volley> volleys=new List<Volley>();
+    readonly Dictionary<int,string> visibleNails=new Dictionary<int,string>();
+    readonly List<int> retired=new List<int>();
+    readonly Dictionary<DamageHero,Renderer> masked=new Dictionary<DamageHero,Renderer>();
+    const long PlaybackDelay=175*TimeSpan.TicksPerMillisecond;
+    long clockBias;
+    float lastVolley,searchAfter;
+    void MaskNail(DamageHero d){
+        if(!masked.ContainsKey(d)){
+            var view=d.GetComponentInChildren<MeshRenderer>(true);
+            if(!view)return;
+            masked[d]=view;
+        }
+        muted.Add(d);
+        d.enabled=false;
+        if(masked[d])masked[d].enabled=false;
+    }
+    void ClearVolley(){
+        foreach(var p in masked)if(p.Value)p.Value.enabled=true;
+        masked.Clear();
+        foreach(var key in visibleNails.Values)Drop(key);
+        visibleNails.Clear();volleys.Clear();clockBias=0;searchAfter=0;
+    }
+    void QueueVolley(byte[] bytes,bool local){
         using(var r=new BinaryReader(new MemoryStream(bytes))){
             long serial=r.ReadInt64(),stamp=r.ReadInt64();
-            if(serial<=nailSerial||stamp<=0)return;
+            if(serial<=nailSerial||stamp<=0||stamp>DateTime.MaxValue.Ticks)return;
+            long offset=DateTime.UtcNow.Ticks-stamp;
+            if(!local && (nailSerial==0||Math.Abs(offset-clockBias)>10000000))
+                clockBias=Math.Abs(offset)<2000000?0:offset-(long)(Mathf.Clamp(ping*.5f,0,180)*10000);
             nailSerial=serial;
-            var ids=new HashSet<int>();
-            for(int offset=16;offset<bytes.Length;offset+=14){
+            var frame=new Volley{stamp=stamp+clockBias};
+            for(int i=16;i<bytes.Length;i+=10){
                 int id=r.ReadInt32();
-                ids.Add(id);
-                float x=r.ReadInt16()/128f,y=r.ReadInt16()/128f,vx=r.ReadInt16()/128f,vy=r.ReadInt16()/128f,angleBits=r.ReadUInt16();
-                float angle=((int)angleBits&32767)/80f;
-                Hazard(string.Format(inv,"GG_Radiance|{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}",id,serial,x,y,NailName,vx,vy,angle,stamp));
-                string key="haz"+id;
-                if(hazards.TryGetValue(key,out var native)&&native){
-                    var collider=native.GetComponent<Collider2D>();
-                    if(collider){
-                        if(!localCollider.ContainsKey(native))localCollider[native]=collider.enabled;
-                        collider.enabled=angleBits>=32768;
-                    }
-                }else if(replicas.TryGetValue(key,out var replica)&&replica){
-                    var collider=replica.GetComponent<Collider2D>();
-                    if(collider)collider.enabled=angleBits>=32768;
-                }
+                var pos=new Vector2(r.ReadInt16()/128f,r.ReadInt16()/128f);
+                int bits=r.ReadUInt16();
+                frame[id]=new NailFrame{pos=pos,angle=(bits&32767)/80f,hit=bits>=32768};
             }
-            foreach(int id in nailIds)if(!ids.Contains(id))Hazard("GG_Radiance|"+id+"|"+serial);
-            nailIds.Clear();nailIds.UnionWith(ids);
+            if(volleys.Count>=32)volleys.RemoveAt(0);
+            volleys.Add(frame);lastVolley=Now;
+        }
+    }
+    void PresentVolley(){
+        if(volleys.Count==0)return;
+        if(!sync||!projectiles||Now-lastVolley>1f){ResetHazards();return;}
+        if(Time.timeScale==0)return;
+        foreach(var p in masked){
+            if(p.Value&&p.Value.enabled)p.Value.enabled=false;
+            if(p.Key&&p.Key.enabled)p.Key.enabled=false;
+        }
+        // Hold both visuals and trigger shapes on the same timeline.
+        long target=DateTime.UtcNow.Ticks-PlaybackDelay;
+        while(volleys.Count>1&&volleys[1].stamp<=target)volleys.RemoveAt(0);
+        var a=volleys[0];
+        if(a.stamp>target)return;
+        var b=volleys.Count>1?volleys[1]:a;
+        float t=b==a?0:Mathf.Clamp01((float)(target-a.stamp)/(b.stamp-a.stamp));
+        retired.Clear();
+        foreach(var p in visibleNails)if(!a.ContainsKey(p.Key)){Drop(p.Value);retired.Add(p.Key);}
+        foreach(int id in retired)visibleNails.Remove(id);
+        if(a.Count==0)return;
+        if((!templates.TryGetValue(NailName,out var src)||!src)&&Now>=searchAfter){
+            searchAfter=Now+.5f;
+            foreach(var d in Resources.FindObjectsOfTypeAll<DamageHero>())
+                if(d&&d.name==NailName){templates[NailName]=d;break;}
+        }
+        foreach(var p in a){
+            if(!visibleNails.TryGetValue(p.Key,out var key))visibleNails[p.Key]=key="haz"+p.Key;
+            var f=p.Value;
+            if(b.TryGetValue(p.Key,out var next)&&Vector2.SqrMagnitude(next.pos-f.pos)<16){
+                f.pos=Vector2.Lerp(f.pos,next.pos,t);
+                f.angle=Mathf.LerpAngle(f.angle,next.angle,t);
+            }
+            Replica(key,NailName,f.pos,f.angle);
+            if(replicas.TryGetValue(key,out var go)&&go)go.GetComponent<Collider2D>().enabled=f.hit;
         }
     }
 }

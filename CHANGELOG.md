@@ -1,3 +1,11 @@
+## 0.22.3 • Absolute Radiance nail timing
+
+Install 0.22.3 on both computers. Both players now see Radiance’s nails and their hitboxes on a shared timeline, 175 ms behind the host simulation. Movement and input stay immediate. Each nail takes 10 bytes per snapshot, down from 14. Leaving the shared arena restores local behavior.
+
+This preview targets nail volleys in GG_Radiance. Other attacks use their existing synchronization. Network jitter, clock differences and frame timing can still cause mismatches. The public download includes the normal Knight.
+
+[Frame comparison and test limits](https://github.com/zeotyx/Nailmates/blob/main/VERIFICATION-0.22.md)
+
 ## 0.22.2 • Absolute Radiance co-op
 
 Update both players together for timestamped nail volleys, synchronized hitbox flags and motion prediction for fallback projectiles. Hall of Gods partners follow the same statue ending and return to the workshop after the Attuned clear. The public installer includes the normal Knight. Linux setup preserves unknown private builds.

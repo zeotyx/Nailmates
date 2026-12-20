@@ -6,7 +6,7 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.22.2/Nailmates-0.22.2-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.22.2/Nailmates-Setup-0.22.2.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.22.3/Nailmates-0.22.3-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.22.3/Nailmates-Setup-0.22.3.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
@@ -30,7 +30,7 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 **Windows**
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
-2. Run [Nailmates-Setup-0.22.2.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.22.2/Nailmates-Setup-0.22.2.exe) and click **Install Nailmates**. No separate mod manager is required.
+2. Run [Nailmates-Setup-0.22.3.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.22.3/Nailmates-Setup-0.22.3.exe) and click **Install Nailmates**. No separate mod manager is required.
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
@@ -38,12 +38,12 @@ Linux launcher revision 3 uses the Steam client that manages your selected libra
 
 The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, installs all 12 DLLs and verifies the result. It backs up replaced files beside the originals. If installation fails, it attempts rollback. Close the game before rerunning to repair. If you have disabled copies in Lumafly, enable them first.
 
-**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.22.2/Nailmates-0.22.2.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
+**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.22.3/Nailmates-0.22.3.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
 
 ### Manage an installation
 
 - Use **Check files** for a read-only diagnosis. **Test relay** checks the public health endpoint, independently of the game.
-- Choose 0.21.0 or bundled 0.22.2. The optional automatic download checks GitHub when installing for newer compatible 0.22.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
+- Choose 0.21.0 or bundled 0.22.3. The optional automatic download checks GitHub when installing for newer compatible 0.22.x packages with a SHA-256 digest. It does not run in the background. Version changes still ask before replacing conflicting files.
 - Setup copies local Windows user*.dat* saves to `%LOCALAPPDATA%\Nailmates\Backups` before changes. Keep your own cloud and alternate profile backups.
 - Use **Launch game** when setup finishes. English and Czech controls are available. Technical diagnostics remain in English. Turn off **Motion** to freeze the header.
 - Close Hollow Knight and use **Uninstall** to restore the state before this installer changed files. Keep `Nailmates.restore` and the adjacent DLL backups. Changed files or missing backups stop restoration. If you upgraded an older installation, uninstall may restore that version. Legacy installations without a record require manually removing SharedBoss from Mods. Leave dependencies used by other mods installed.
