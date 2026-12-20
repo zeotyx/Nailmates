@@ -29,7 +29,7 @@ public sealed partial class SharedBoss {
         status24="Link both campaigns to merge unlocks";
     }
     void Load24(int slot){
-        Stop24();local24=bound24="";dirty24=false;due24=Now+30;
+        pausedLink24=false;Stop24();local24=bound24="";dirty24=false;due24=Now+30;
         if(slot<1||slot>4||!File.Exists(Name22(slot)))return;
         try{
             string path=PairPath24(slot);
@@ -72,10 +72,10 @@ public sealed partial class SharedBoss {
         if(changed){dirty24=true;due24=Mathf.Min(due24,Now+3);Tell("Campaign updated - revisit rooms to refresh");}
     }
     void Link24(){
-        if(offer24!=""||active24){All19("camp24|"+local24+"|-|-");Stop24();return;}
+        if(offer24!=""||active24||protecting24){pausedLink24=true;All19("camp24|"+local24+"|-|-");Stop24();return;}
         if(!Eligible24||!Safe24||!Same||peer24==""||Now-seen24>4){Tell("Meet in one room on matching campaign builds");return;}
         if(bound24!=""&&peer24!=bound24){Tell("Different partner - use a separate campaign");return;}
-        string id=local24,other=peer24;
+        pausedLink24=false;string id=local24,other=peer24;
         protecting24=true;status24="Saving before merge";
         string stamp=Stamp24();
         Backup22(stamp,()=>{
@@ -107,6 +107,7 @@ public sealed partial class SharedBoss {
         if(local24==""||Now<next24)return;
         next24=Now+.75f;
         if(!Eligible24||Now-seen24>6&&peer24!=""){Stop24();return;}
+        if(!pausedLink24&&!active24&&!protecting24&&offer24==""&&bound24!=""&&bound24==peer24&&Now-seen24<3&&Safe24&&Same&&Now>=retryLink24){retryLink24=Now+8;Link24();}
         if(protecting24&&!copying22){protecting24=false;status24="Backup failed - sync paused";}
         string state=active24&&Safe24?Snapshot24():"-";
         All19("camp24|"+local24+"|"+(offer24==""?"-":offer24)+"|"+state);
@@ -116,5 +117,28 @@ public sealed partial class SharedBoss {
         due24=Now+60;
         if(Hosting&&Same)Checkpoint22();
         else if(!Same||dirty24&&Now-heartbeat24>12)Backup22(Stamp24());
+    }
+    bool pausedLink24,leaving24;
+    float retryLink24;
+    System.Collections.IEnumerator Leave24(On.UIManager.orig_ReturnToMainMenu original,UIManager ui){
+        if(leaving24)yield break;
+        leaving24=true;
+        try{
+            if(Campaign22&&local24!=""&&bound24!=""){
+                float limit=Time.realtimeSinceStartup+5;
+                while(copying22&&Time.realtimeSinceStartup<limit)yield return null;
+                if(Safe24){
+                    string stamp=Stamp24();
+                    bool paired=active24&&Eligible24;
+                    Tell("Saving journey...");
+                    if(paired)SocialSend("leave24|"+stamp+"|"+local24);
+                    Backup22(stamp);
+                    while(Time.realtimeSinceStartup<limit&&(copying22||
+                        paired&&Fresh&&theirCheckpoint22!=stamp))yield return null;
+                    Log("Exit checkpoint "+stamp+" local="+(checkpoint22==stamp)+" partner="+(theirCheckpoint22==stamp));
+                }
+            }
+            yield return original(ui);
+        }finally{leaving24=false;}
     }
 }

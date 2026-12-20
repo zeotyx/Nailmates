@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.24.0";
+    public override string GetVersion() => "0.24.1";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -865,6 +865,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     }
     public override void Initialize() {
         instance=this;RestorePrefs22();
+        On.UIManager.ReturnToMainMenu+=Leave24;
         Modding.ModHooks.SavegameLoadHook+=Resume22;
         Modding.ModHooks.AfterSaveGameClearHook+=Archive24;
         On.BossSceneController.Start+=Gate22;

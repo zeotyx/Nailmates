@@ -117,32 +117,63 @@ public sealed partial class SharedBoss {
             }catch(Exception e){LogError(e.Message);Fail24("Copy stopped. Your source save is unchanged.");}
         });
     }
+    bool Choice24(Rect r,string text,float s){
+        bool hover=r.Contains(Event.current.mousePosition);
+        Label(r,text,(hover?22:21)*s,hover?Color.white:new Color(.89f,.92f,.97f));
+        if(hover){
+            foreach(int d in new[]{-1,1}){
+                Vector2 c=r.center+Vector2.right*d*(r.width*.5f-12*s);
+                Vector2 tip=c-Vector2.right*d*10*s;
+                for(int j=-1;j<=1;j++)Stroke(tip,c+new Vector2(6*d,j*5)*s,1.3f*s,Color.white);
+            }
+        }
+        return GUI.Button(r,GUIContent.none,GUIStyle.none);
+    }
     bool Title24(){
         if(Room22!="Menu_Title"){menu24=false;selected24=0;return false;}
         if(!UIManager.instance||UIManager.instance.menuState!=GlobalEnums.MainMenuState.MAIN_MENU)return true;
         float s=Mathf.Min(Screen.width/860f,Screen.height/540f,1.55f);
         GUI.depth=-200;
         if(!menu24){
-            if(ActionButton(new Rect(Screen.width-228*s,Screen.height-90*s,210*s,48*s),"Multiplayer",s*.86f))Open24();
+            if(Choice24(new Rect(Screen.width-228*s,Screen.height-90*s,210*s,48*s),"Multiplayer",s*.86f))Open24();
             return true;
         }
         Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-510*s)/2+x*s,(Screen.height-450*s)/2+y*s,w*s,h*s);
-        Frame20(R(0,0,510,450),s);
-        Label(R(25,28,460,38),"Multiplayer",26*s,Color.white);
-        Label(R(26,69,458,28),"Copy a normal save or continue a campaign",16*s,dyes[1]);
+        var tint=GUI.color;
+        GUI.color=new Color(.008f,.016f,.035f,.88f);
+        GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+        GUI.color=tint;
+        foreach(float y in new[]{18f,425f}){
+            var c=R(255,y,0,0).center;
+            foreach(int d in new[]{-1,1}){
+                Vector2 P(float x,float h)=>c+new Vector2(d*x,h)*s;
+                Stroke(P(9,0),P(166,0),s,dyes[1]);
+                foreach(int v in new[]{-1,1}){
+                    Stroke(P(0,7*v),P(8,0),1.6f*s,Color.white);
+                    var last=P(8,0);
+                    for(int i=1;i<=26;i++){
+                        float t=i/26f;
+                        var pt=P(8+t*52,v*Mathf.Sin(t*Mathf.PI)*5*(1-t));
+                        Stroke(last,pt,(2-t)*s,Color.white);last=pt;
+                    }
+                }
+            }
+        }
+        Label(R(25,28,460,38),"Multiplayer",30*s,Color.white);
+        Label(R(26,69,458,28),"Choose a journey",16*s,dyes[1]);
         for(int i=1;i<=4;i++){
             int y=106+(i-1)*53;
             bool exists=File.Exists(Slot22(i)),campaign=names24[i]!="";
             if(!campaign&&!exists){Label(R(50,y,410,44),"Slot "+i+"    Empty",16*s,dyes[1]);continue;}
-            string text=campaign?"Continue   "+names24[i]:selected24==i?"Confirm copy":"Copy solo save";
-            if(ActionButton(R(38,y,434,45),"Slot "+i+"    "+text,.88f*s)&&!loading24){
+            string text=campaign?"Continue    "+names24[i]:selected24==i?"Confirm copy":"Copy solo save";
+            if(Choice24(R(38,y,434,45),"Slot "+i+"    "+text,.88f*s)&&!loading24){
                 if(campaign)Launch24(i);
                 else if(selected24==i){selected24=0;New24(i);}
                 else{selected24=i;message24="Creates a separate slot. Solo save stays intact.";}
             }
         }
-        Label(R(26,322,458,38),message24==""?"Host or join in game, then link in F12 > Campaign":message24,16*s,dyes[1]);
-        if(ActionButton(R(130,369,250,42),"Back",s*.86f)&&!loading24){menu24=false;selected24=0;}
+        Label(R(26,322,458,38),message24==""?"Paired journeys reconnect and save on exit":message24,16*s,dyes[1]);
+        if(Choice24(R(130,369,250,42),"Back",s*.86f)&&!loading24){menu24=false;selected24=0;}
         return true;
     }
 }

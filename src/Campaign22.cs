@@ -118,6 +118,9 @@ public sealed partial class SharedBoss {
         if(a[1]=="camp24"){Receive24(a);return;}
         string x=a[2];var h=HeroController.instance;
         switch(a[1]){
+        case "leave24":
+            if(active24&&Eligible24&&Safe24&&allowBackup22&&Now>=nextBackup22&&a.Length==4&&a[3]==bound24&&System.Text.RegularExpressions.Regex.IsMatch(x,@"^[0-9]{17}\z")){nextBackup22=Now+2;Backup22(x);}
+            break;
         case "backup22":
             if(!Hosting&&allowBackup22&&Campaign22&&Same&&Now>=nextBackup22&&System.Text.RegularExpressions.Regex.IsMatch(x,@"^[0-9]{17}\z")){nextBackup22=Now+2;Backup22(x);}
             break;

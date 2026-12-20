@@ -112,7 +112,7 @@ public sealed partial class SharedBoss {
                 campaign22=Plain(GUI.TextField(box,campaign22,22,GUIStyle.none),22);
                 Label(box,campaign22==""?"Name your adventure":campaign22,20*s,dyes[1]);
                 if(!Campaign22){if(Row(1,"Copy to new campaign slot"))Create22();}
-                else if(Row(1,active24?"Unlink progression":offer24!=""?"Cancel linking":"Link progression + auto backups"))Link24();
+                else if(Row(1,active24?"Pause sync for this session":offer24!=""?"Cancel linking":"Pair campaigns"))Link24();
                 if(Campaign22){
                     if(Hosting){if(Row(2,"Save checkpoint together"))Checkpoint22();}
                     else if(Row(2,"Allow host checkpoints     "+(allowBackup22?"On":"Off")))allowBackup22=!allowBackup22;

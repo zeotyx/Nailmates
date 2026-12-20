@@ -1,3 +1,11 @@
+## 0.24.1 • Automatic campaign reconnect
+
+Update both players to 0.24.1. Choose **Multiplayer → Continue** for your existing paired slots. Host or join as usual and meet in the same room outside combat. Paired campaigns reconnect automatically. New partners only need to choose **F12 → Campaign → Pair campaigns** once on both computers.
+
+Returning to the title through the game menu requests a checkpoint on both computers and waits up to five seconds for confirmation. Boss fights, transitions, forced exits and lost connections can prevent a paired save. Keep independent backups.
+
+Two Wine clients verified automatic reconnection, separate Geo after restart and matching checkpoints when either player quit first. Simultaneous exits and native Windows gameplay remain unverified.
+
 ## 0.24.0 • Linked campaigns
 
 Choose **Multiplayer** on the title screen. On each PC, copy a normal save into an empty slot and continue that campaign. Host or join, meet in the same room outside combat, then both choose **F12 → Campaign → Link progression + auto backups**. Link again each session. A linked slot remembers its partner. Use a separate campaign for another pairing.
