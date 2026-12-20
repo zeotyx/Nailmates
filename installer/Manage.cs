@@ -8,8 +8,17 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Diagnostics;
 
+[assembly: System.Reflection.AssemblyTitle("Nailmates Installer")]
+[assembly: System.Reflection.AssemblyDescription("Hollow Knight multiplayer mod installer")]
+[assembly: System.Reflection.AssemblyCompany("zeotyx")]
+[assembly: System.Reflection.AssemblyProduct("Nailmates")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright 2026 zeotyx and respective contributors.")]
+[assembly: System.Reflection.AssemblyVersion(Setup.Current + ".0")]
+[assembly: System.Reflection.AssemblyFileVersion(Setup.Current + ".0")]
+[assembly: System.Reflection.AssemblyInformationalVersion(Setup.Current)]
+
 partial class Setup {
- const string Current="0.24.1";
+ internal const string Current="0.24.1";
  static string Selected=Current;
  static bool Inspect;
  static Action<string,int> Report=delegate{};
