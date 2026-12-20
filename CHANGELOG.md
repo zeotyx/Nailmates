@@ -1,5 +1,9 @@
 # Release history
 
+## Installer revision 2
+
+Setup now checks existing installations before downloading. Identical installations finish immediately. Duplicate and disabled copies block installation. Replacing a different mod version requires approval. The gameplay DLL is unchanged.
+
 ## 0.21.0 • First public preview
 
 - Hosted two-player rooms with codes, optional passwords and a public directory.

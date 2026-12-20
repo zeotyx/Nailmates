@@ -27,6 +27,8 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833** for Windows and an in
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
+**Already installed?** Setup checks the existing files first. If all 12 match, it finishes without downloading or rewriting them. Missing dependencies are restored. Different mod versions require confirmation before replacement. If setup finds another copy, including a renamed DLL or disabled mod, it shows the path and stops. Move the extra copy outside Mods or re-enable the disabled copy in its usual folder, then retry.
+
 The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, installs all 12 DLLs and verifies the result. It backs up replaced files beside the originals. If installation fails, it attempts rollback. Close the game before rerunning to repair. If you have disabled copies in Lumafly, enable them first.
 
 **Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-0.21.0.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
