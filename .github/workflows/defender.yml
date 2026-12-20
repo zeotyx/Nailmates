@@ -18,7 +18,7 @@ jobs:
           $status = Get-MpComputerStatus
           $status | Format-List AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion
           if (!$status.AntivirusEnabled) { throw 'Defender unavailable' }
-          try { Update-MpSignature } catch { Write-Warning $_ }
+          if ($status.AntivirusSignatureAge -gt 0) { Update-MpSignature }
           if ((Get-MpComputerStatus).AntivirusSignatureAge -gt 1) { throw "Stale signatures" }
           Get-MpComputerStatus | Format-List AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
           $folder = New-Item -Type Directory -Path 'C:\NailmatesScan'
