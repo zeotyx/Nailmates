@@ -1,3 +1,7 @@
+## 0.21.1 — Installer preview
+
+Restore and reinstall, save snapshots, version selection, optional 0.21.x updates, download progress, diagnostics, relay health, game launch, English and Czech controls, and an animated header with a motion toggle.
+
 # Release history
 
 ## Installer revision 3

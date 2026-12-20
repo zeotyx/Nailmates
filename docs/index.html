@@ -3,21 +3,23 @@
 <title>Nailmates • Hollow Knight co-op</title>
 <link rel="stylesheet" href="style.css">
 <body>
-<nav><strong>◇　NAILMATES</strong><a href="#install">Install</a><a href="#play">Play</a><a href="https://github.com/zeotyx/Nailmates">GitHub ↗</a></nav>
-<header><small>HOLLOW KNIGHT　 /　 TWO-PLAYER CO-OP</small>
+<nav><strong>Nailmates</strong><a href="#install">Install</a><a href="#play">Play</a><a href="https://github.com/zeotyx/Nailmates">GitHub ↗</a></nav>
+<header><div><small>Hollow Knight co-op</small>
 <h1>Nailmates</h1>
 <p>Face a boss together. Carry a friend to safety.<br>Rest side by side between fights.</p>
-<a class="download" href="https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-Setup-0.21.0.exe">Download Windows installer ↓</a>
-<p class="fine">0.21 preview · Windows game 1.5.78.11833 · Internet required</p></header>
-<main>
-<section id="install"><small>01　 /　 SETUP</small><h2>Before you descend</h2>
+<a class="download" href="https://github.com/zeotyx/Nailmates/releases/download/v0.21.1/Nailmates-Setup-0.21.1.exe">Download Windows installer ↓</a>
+<p class="fine">0.21.1 preview · Windows game 1.5.78.11833 · Internet required</p></div><img src="images/setup.png" width="680" height="484" alt="Nailmates setup with version selection, diagnostics and uninstall"></header><main>
+<section id="install"><small>Installation</small><h2>Before you descend</h2>
 <p>Both players need Hollow Knight 1.5.78.11833 for Windows. This preview targets Steam. Earlier builds ran under Wine on Linux. Native Windows verification is pending. Native Linux, macOS and consoles are unsupported.</p>
 <ol><li>Close the game and back up your saves. Start the EXE on each PC. No separate mod manager is required.</li><li>Click <b>Install Nailmates</b>. If Steam detection fails, select the folder containing <code>hollow_knight.exe</code>.</li><li>Wait while the installer downloads and verifies Modding API 77, HKMP, HkmpPouch and installs Nailmates. When it finishes, launch the game, load a save and pause.</li></ol><p>Already installed? Matching files are skipped. Setup reports duplicate copies and asks before replacing different mod versions. On a version mismatch, follow the Steam guide and select 1.5.78.11833 under Game Versions &amp; Betas. It does not downgrade the game. <a href="https://github.com/zeotyx/Nailmates#install">Manual installation and repair</a></p></section>
-<img src="images/setup.png" alt="Nailmates setup with version guide and install buttons" style="max-width:604px;display:block;margin:0 auto 3rem"><section id="play"><small>02　 /　 CONNECTION</small><h2>Meet in Hallownest</h2>
+<section><h2>Manage your game</h2>
+<p>Choose a version or let setup fetch the latest compatible 0.21.x release when you install. <b>Check files</b> looks for conflicts without changing anything. <b>Test relay</b> checks whether the public service responds.</p>
+<p>Setup backs up local saves in <code>%LOCALAPPDATA%\Nailmates\Backups</code>. Keep the restore record and DLL backups. <b>Uninstall</b> restores files changed by this installer, including any earlier mod version you upgraded from.</p>
+<p>Choose English or Czech and switch off motion at any time. <a href="images/version.png">Steam guide</a> · <a href="images/czech.png" lang="cs">Česká ukázka</a></p></section><section id="play"><small>Multiplayer</small><h2>Meet in Hallownest</h2>
 <p><b>Hosting?</b> Choose Host Game, name your room and click Host. Copy the room code and send it privately. Listed rooms appear in the public directory.</p>
 <p><b>Joining?</b> Choose Join Game and enter the code. Set any room password under Name / Password first. The hosted relay connects both players without port forwarding.</p>
 <p>Open Room rules to adjust the rescue window, arrival shield and shared healing. Use disposable room passwords. Sessions last up to four hours.</p></section>
-<section><small>03　 /　 CONTROLS</small><h2>Stay close</h2>
+<section><small>Controls</small><h2>Stay close</h2>
 <div class="pair"><div><p>Press the same gesture together, or enable automatic acceptance in Party. Use the number row for 7 through 0.</p>
 <dl><dt>F1–F4</dt><dd>Wave, bow, laugh, heart</dd><dt>F5</dt><dd>Sit and rest</dd><dt>F6</dt><dd>Hug</dd><dt>7</dt><dd>Hold hands</dd><dt>8</dt><dd>Carry a downed partner</dd><dt>9 / 0</dt><dd>Photo mode / capture</dd><dt>F12</dt><dd>Companion menu</dd></dl></div><img src="images/rules.png" alt="Room rules in the silver companion menu"></div></section>
 <footer>Unofficial fan project by zeotyx　·　<a href="https://github.com/zeotyx/Nailmates/blob/main/ROADMAP.md">Roadmap</a>　·　<a href="https://github.com/zeotyx/Nailmates/issues">Report a bug</a></footer>

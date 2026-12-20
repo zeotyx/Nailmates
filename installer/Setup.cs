@@ -10,14 +10,14 @@ using System.Net;
 using System.IO.Compression;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-class Setup {
+partial class Setup {
  static string Digest(byte[] bytes){
   using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
  }
  static void Fetch(Dictionary<string,byte[]> files,string url,string expected,params string[] names){
   using(var client=new WebClient()){
    client.Headers[HttpRequestHeader.UserAgent]="Nailmates-Installer/0.21";
-   var bytes=client.DownloadData(url);
+   var bytes=Download(client,url,names[0]);
    if(Digest(bytes)!=expected)throw new InvalidDataException("Download verification failed for "+names[0]+". No game files changed.");
    using(var zip=new ZipArchive(new MemoryStream(bytes),ZipArchiveMode.Read)){
     foreach(var name in names){
@@ -74,6 +74,7 @@ class Setup {
   var files=new Dictionary<string,byte[]>();
   using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("SharedBoss.dll"))
   using(var buffer=new MemoryStream()){input.CopyTo(buffer);files.Add("SharedBoss",buffer.ToArray());}
+  if(Selected!=Current)files["SharedBoss"]=ReleaseBytes();
   if(needed.Overlaps(Array.FindAll(names,n=>!IsMod(n))))Fetch(files,"https://github.com/hk-modding/api/releases/download/1.5.78.11833-77/moddingapi.v77.windows.zip","bc9f0db3d0916b05cd5a2420bb602fb1b239ce3ff6c289fd84bffb682fb8f1d6",Array.FindAll(names,n=>n!="HKMP"&&n!="HkmpPouch"&&n!="SharedBoss"));
   if(needed.Contains("HKMP"))Fetch(files,"https://github.com/Extremelyd1/HKMP/releases/download/v2.4.3/HKMP.zip","1a31d197e4a843d012daabfa940298ac58f1502bda51e9611d875a8a62e70948","HKMP");
   if(needed.Contains("HkmpPouch"))Fetch(files,"https://github.com/PrashantMohta/HkmpPouch/releases/download/v2.0.0r/HkmpPouch.zip","654782b5ffb2a79eeb008d5e39d287b8e55addb9695e8aeb598efc828c2b9e42","HkmpPouch");
@@ -125,19 +126,26 @@ class Setup {
    needed.Add(name);
    if(File.Exists(path)&&(IsMod(name)||!vanilla))conflicts.Add(name);
   }
+  if(Inspect)return "Game 1.5.78.11833 • "+(12-needed.Count)+"/12 verified. Missing or different: "+(needed.Count==0?"none":String.Join(", ",needed));
   if(conflicts.Count>0&&!replace)throw new Conflict("Different versions or damaged files found: "+String.Join(", ",conflicts)+".\n\nBack up and replace these files with the supported versions? This can change compatibility with other mods.");
   if(needed.Count==0)return "Nailmates and all dependencies are already installed and verified. No changes needed.";
   var files=Payload(names,needed);
   Scan(dir);
   foreach(var name in names)if(Hash(Destination(dir,name))!=prior[name])throw new IOException("Game files changed during setup. Retry after closing other installers.");
+  var record=ReadRecord(root);
+  var garbage=new List<string>();
   try {
    if(version!=Hash(Path.Combine(dir,"Assembly-CSharp.dll"))||System.Diagnostics.Process.GetProcessesByName("hollow_knight").Length>0)throw new Exception("Close the game and retry.");
+   Report("Backing up saves",0);
+   Snapshot();
+   int written=0;
    foreach(string name in names){
     bool mod=name=="HKMP"||name=="HkmpPouch"||name=="SharedBoss";
     var folder=mod?Path.Combine(dir,"Mods",name):dir;
     string dest=Path.Combine(folder,name+".dll");
     if(!needed.Contains(name))continue;
     if(Digest(files[name])!=expected[name])throw new IOException("Unexpected dependency: "+name);
+    Report(name,100*written++/needed.Count);
     Directory.CreateDirectory(folder);
     string temp=dest+tag+".tmp",bak=dest+tag+".bak";
     try{
@@ -146,14 +154,19 @@ class Setup {
      if(Hash(temp)==Hash(dest))continue;
      if(File.Exists(dest)){
       File.Replace(temp,dest,bak);
-      undo.Push(delegate{File.Copy(bak,dest,true);});
+      undo.Push(delegate{File.Copy(bak,dest,true);File.Delete(bak);});
      }else{
       File.Move(temp,dest);
       undo.Push(delegate{File.Delete(dest);});
      }
+     if(!record.ContainsKey(name))record[name]=new[]{name,prior[name],tag,""};
+     else if(prior[name]==record[name][3])garbage.Add(bak);
+     record[name][3]=expected[name];
     }finally{if(File.Exists(temp))File.Delete(temp);}
    }
    foreach(var name in names)if(Hash(Destination(dir,name))!=expected[name])throw new IOException("Verification failed for "+name);
+   SaveRecord(root,record);
+   foreach(var path in garbage)try{File.Delete(path);}catch{}
    return "Nailmates installed. All 12 files verified. Pause to host or join. F12 opens Party and Room rules.";
   }catch(Exception e){
    bool restored=true;
@@ -166,57 +179,4 @@ class Setup {
  static void Steam(){
   System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://gameproperties/367520/betas"){UseShellExecute=true});
  }
- static Form Window(){
-  var bg=Color.FromArgb(11,19,32);var pale=Color.FromArgb(174,209,231);
-  var w=new Form{Text="Nailmates  /  Setup",ClientSize=new Size(604,430),BackColor=bg,StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,AutoScaleMode=AutoScaleMode.None};
-  w.MinimumSize=w.Size;
-  Func<string,int,int,int,Label> label=(text,y,height,size)=>{
-   var l=new Label{UseMnemonic=false,Text=text,ForeColor=pale,Font=new Font("Segoe UI",size,GraphicsUnit.Pixel),TextAlign=ContentAlignment.MiddleLeft,Bounds=new Rectangle(36,y,532,height)};
-   w.Controls.Add(l);return l;};
-  label("H O L L O W   K N I G H T      /      C O - O P                                  0.21",19,28,13);
-  var title=label("Nailmates",48,64,44);title.Font=new Font("Georgia",46,GraphicsUnit.Pixel);title.ForeColor=Color.White;
-  w.Paint+=(o,e)=>{var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-   using(var pen=new Pen(pale)){foreach(int side in new[]{-1,1}){
-    g.DrawLine(pen,302+side*12,124,302+side*266,124);
-    g.DrawBezier(pen,302+side*10,124,302+side*25,105,302+side*32,132,302+side*57,124);
-    g.DrawLines(pen,new[]{new Point(302,114),new Point(302+side*8,124),new Point(302,134)});}}};
-  var heading=label("",149,34,22);heading.ForeColor=Color.White;
-  var body=label("",187,129,16);body.TextAlign=ContentAlignment.TopLeft;
-  var info=label("",318,28,14);
-  Func<int,int,Button> button=(x,width)=>{
-   var b=new Button{Bounds=new Rectangle(x,360,width,44),FlatStyle=FlatStyle.Flat,BackColor=bg,ForeColor=pale,Font=new Font("Segoe UI",16,GraphicsUnit.Pixel)};
-   w.Controls.Add(b);return b;};
-  var secondary=button(36,218);var primary=button(271,297);primary.BackColor=pale;primary.ForeColor=bg;
-  bool guide=false,busy=false;
-  Action<bool> draw=show=>{
-   guide=show;
-   heading.Text=show?"Switch to the supported Steam version":"Install to Hollow Knight";
-   body.Text=show?"1. Back up your saves and close Hollow Knight.\n2. In Steam, open Library > Hollow Knight > Properties.\n3. Choose Game Versions & Betas (or Betas).\n4. Select 1.5.78.11833 - Previous version.\n5. Wait for Steam to finish downloading, then check again.":"Requires Hollow Knight 1.5.78.11833 for Windows.\n\nSetup checks existing files, downloads missing dependencies\nand verifies the installation. Close the game before starting.\n\nModding API 77   /   HKMP   /   HkmpPouch";
-   info.Text=show?"Steam already on that version? Check for a modified game DLL.":"Internet required for downloads";
-   secondary.Text=show?"Open Steam again":"Version guide";
-   primary.Text=show?"Check again and install":"Install Nailmates";};
-  draw(false);
-  Action open=()=>{try{Steam();}catch{info.Text="Open Steam manually and follow the steps above.";}};
-  secondary.Click+=delegate{if(guide)open();else draw(true);};
-  primary.Click+=async delegate{
-   if(busy)return;
-   try{
-    if(System.Diagnostics.Process.GetProcessesByName("hollow_knight").Length>0)throw new Exception("Close Hollow Knight and try again.");
-    string dir=Find();if(dir==null)return;
-    busy=true;primary.Enabled=secondary.Enabled=false;primary.Text="Checking files…";
-    string message;
-    try{message=await Task.Run(()=>Install(dir));}
-    catch(Conflict e){
-     if(MessageBox.Show(e.Message,"Review existing installation",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-     message=await Task.Run(()=>Apply(dir,true));
-    }
-    busy=false;MessageBox.Show(message,"Nailmates");w.Close();
-   }catch(WrongVersion){draw(true);heading.Text="Unsupported or modified game files";open();}
-   catch(Exception e){MessageBox.Show(e.Message,"Nailmates");}
-   finally{busy=false;if(!w.IsDisposed){primary.Enabled=secondary.Enabled=true;primary.Text=guide?"Check again and install":"Install Nailmates";}}
-  };
-  w.FormClosing+=delegate(object sender,FormClosingEventArgs e){if(busy)e.Cancel=true;};
-  return w;
- }
- [STAThread] static void Main(){Application.EnableVisualStyles();Application.Run(Window());}
 }
