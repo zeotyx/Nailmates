@@ -3,7 +3,11 @@ on: workflow_dispatch
 permissions: {}
 jobs:
   scan:
-    runs-on: windows-2022
+    strategy:
+      matrix:
+        os: [windows-2022, windows-2025]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Check Defender and scan published 0.24.1 without executing it
@@ -16,7 +20,8 @@ jobs:
           if (!$status.AntivirusEnabled) { throw 'Defender unavailable' }
           Update-MpSignature
           Get-MpComputerStatus | Format-List AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
-          $file = Join-Path $env:RUNNER_TEMP 'Nailmates-Setup-0.24.1.exe'
+          $folder = New-Item -Type Directory -Path 'C:\NailmatesScan'
+          $file = Join-Path $folder.FullName 'Nailmates-Setup-0.24.1.exe'
           try {
             Invoke-WebRequest "https://github.com/zeotyx/Nailmates/releases/download/v0.24.1/Nailmates-Setup-0.24.1.exe" -OutFile $file
             $hash = (Get-FileHash $file -Algorithm SHA256).Hash
@@ -24,7 +29,9 @@ jobs:
             if ($hash -ne '5db86a1d48af1705fe572d7bfed2417e6637b5da20f41fe1f8c8abdd3af3c22c') { throw 'Unexpected release hash' }
             $tool = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
             if (!$tool) { $tool = Get-Item "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
-            & $tool.FullName -Scan -ScanType 3 -File $file
+            $result = & $tool.FullName -Scan -ScanType 3 -File $file
+            $result | Write-Host
+            if ($result -match 'skipped') { throw 'Scan skipped' }
             if ($LASTEXITCODE -ne 0) { throw "Scan returned $LASTEXITCODE" }
           } finally {
             Start-Sleep -Seconds 4
