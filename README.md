@@ -6,13 +6,13 @@
 
 Fight bosses together, find your partner on the map, and carry them to safety.
 
-[**Download 0.21 preview**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-0.21.0.zip)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
+[**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-Setup-0.21.0.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
 
 ## Before you download
 
-Each player needs a copy of **Hollow Knight 1.5.78.11833**, **Modding API 77**, **HKMP** and **HkmpPouch**. Use the same public preview on both computers. The mod uses a hosted relay. No port forwarding or VPN is needed.
+Each player needs a copy of **Hollow Knight 1.5.78.11833** for Windows and an internet connection. The installer downloads Modding API 77, HKMP 2.4.3 and HkmpPouch 2.0.0r automatically. Use the same public preview on both computers. The mod uses a hosted relay. No port forwarding or VPN is needed.
 
 | Platform | Status |
 | --- | --- |
@@ -22,13 +22,16 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833**, **Modding API 77**, 
 
 ## Install
 
-1. Close the game and back up your saves. Install the dependencies with [Lumafly](https://github.com/TheMulhima/Lumafly). Confirm the game version first.
-2. Download **Nailmates-0.21.0.zip** from [Releases](https://github.com/zeotyx/Nailmates/releases/tag/v0.21.0). GitHub’s automatic source archives are for developers.
-3. In Steam, open Hollow Knight → Manage → Browse local files. Open `hollow_knight_Data/Managed/Mods`.
-4. Extract the **SharedBoss** folder there. The final path is `Mods/SharedBoss/SharedBoss.dll`. Move old copies outside Mods first. SharedBoss is the original internal name.
-5. Launch the game, load a save and pause. If the panel is missing, check the folder depth and confirm both dependencies are enabled.
+1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
+2. Run [Nailmates-Setup-0.21.0.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-Setup-0.21.0.exe) and click **Install to Hollow Knight**. No separate mod manager is required.
+3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
+4. Launch the game, load a save and pause. Both players should install this public version.
 
-To uninstall, close the game and remove the SharedBoss folder. Keep your backups if you used progress sharing.
+The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, installs all 12 DLLs and verifies the result. It backs up replaced files beside the originals. If installation fails, it attempts rollback. Close the game before rerunning to repair. If you have disabled copies in Lumafly, enable them first.
+
+**Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-0.21.0.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
+
+To uninstall, close the game and remove the SharedBoss folder. This leaves the API and multiplayer dependencies installed. Keep your backups if you used progress sharing.
 
 ## Meet in game
 
