@@ -1,0 +1,70 @@
+name: Defender real-time installer launch
+on: workflow_dispatch
+permissions: {}
+jobs:
+  scan:
+    strategy:
+      matrix:
+        os: [windows-2022, windows-2025]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Verify real-time protection and launch 0.24.1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-Service WinDefend
+          $status = Get-MpComputerStatus
+          $status | Format-List AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion
+          if (!$status.AntivirusEnabled) { throw 'Defender unavailable' }
+          if ($status.AntivirusSignatureAge -gt 0) { Update-MpSignature }
+          if ((Get-MpComputerStatus).AntivirusSignatureAge -gt 1) { throw "Stale signatures" }
+          Get-MpComputerStatus | Format-List AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
+          Set-MpPreference -DisableRealtimeMonitoring $false
+          function Confirm-Protection {
+            $s = Get-MpComputerStatus
+            $s | Format-List AntivirusEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled,IoavProtectionEnabled
+            if (!$s.RealTimeProtectionEnabled -or !$s.AntivirusEnabled) { throw 'Real-time protection unavailable' }
+          }
+          for ($i=0; $i -lt 15; $i++) {
+            Start-Sleep 2
+            if ((Get-MpComputerStatus).RealTimeProtectionEnabled) { break }
+          }
+          Confirm-Protection
+          $start = Get-Date
+          $app = $null
+          $folder = New-Item -Type Directory -Path 'C:\NailmatesScan'
+          $file = Join-Path $folder.FullName 'Nailmates-Setup-0.24.1.exe'
+          try {
+            Invoke-WebRequest "https://github.com/zeotyx/Nailmates/releases/download/v0.24.1/Nailmates-Setup-0.24.1.exe" -OutFile $file
+            $hash = (Get-FileHash $file -Algorithm SHA256).Hash
+            Write-Host "Release SHA256 $hash"
+            if ($hash -ne '5db86a1d48af1705fe572d7bfed2417e6637b5da20f41fe1f8c8abdd3af3c22c') { throw 'Unexpected release hash' }
+            Confirm-Protection
+            $app = Start-Process -FilePath $file -PassThru
+            for ($i=0; $i -lt 6; $i++) {
+              Start-Sleep 5
+              $app.Refresh()
+              if ($app.HasExited) { throw "Early exit: $($app.ExitCode)" }
+              Write-Host "Installer PID $($app.Id) title $($app.MainWindowTitle)"
+            }
+            Confirm-Protection
+            if ($app.MainWindowTitle -notlike 'Nailmates*0.24.1') { throw 'Installer window unconfirmed' }
+          } finally {
+            if ($app -and !$app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (!$app.WaitForExit(5000)) { $app.Kill() }
+            }
+            Start-Sleep 10
+            Confirm-Protection
+            $log = 'Microsoft-Windows-Windows Defender/Operational'
+            Get-WinEvent -ListLog $log | Format-List IsEnabled,RecordCount
+            $events = Get-WinEvent -FilterHashtable @{LogName=$log;StartTime=$start;Id=1116,1117,1118,1119,5001} -ErrorAction SilentlyContinue
+            $events | Format-List Id,Message
+            $hits = Get-MpThreat | Where-Object { $_.Resources -match 'Nailmates' }
+            $hits | Format-List ThreatName,SeverityID,Resources
+            if ($hits -or $events) { throw 'Review Defender events' }
+          }
+          if (!(Test-Path $file)) { throw 'Installer missing' }
+          Write-Host 'Installer opened and closed, no Defender detections observed'
