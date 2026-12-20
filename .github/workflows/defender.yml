@@ -18,7 +18,8 @@ jobs:
           $status = Get-MpComputerStatus
           $status | Format-List AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion
           if (!$status.AntivirusEnabled) { throw 'Defender unavailable' }
-          Update-MpSignature
+          try { Update-MpSignature } catch { Write-Warning $_ }
+          if ((Get-MpComputerStatus).AntivirusSignatureAge -gt 1) { throw "Stale signatures" }
           Get-MpComputerStatus | Format-List AMEngineVersion,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
           $folder = New-Item -Type Directory -Path 'C:\NailmatesScan'
           $file = Join-Path $folder.FullName 'Nailmates-Setup-0.24.1.exe'
@@ -29,9 +30,9 @@ jobs:
             if ($hash -ne '5db86a1d48af1705fe572d7bfed2417e6637b5da20f41fe1f8c8abdd3af3c22c') { throw 'Unexpected release hash' }
             $tool = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
             if (!$tool) { $tool = Get-Item "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
-            $result = & $tool.FullName -Scan -ScanType 3 -File $file
+            $result = & $tool.FullName -Scan -ScanType 3 -File $file -DisableRemediation
             $result | Write-Host
-            if ($result -match 'skipped') { throw 'Scan skipped' }
+            if (($result -match "skipped") -or !($result -match "found no threats")) { throw 'Scan skipped' }
             if ($LASTEXITCODE -ne 0) { throw "Scan returned $LASTEXITCODE" }
           } finally {
             Start-Sleep -Seconds 4
