@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory build/store/screens
-          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:build/Preview.exe installer/Preview.cs
+          & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /out:build\Preview.exe installer\Preview.cs
           if ($LASTEXITCODE) {throw 'Preview compilation failed'}
           & ./build/Preview.exe build/store/unpacked/Nailmates.exe build/store/screens/
           if ($LASTEXITCODE) {throw 'Preview checks failed'}
