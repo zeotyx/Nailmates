@@ -57,6 +57,14 @@ partial class Setup {
    }
   }
  }
+ static Cursor Pointer(string name,Cursor fallback){
+  try{
+   using(var stream=typeof(Setup).Assembly.GetManifestResourceStream(name))
+    return new Cursor(stream);
+  }catch(Exception){return fallback;}
+ }
+ static readonly Cursor Nail=Pointer("nail.cur",Cursors.Default);
+ static readonly Cursor ActiveNail=Pointer("nail-active.cur",Cursors.Hand);
  static Form Window(){
   var bg=Color.FromArgb(6,8,17);var light=Color.FromArgb(215,224,242);
   var w=new Form{Text="Nailmates   /   "+Current,ClientSize=new Size(680,484),Font=new Font("Georgia",11),BackColor=bg,ForeColor=Color.AliceBlue,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,AutoScaleMode=AutoScaleMode.None};
@@ -131,6 +139,9 @@ partial class Setup {
   };
   w.FormClosing+=delegate(object s,FormClosingEventArgs e){e.Cancel=busy;};
   w.FormClosed+=delegate{timer.Dispose();Report=delegate{};};
+  w.Cursor=Nail;
+  foreach(Control c in w.Controls)
+   c.Cursor=c is Button||c is CheckBox||c is ComboBox?ActiveNail:Nail;
   w.ActiveControl=install;return w;
  }
  [STAThread] static void Main(){Application.EnableVisualStyles();Application.Run(Window());}

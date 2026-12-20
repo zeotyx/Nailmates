@@ -29,3 +29,7 @@ header img{border:0}
 .download{display:inline-block;background:transparent;color:#f4f6ff;font:1.12rem Georgia,serif;border:1px solid #aebcd4;border-radius:32px;padding:14px 28px}
 .download:hover{background:#202b42;color:white}
 @media(max-width:850px){nav{padding:24px 0;background:#060811}body:before{top:68px}header{padding-top:27vw}h1:after{display:none}}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+ html{cursor:url("images/nail.png") 0 0,auto}
+ a,button{cursor:url("images/nail-active.png") 0 0,pointer}
+}
