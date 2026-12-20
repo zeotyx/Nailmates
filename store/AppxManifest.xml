@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap rescap">
+ <Identity Name="zeotyx.NailmatesPreview" Publisher="CN=Nailmates Preview" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+ <Properties>
+  <DisplayName>Nailmates</DisplayName>
+  <PublisherDisplayName>zeotyx</PublisherDisplayName>
+  <Logo>Assets\StoreLogo.png</Logo>
+ </Properties>
+ <Resources><Resource Language="en-US"/><Resource Language="cs-CZ"/></Resources>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Applications>
+  <Application Id="Nailmates" Executable="Nailmates.exe" EntryPoint="Windows.FullTrustApplication">
+   <uap:VisualElements DisplayName="Nailmates" Description="Manage the Nailmates co-op mod for Hollow Knight"
+     Square150x150Logo="Assets\Tile.png" Square44x44Logo="Assets\App.png" BackgroundColor="#090F1B"/>
+  </Application>
+ </Applications>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

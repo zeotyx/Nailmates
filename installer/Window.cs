@@ -84,6 +84,9 @@ partial class Setup {
   var motion=new CheckBox{Checked=true};add(motion,302,135,174,32);
   motion.CheckedChanged+=delegate{timer.Enabled=motion.Checked;};
   var auto=new CheckBox();add(auto,34,179,610,29);
+#if STORE
+  var storeNotice=new Label();add(storeNotice,34,179,610,32);
+#endif
   var info=new Label{Font=new Font("Segoe UI",11),UseMnemonic=false,ForeColor=light};add(info,34,220,612,78);
   var bar=new ProgressBar{Style=ProgressBarStyle.Continuous,BackColor=bg,ForeColor=light};add(bar,34,301,612,7);
   var diag=button(34,331,146);var relay=button(190,331,146);var guide=button(346,331,146);var remove=button(502,331,144);
@@ -93,7 +96,14 @@ partial class Setup {
   Func<string,string,string> t=(en,cs)=>lang.SelectedIndex==1?cs:en;
   Action draw=()=>{
    label.Text=t("Version","Verze");motion.Text=t("Motion","Animace");
+#if STORE
+   versions.Visible=auto.Visible=false;
+   label.Width=245;
+   label.Text="Nailmates "+Current;
+   storeNotice.Text=t("Remove the mod here before uninstalling this app from Windows.","Před odinstalováním aplikace odeberte mod zde.");
+#else
    auto.Text=t("Automatically download the latest 0.24.x when installing","Při instalaci automaticky stáhnout nejnovější verzi 0.24.x");
+#endif
    diag.Text=t("Check files","Kontrola");relay.Text=t("Test relay","Test spojení");guide.Text=help?t("Open Steam","Otevřít Steam"):t("Version guide","Změna verze");
    remove.Text=t("Uninstall","Odinstalovat");launch.Text=t("Launch game","Spustit hru");install.Text=t("Install Nailmates","Instalovat Nailmates");
    info.Text=help?t("Steam → Library → Hollow Knight → Properties → Game Versions & Betas.\nSelect 1.5.78.11833 (Previous version). Wait for the download, then retry installation.","Steam → Knihovna → Hollow Knight → Vlastnosti → Beta verze.\nVyberte 1.5.78.11833 a po dokončení stahování opakujte instalaci."):
@@ -117,12 +127,19 @@ partial class Setup {
      if(MessageBox.Show(t("Restore files from before setup? Saves will be kept.","Obnovit původní soubory? Pozice zůstanou uložené.")+"\n"+root,"Nailmates",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){draw();return;}
      await Task.Run(()=>Uninstall(root));info.Text=t("Original files restored.","Původní soubory obnoveny.");return;
     }
+#if STORE
+    if(sender==install && MessageBox.Show(
+      t("Install Nailmates and required mods in this game folder? Setup backs up saves, downloads missing dependencies from GitHub and changes game files.",
+        "Nainstalovat Nailmates a potřebné mody do této složky? Instalátor zálohuje pozice, stáhne chybějící soubory z GitHubu a upraví soubory hry.")
+      +"\n\n"+root,"Nailmates",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){draw();return;}
+#else
     Selected=versions.Text;
     if(auto.Checked){
      Selected=await Task.Run(()=>Latest());
      if(!versions.Items.Contains(Selected))versions.Items.Add(Selected);
      versions.SelectedItem=Selected;
     }
+#endif
     Inspect=sender==diag;
     string result;
     try{result=await Task.Run(()=>Install(root));}

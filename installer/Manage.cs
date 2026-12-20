@@ -106,6 +106,7 @@ partial class Setup {
  static bool Relay(){
   using(var c=Client())return c.DownloadString("https://nailmates-public-rooms.noskinjebest.workers.dev/health").Contains("Nailmates");
  }
+#if !STORE
  static Dictionary<string,string> Versions=new Dictionary<string,string>{{"0.21.0","d5b41518c3fbf5ed22750f1251882d315390a1b4f105794b2cb3646f4b99eb40"},{Current,""}};
  static string Latest(){
   using(var c=Client()){
@@ -136,6 +137,7 @@ partial class Setup {
    }
   }
  }
+#endif
  static void Launch(string root){
   if(!Valid(root))throw new IOException("Game not found.");
   Process.Start(new ProcessStartInfo(Path.Combine(root,"hollow_knight.exe")){WorkingDirectory=root,UseShellExecute=false});

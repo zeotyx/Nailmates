@@ -74,7 +74,9 @@ partial class Setup {
   var files=new Dictionary<string,byte[]>();
   using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("SharedBoss.dll"))
   using(var buffer=new MemoryStream()){input.CopyTo(buffer);files.Add("SharedBoss",buffer.ToArray());}
+#if !STORE
   if(Selected!=Current)files["SharedBoss"]=ReleaseBytes();
+#endif
   if(needed.Overlaps(Array.FindAll(names,n=>!IsMod(n))))Fetch(files,"https://github.com/hk-modding/api/releases/download/1.5.78.11833-77/moddingapi.v77.windows.zip","bc9f0db3d0916b05cd5a2420bb602fb1b239ce3ff6c289fd84bffb682fb8f1d6",Array.FindAll(names,n=>n!="HKMP"&&n!="HkmpPouch"&&n!="SharedBoss"));
   if(needed.Contains("HKMP"))Fetch(files,"https://github.com/Extremelyd1/HKMP/releases/download/v2.4.3/HKMP.zip","1a31d197e4a843d012daabfa940298ac58f1502bda51e9611d875a8a62e70948","HKMP");
   if(needed.Contains("HkmpPouch"))Fetch(files,"https://github.com/PrashantMohta/HkmpPouch/releases/download/v2.0.0r/HkmpPouch.zip","654782b5ffb2a79eeb008d5e39d287b8e55addb9695e8aeb598efc828c2b9e42","HkmpPouch");

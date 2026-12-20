@@ -1,0 +1,43 @@
+name: Microsoft Store MSIX
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch and verify public mod
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.24.1 -p Nailmates-0.24.1.zip
+          if ((Get-FileHash Nailmates-0.24.1.zip).Hash -ne 'c6310c0bc4edf5f7f7ab13a96236466ff7201bcdcbfbc389b4091fbc01274805') {throw 'Unexpected mod archive'}
+          Expand-Archive Nailmates-0.24.1.zip build
+      - name: Compile Store edition and check MSIX contents
+        shell: pwsh
+        env:
+          ID_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          ID_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          ID_DISPLAY: ${{ vars.STORE_DISPLAY_NAME }}
+          ID_AUTHOR: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+        run: ./store/Build.ps1 -IdentityName $env:ID_NAME -Publisher $env:ID_PUBLISHER -PublisherDisplayName $env:ID_AUTHOR -DisplayName $env:ID_DISPLAY
+      - name: Open unpacked manager without modifying a game
+        shell: pwsh
+        run: |
+          $p=Start-Process build/store/unpacked/Nailmates.exe -PassThru
+          try {
+            Start-Sleep 8
+            $p.Refresh()
+            Write-Host $p.MainWindowTitle
+            if ($p.HasExited -or $p.MainWindowTitle -notlike 'Nailmates*0.24.1') {throw 'Missing main window'}
+          } finally {if (!$p.HasExited) { $null=$p.CloseMainWindow() }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Nailmates-MSIX
+          path: build/store/*.msix*
+          if-no-files-found: error
