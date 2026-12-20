@@ -1,5 +1,9 @@
 # Release history
 
+## Installer revision 3
+
+Added the Steam version guide and a retry button. Both Wine clients joined one public relay room and synchronized handholding. Repeated installation left files unchanged.
+
 ## Installer revision 2
 
 Setup now checks existing installations before downloading. Identical installations finish immediately. Duplicate and disabled copies block installation. Replacing a different mod version requires approval. The gameplay DLL is unchanged.

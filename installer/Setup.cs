@@ -107,7 +107,7 @@ class Setup {
   string version=Hash(Path.Combine(dir,"Assembly-CSharp.dll"));
   bool vanilla=version=="fcc01e0df1b841a8faf6b5e39f27030f63204ad02f430b3defa262134ae4e8a0";
   if(!vanilla && version!="5944411bd93830369390a4b51766ee68c4ab26195b299e25a07b5e7d0e00086d")
-    throw new Exception("Missing or incompatible game. Select Hollow Knight 1.5.78.11833 for Windows, vanilla or Modding API 77. No files changed.");
+    throw new WrongVersion("Missing or incompatible game. Select Hollow Knight 1.5.78.11833 for Windows, vanilla or Modding API 77. No files changed.");
   var names=new[]{"MMHOOK_Assembly-CSharp","MMHOOK_PlayMaker","Mono.Cecil","MonoMod.RuntimeDetour","MonoMod.Utils","Newtonsoft.Json","mscorlib","unityscenerepacker","Assembly-CSharp","HKMP","HkmpPouch","SharedBoss"};
   var undo=new System.Collections.Generic.Stack<Action>();
   string tag="."+Guid.NewGuid().ToString("N");
@@ -162,29 +162,61 @@ class Setup {
   }
  }
  class Conflict:Exception{public Conflict(string reason):base(reason){}}
- [STAThread] static void Main() {
-  Application.EnableVisualStyles();
-  var window=new Form{Text="Nailmates 0.21 • Experimental",ClientSize=new Size(420,174),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false};
-  var button=new Button{Text="Install to Hollow Knight",Dock=DockStyle.Fill,Font=new Font("Segoe UI",13)};
-  window.Padding=new Padding(24); window.Controls.Add(button);
-  window.Controls.Add(new Label{Dock=DockStyle.Top,Height=54,Text="Hollow Knight 1.5.78.11833  •  Windows\nDownloads Modding API 77, HKMP and HkmpPouch."});
-  button.Click+=async delegate {
-   try {
-    if(System.Diagnostics.Process.GetProcessesByName("hollow_knight").Length>0) throw new Exception("Close Hollow Knight and try again.");
-    string dir=Find(); if(dir==null)return;
-    button.Enabled=false;button.Text="Downloading and verifying…";
+ class WrongVersion:Exception{public WrongVersion(string reason):base(reason){}}
+ static void Steam(){
+  System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://gameproperties/367520/betas"){UseShellExecute=true});
+ }
+ static Form Window(){
+  var bg=Color.FromArgb(11,19,32);var pale=Color.FromArgb(174,209,231);
+  var w=new Form{Text="Nailmates  /  Setup",ClientSize=new Size(604,430),BackColor=bg,StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,AutoScaleMode=AutoScaleMode.None};
+  w.MinimumSize=w.Size;
+  Func<string,int,int,int,Label> label=(text,y,height,size)=>{
+   var l=new Label{UseMnemonic=false,Text=text,ForeColor=pale,Font=new Font("Segoe UI",size,GraphicsUnit.Pixel),TextAlign=ContentAlignment.MiddleLeft,Bounds=new Rectangle(36,y,532,height)};
+   w.Controls.Add(l);return l;};
+  label("H O L L O W   K N I G H T      /      C O - O P                                  0.21",19,28,13);
+  var title=label("Nailmates",48,64,44);title.Font=new Font("Georgia",46,GraphicsUnit.Pixel);title.ForeColor=Color.White;
+  w.Paint+=(o,e)=>{var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+   using(var pen=new Pen(pale)){foreach(int side in new[]{-1,1}){
+    g.DrawLine(pen,302+side*12,124,302+side*266,124);
+    g.DrawBezier(pen,302+side*10,124,302+side*25,105,302+side*32,132,302+side*57,124);
+    g.DrawLines(pen,new[]{new Point(302,114),new Point(302+side*8,124),new Point(302,134)});}}};
+  var heading=label("",149,34,22);heading.ForeColor=Color.White;
+  var body=label("",187,129,16);body.TextAlign=ContentAlignment.TopLeft;
+  var info=label("",318,28,14);
+  Func<int,int,Button> button=(x,width)=>{
+   var b=new Button{Bounds=new Rectangle(x,360,width,44),FlatStyle=FlatStyle.Flat,BackColor=bg,ForeColor=pale,Font=new Font("Segoe UI",16,GraphicsUnit.Pixel)};
+   w.Controls.Add(b);return b;};
+  var secondary=button(36,218);var primary=button(271,297);primary.BackColor=pale;primary.ForeColor=bg;
+  bool guide=false,busy=false;
+  Action<bool> draw=show=>{
+   guide=show;
+   heading.Text=show?"Switch to the supported Steam version":"Install to Hollow Knight";
+   body.Text=show?"1. Back up your saves and close Hollow Knight.\n2. In Steam, open Library > Hollow Knight > Properties.\n3. Choose Game Versions & Betas (or Betas).\n4. Select 1.5.78.11833 - Previous version.\n5. Wait for Steam to finish downloading, then check again.":"Requires Hollow Knight 1.5.78.11833 for Windows.\n\nSetup checks existing files, downloads missing dependencies\nand verifies the installation. Close the game before starting.\n\nModding API 77   /   HKMP   /   HkmpPouch";
+   info.Text=show?"Steam already on that version? Check for a modified game DLL.":"Internet required for downloads";
+   secondary.Text=show?"Open Steam again":"Version guide";
+   primary.Text=show?"Check again and install":"Install Nailmates";};
+  draw(false);
+  Action open=()=>{try{Steam();}catch{info.Text="Open Steam manually and follow the steps above.";}};
+  secondary.Click+=delegate{if(guide)open();else draw(true);};
+  primary.Click+=async delegate{
+   if(busy)return;
+   try{
+    if(System.Diagnostics.Process.GetProcessesByName("hollow_knight").Length>0)throw new Exception("Close Hollow Knight and try again.");
+    string dir=Find();if(dir==null)return;
+    busy=true;primary.Enabled=secondary.Enabled=false;primary.Text="Checking files…";
     string message;
     try{message=await Task.Run(()=>Install(dir));}
     catch(Conflict e){
-     if(MessageBox.Show(e.Message,"Review existing installation",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){
-      button.Enabled=true;button.Text="Install to Hollow Knight";return;
-     }
+     if(MessageBox.Show(e.Message,"Review existing installation",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
      message=await Task.Run(()=>Apply(dir,true));
     }
-    MessageBox.Show(message); button.Enabled=true;window.Close();
-   } catch(Exception e){button.Text="Retry installation";button.Enabled=true;MessageBox.Show(e.Message,"Nailmates");}
+    busy=false;MessageBox.Show(message,"Nailmates");w.Close();
+   }catch(WrongVersion){draw(true);heading.Text="Unsupported or modified game files";open();}
+   catch(Exception e){MessageBox.Show(e.Message,"Nailmates");}
+   finally{busy=false;if(!w.IsDisposed){primary.Enabled=secondary.Enabled=true;primary.Text=guide?"Check again and install":"Install Nailmates";}}
   };
-  window.FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!button.Enabled)e.Cancel=true;};
-  Application.Run(window);
+  w.FormClosing+=delegate(object sender,FormClosingEventArgs e){if(busy)e.Cancel=true;};
+  return w;
  }
+ [STAThread] static void Main(){Application.EnableVisualStyles();Application.Run(Window());}
 }

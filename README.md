@@ -23,7 +23,7 @@ Each player needs a copy of **Hollow Knight 1.5.78.11833** for Windows and an in
 ## Install
 
 1. Close the game and back up your saves. Confirm your Steam game version is **1.5.78.11833**. The installer does not change game versions.
-2. Run [Nailmates-Setup-0.21.0.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-Setup-0.21.0.exe) and click **Install to Hollow Knight**. No separate mod manager is required.
+2. Run [Nailmates-Setup-0.21.0.exe](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-Setup-0.21.0.exe) and click **Install Nailmates**. No separate mod manager is required.
 3. Steam libraries are detected automatically. If prompted, select the folder containing `hollow_knight.exe`. Wait for the confirmation before starting the game.
 4. Launch the game, load a save and pause. Both players should install this public version.
 
@@ -34,6 +34,12 @@ The installer fetches pinned releases from GitHub, checks their SHA-256 hashes, 
 **Manual option** — For a game already running API 77, HKMP and HkmpPouch, extract the SharedBoss folder from [the mod ZIP](https://github.com/zeotyx/Nailmates/releases/download/v0.21.0/Nailmates-0.21.0.zip) into `hollow_knight_Data/Managed/Mods`. SharedBoss is the internal mod name.
 
 To uninstall, close the game and remove the SharedBoss folder. This leaves the API and multiplayer dependencies installed. Keep your backups if you used progress sharing.
+
+### Wrong game version?
+
+Setup checks the game files before downloading. If they do not match, it opens the version guide and requests Steam’s game properties. Under **Game Versions & Betas**, choose **1.5.78.11833 – Previous version**, wait for the update and choose **Check again and install**. If the shortcut fails, right-click Hollow Knight in Steam and open Properties manually.
+
+![Version guide](docs/images/version.png)
 
 ## Meet in game
 
