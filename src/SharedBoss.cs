@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.22.1";
+    public override string GetVersion() => "0.22.2";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -48,10 +48,20 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             foreach(var other in h.GetComponents<PlayMakerFSM>())
                 if(other.isActiveAndEnabled && Auxiliary(h,other) && key.EndsWith("#"+other.FsmName,StringComparison.Ordinal)) f=other;
         }
-        if(!f || state=="" || Script(state) || (Script(f.ActiveStateName??"") && !(key.Contains("#") && f.ActiveStateName=="Init")) || f.Fsm.GetState(state)==null) return;
+        if(!f || state=="" || f.Fsm.GetState(state)==null)return;
+        bool statue=workshopFight && Room22=="GG_Radiance" && !key.Contains("#") && h.name.EndsWith("Radiance");
+        bool ending=statue && (state=="Statue Death 1"||state=="Statue Death 2"||state=="Death Ready");
+        if(ending && (h.hp>1100||!Same))return;
+        if(!ending && (Script(state) || (Script(f.ActiveStateName??"") && !(key.Contains("#") && f.ActiveStateName=="Init") &&
+            !(statue && (f.ActiveStateName=="Death Ready"||f.ActiveStateName.StartsWith("Statue Death "))))))return;
+        if(statue && (state=="Godseeker Dialogue"||state=="Return to workshop")){
+            leases.Remove(f.Fsm);
+            if(state=="Return to workshop" || f.ActiveStateName=="Godseeker Dialogue")return;
+        }
         if(last.TryGetValue(key,out var before) && before>=seq) return;
         last[key]=seq;
-        leases[f.Fsm]=Time.realtimeSinceStartup+0.45f;
+        if(statue && state=="Godseeker Dialogue")leases.Remove(f.Fsm);
+        else leases[f.Fsm]=Time.realtimeSinceStartup+0.45f;
         if(f.ActiveStateName!=state || (entered && key.EndsWith("#Attack Commands") && state.StartsWith("Comb "))) f.SetState(state);
     }
     readonly Dictionary<string,GameObject> replicas=new Dictionary<string,GameObject>();
@@ -59,6 +69,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Dictionary<string,DamageHero> templates=new Dictionary<string,DamageHero>();
     void Drop(string key) {
         if(replicas.TryGetValue(key,out var go) && go) {
+            var damage=go.GetComponent<DamageHero>();if(damage)poses.Remove(damage);
             go.SetActive(false); UnityEngine.Object.Destroy(go);
         }
         replicas.Remove(key); expires.Remove(key);
@@ -165,7 +176,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly List<DamageHero> available=new List<DamageHero>();
     float stream;
     HashSet<int> live=new HashSet<int>(), previous=new HashSet<int>();
-    struct Pose { public Vector2 pos,velocity; public float angle,time; }
+    struct Pose { public Vector2 pos,velocity; public float angle,time,lead; }
     readonly Dictionary<DamageHero,Pose> poses=new Dictionary<DamageHero,Pose>();
     bool sync=true, projectiles=true;
     object group;
@@ -486,14 +497,16 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             if(!d || !d.isActiveAndEnabled || age>0.11f)continue;
             // Include one-way transport time, bounded to avoid overshooting a turn.
             float transit=Mathf.Clamp(ping*.0005f,0,.09f)*Time.timeScale;
-            var target=p.pos+Vector2.ClampMagnitude(p.velocity*Mathf.Clamp(age+transit,0,.12f),1.75f);
+            var target=p.pos+Vector2.ClampMagnitude(p.velocity*Mathf.Clamp(age+(p.lead>0?p.lead:transit),0,.14f),3.5f);
             var t=d.transform;
             t.position=new Vector3(target.x,target.y,t.position.z);
             t.rotation=Quaternion.Euler(0,0,p.angle);
         }
     }
     void ResetHazards() {
-        poses.Clear();
+        foreach(var d in new List<DamageHero>(localCollider.Keys))RestoreCollider(d);
+        localCollider.Clear();
+        poses.Clear();radiantSamples.Clear();nailIds.Clear();nailSerial=0;nailRefresh=0;
         live.Clear();previous.Clear();
         foreach(var d in muted) if(d) d.enabled=true;
         muted.Clear(); hazards.Clear(); available.Clear(); touched.Clear();stream=0;
@@ -501,20 +514,27 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     void Hazard(string packet) {
         if(Hosting || packet==null || packet.Length>300 || bosses.Count==0 || scene!=Scenes.GetActiveScene().handle) return;
         var fields=packet.Split('|');
-        if((fields.Length!=9 && fields.Length!=3) || fields[0]!=Scenes.GetActiveScene().name || !int.TryParse(fields[1],out var id) ||
+        if((fields.Length!=9 && fields.Length!=10 && fields.Length!=3) || fields[0]!=Scenes.GetActiveScene().name || !int.TryParse(fields[1],out var id) ||
            !long.TryParse(fields[2],out var seq)) return;
         string k="haz"+id;
         if(last.TryGetValue(k,out var old) && old>=seq) return;
         if(fields.Length==3){
-            last[k]=seq; Drop(k);
-            if(hazards.TryGetValue(k,out var expired)&&expired)poses.Remove(expired);
+            last[k]=seq; radiantSamples.Remove(id);Drop(k);
+            if(hazards.TryGetValue(k,out var expired)&&expired){RestoreCollider(expired);poses.Remove(expired);}
             if(hazards.TryGetValue(k,out var gone) && gone && muted.Add(gone)) gone.enabled=false;
             hazards.Remove(k);return;
         }
         if(!Number(fields[8],out var angle)||!Number(fields[3],out var x)||!Number(fields[4],out var y)||!Number(fields[6],out var vx)||!Number(fields[7],out var vy)||Math.Abs(vx)>100||Math.Abs(vy)>100)return;
         last[k]=seq;
         var goal=new Vector2(x,y);
+        bool timed=fields.Length==10 && Room22=="GG_Radiance";
+        Pose sample=default;
+        if(timed){
+            if(!long.TryParse(fields[9],out var stamp)||stamp<=0)return;
+            sample=RadiantSample(id,goal,new Vector2(vx,vy),angle,stamp);
+        }
         if(!hazards.TryGetValue(k,out var d) || !d || !d.gameObject.activeInHierarchy || d.name!=fields[5]) {
+            if(d){RestoreCollider(d);poses.Remove(d);}
             hazards.Remove(k); d=null; float dist=60;
             foreach(var a in available) {
                 if(!a || a.name!=fields[5] || hazards.ContainsValue(a))continue;
@@ -523,14 +543,16 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             }
             if(!d){
                 Replica(k,fields[5],goal,angle);
-                if(!replicas.ContainsKey(k))Repair22();
+                if(!replicas.TryGetValue(k,out var replacement)||!replacement)Repair22();
+                else if(timed)poses[replacement.GetComponent<DamageHero>()]=sample;
                 return;
             }
             hazards[k]=d;
         }
         Drop(k);
         touched[d]=Time.time;
-        if(d.name=="No Eyes Head(Clone)" || d.name=="Radiant Nail(Clone)")
+        if(timed)poses[d]=sample;
+        else if(d.name=="No Eyes Head(Clone)" || d.name=="Radiant Nail(Clone)")
         {
             Vector2 speed=new Vector2(vx,vy);
             if(d.name=="No Eyes Head(Clone)"&&poses.TryGetValue(d,out var prior)){
@@ -565,14 +587,16 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(Time.time>=shotScan) {
             shotScan=Time.time+(room=="GG_Radiance"?0.018f:0.03f);
             shots.Clear(); available.Clear(); live.Clear();
+            string stamp=host&&room=="GG_Radiance"&&version22=="0.22.2"?"|"+DateTime.UtcNow.Ticks:"";
             foreach(var d in UnityEngine.Object.FindObjectsOfType<DamageHero>()) {
                 if((d.gameObject.scene.name==room || (d.name.EndsWith("(Clone)") && d.gameObject.scene.name=="DontDestroyOnLoad")) && Tracked(d) && (d.isActiveAndEnabled || muted.Contains(d))) {
                     available.Add(d);templates[d.name]=d;
                     if(host){
                         int id=d.GetInstanceID();live.Add(id);
+                        if(stamp!="" && d.name==NailName)continue;
                         var rb=d.GetComponentInParent<Rigidbody2D>();
                         var vel=rb?rb.velocity:Vector2.zero;
-                        server.BroadcastInScene("haz7",string.Format(inv,"{0}|{1}|{2}|{3:R}|{4:R}|{5}|{6:R}|{7:R}|{8:R}",room,id,++sequence,d.transform.position.x,d.transform.position.y,d.name,vel.x,vel.y,d.transform.eulerAngles.z),room,new byte[0],!previous.Contains(id)||Now<force22);
+                        server.BroadcastInScene("haz7",string.Format(inv,"{0}|{1}|{2}|{3:R}|{4:R}|{5}|{6:R}|{7:R}|{8:R}",room,id,++sequence,d.transform.position.x,d.transform.position.y,d.name,vel.x,vel.y,d.transform.eulerAngles.z)+stamp,room,new byte[0],!previous.Contains(id)||Now<force22);
                     }
                     continue;
                 }
@@ -585,6 +609,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                    n.Contains("blob") || n.Contains("balloon") || n.Contains("sword") || n.Contains("glob")) shots.Add(b);
             }
             if(host){
+                if(stamp!="")SendNails(long.Parse(stamp.Substring(1),inv));
                 foreach(int id in previous) if(!live.Contains(id))
                     server.BroadcastInScene("haz7",room+"|"+id+"|"+(++sequence),room,new byte[0],true);
                 var swap=previous; previous=live;live=swap;
@@ -597,7 +622,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             foreach(var k in new List<string>(hazards.Keys)) {
                 var d=hazards[k];
                 if(!d || !available.Contains(d) || !touched.TryGetValue(d,out var updated) || Time.time-updated>0.22f){
-                    if(d)poses.Remove(d);
+                    if(d){RestoreCollider(d);poses.Remove(d);}
                     hazards.Remove(k);
                 }
             }
@@ -739,6 +764,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(scene!=current.handle) {
             priorShots22.Clear();first22.Clear();joined22=false;
             if(!current.name.StartsWith("GG_"))myReady=false;
+            workshopFight=current.name=="GG_Radiance"&&lastArena=="GG_Workshop";
+            lastArena=current.name;
+            if(workshopFight && PlayerData.instance!=null && !string.IsNullOrEmpty(PlayerData.instance.bossReturnEntryGate))
+                PlayerData.instance.dreamReturnScene="GG_Workshop";
             scene=current.handle; scan=0; last.Clear(); states.Clear(); bosses.Clear();
             leases.Clear();owners.Clear(); ResetHazards();
             Cleanup(true); links.Clear(); shots.Clear(); known.Clear(); shotScan=send=refresh=0;
@@ -885,6 +914,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(data.EventName=="coop19"){Status(data.EventData);return;}
         if(!sync)return;
         if(!projectiles && (data.EventName=="haz7" || data.EventName=="shot3"))return;
+        if(data.EventName=="volley"){ReadNails(data.EventData);return;}
         if(data.EventName=="haz7") { Hazard(data.EventData); return; }
         if(data.EventName=="step5" || data.EventName=="enter7") { Step(data.EventData,data.EventName=="enter7"); return; }
         if(data.EventName=="phase4") { ApplyPhase(data.EventData); return; }

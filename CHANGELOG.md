@@ -1,3 +1,8 @@
+## 0.22.2 • Absolute Radiance co-op
+
+Update both players together for timestamped nail volleys, synchronized hitbox flags and motion prediction for fallback projectiles. Hall of Gods partners follow the same statue ending and return to the workshop after the Attuned clear. The public installer includes the normal Knight. Linux setup preserves unknown private builds.
+
+[Frame comparison and test limits](https://github.com/zeotyx/Nailmates/blob/main/VERIFICATION-0.22.md)
 ## 0.22.1 • Absolute Radiance
 
 - The host runs the encounter’s own phase checks when synchronized damage crosses a threshold. Guests receive reliable phase updates and host HP corrections.

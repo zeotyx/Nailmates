@@ -1,3 +1,19 @@
+# 0.22.2 • Absolute Radiance
+
+Two Wine clients on one Linux computer used the relay with separate disposable profiles. The host used the private skin build. The guest DLL matched the public package. Both started without the Attuned clear. The test used the Hall of Gods statue challenge handler, scripted damage thresholds, assisted positioning and nail attacks. The probe advanced dialogue with CONVO_FINISH. It did not write the completion flag.
+
+Both clients followed Statue Death 1 and 2, triggered boss death and completion, and returned to GG_Workshop with the tier 1 clear. Both explicitly saved and retained that clear after restarting. Geo stayed unchanged. Normal dialogue input, Steam achievements, other tiers and Pantheon endings were outside this test. The existing SetupHeroRefs loading exception was still logged.
+
+| Metric | 0.22.1 | 0.22.2 |
+|---|---:|---:|
+| IDs observed by both | 80/80 | 70/70 |
+| Active frame pairs with identical ID sets | 54.2% | 84.2% |
+| Same IDs and every position within 0.1 units | 1.8% | 34.0% |
+| Median position difference in game units | 1.213 | 0.090 |
+| 95th percentile difference | 2.500 | 0.877 |
+
+The new run recorded 32,446 host and 32,035 guest frames without frame number gaps. Each guest frame was matched to the closest host timestamp, with a median separation of 1 ms. The comparison excluded frames with no tracked hazards on either side. Of 5,764 active pairs, 4,854 had identical IDs. Of 170,560 matched projectile observations, 3,344 differed in collider state, including five active on the guest alone. All matching observations had enabled renderers. These are transform and component measurements, not pixel or damage tests. Spawns and expirations still differ on some frames. Separate runs can have different attacks and latency.
+
 # 0.22.1 • Absolute Radiance
 
 Two Wine clients shared a relay room on one Linux computer. The host used the private skin build and the guest used the public DLL. Test saves were isolated. The probe changed the boss HP on the host for the encounter and sampled the guest and host controllers approximately every 200 ms.
