@@ -8,6 +8,25 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
+## Status through 0.27.0
+
+The numbered research sections below describe the original goals. Older menu paths and manual pairing steps are historical. The current menu opens with F12 and groups tools under Party, Adventure, Appearance and Settings.
+
+| Version | Implemented scope | Evidence and limits |
+| --- | --- | --- |
+| 0.24.1 | Paired campaign slots reconnect automatically. Returning to the title requests a matched checkpoint. | [Two Wine clients](CHANGELOG.md) covered each player exiting first. Simultaneous exits and native Windows remain unverified. |
+| 0.25 | Partner summaries, field notes, battle records, keepsakes, paired poses and campaign recovery improvements. | Implemented. Recovery still depends on a valid local checkpoint. |
+| 0.26 | Companions, lifts and catches, paired gestures, friendly duels, boss bingo, victory album, shared dream challenges and map batching. | [Playtest scope](PLAYTEST-0.26.md). Dream invitations cover selected Godhome fights. Duo difficulty covers three bosses. |
+| 0.26.1 | Multiplayer below Start Game, four menu categories and direct navigation. | Two Wine clients opened all 26 sections and changed skins. Individual actions inside each section still need coverage. |
+| 0.27 | Lobby with equipped skins and ready states, campaign summaries, reconnect retries, compass, bench poses, head pats, cuddles, encounter introductions, discovery notices, photo controls and optional patch updates. | Compiled and installed locally. Gameplay, reconnect timing, update installation and rollback remain unverified. |
+
+### What remains
+
+- **Partial** • NPC introductions and selected world flags sync. Branching decisions stay local. Stag invitations and Geo gifts already exist. Keep wallets, bench choices and collectibles individual.
+- **Partial** • Controller navigation, synchronized gestures, HUD options, network smoothing and fight recovery exist. Measure them under jitter and on native Windows before release.
+- **Planned for 0.28** • NPC quest stages, mutual approval for story choices, collectible gifts, flower gifts, blowing kisses, partner parries, combined spells, protective dashes, Dream Nail rescue and shared Shade recovery.
+- **Later** • Additional Godhome challenges, colored spells, dash and respawn effects, traffic prioritization and the remaining optional modes. A walkable lobby is a separate idea.
+
 ## 0.24.0 • Linked campaigns
 
 Choose **Multiplayer** on the title screen. On each PC, copy a normal save into an empty slot and continue that campaign. Host or join, meet in the same room outside combat, then both choose **F12 → Campaign → Link progression + auto backups**. Link again each session. A linked slot remembers its partner. Use a separate campaign for another pairing.
