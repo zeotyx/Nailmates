@@ -251,7 +251,7 @@ public sealed partial class SharedBoss {
         lastRetry=Now+(hosting?.6f:1.6f)+Math.Min(8,retries*.85f);
         roomMessage="Reconnecting  "+retries+"/12";
     }
-    void PreviewSkin(Rect box,int id=-1){
+    void PreviewSkin(Rect box,int id=-1,bool seated=false){
         if(id<0)id=skin;
         var h=HeroController.instance;if(!h)return;
         var sprite=h.GetComponent<tk2dSprite>();if(!sprite)return;
@@ -259,7 +259,7 @@ public sealed partial class SharedBoss {
         var clip=animator?animator.GetClipByName("Idle"):null;
         var def=sprite.CurrentSprite;
         if(clip!=null && clip.frames.Length>0){
-            var frame=clip.frames[(int)(Now*Mathf.Max(1f,clip.fps))%clip.frames.Length];
+            var frame=clip.frames[seated&&reduce22?0:(int)(Now*Mathf.Max(1f,clip.fps))%clip.frames.Length];
             def=frame.spriteCollection.spriteDefinitions[frame.spriteId];
         }
         var uv=def.uvs;if(uv==null||uv.Length<4)return;
@@ -270,7 +270,7 @@ public sealed partial class SharedBoss {
         bool rot=Mathf.Abs(b.y-a.y)>Mathf.Abs(b.x-a.x);
         float ratio=Vector2.Distance(b,a)/Mathf.Max(.0001f,Vector2.Distance(c,a));
         if(w/hgt>ratio)w=hgt*ratio;else hgt=w/ratio;
-        var center=box.center+Vector2.up*(Mathf.Sin(Now*2.7f)*box.height*.04f);
+        var center=seated?new Vector2(box.center.x,box.yMax-hgt*.5f):box.center+Vector2.up*(Mathf.Sin(Now*2.7f)*box.height*.04f);
         var saved=GUI.matrix;
         if(rot)GUIUtility.RotateAroundPivot(90,center);
         Rect src=rot?new Rect(a.x,b.y,c.x-a.x,a.y-b.y):new Rect(a.x,a.y,b.x-a.x,c.y-a.y);

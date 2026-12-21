@@ -35,11 +35,14 @@ public sealed partial class SharedBoss {
         var tint=GUI.color;
         GUI.color=new Color(.009f,.018f,.04f,contrast22?1:.92f);
         GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
-        GUI.color=tint;Lights27(s);
+        bool lobby=section261>=0&&tab19==14;
+        GUI.color=tint;if(!lobby)Lights27(s);
         Rect Row(float y,float w,float h)=>new Rect((Screen.width-w*s)/2,(Screen.height-460*s)/2+y*s,w*s,h*s);
         bool root=category261<0;
         var list=root?null:sections261[category261];
         string title=root?"Nailmates":section261<0?categories261[category261]:list[section261].title;
+        if(lobby)title=Plain(Hosting?roomName:otherServer,24);
+        if(string.IsNullOrWhiteSpace(title))title="Lobby";
         Label(Row(8+(reduce22?0:8*Mathf.Exp(-16*(Now-opened27))),520,46),title,32*s,Color.white);
         Ornament261(Row(61,0,0).center,s);
         if(section261<0){

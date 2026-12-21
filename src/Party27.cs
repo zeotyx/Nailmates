@@ -108,27 +108,37 @@ public sealed partial class SharedBoss {
         GUI.color=old;
     }
     void Lobby27(Func<float,float,float,float,Rect> r,float s){
-        Label(r(222,83,480,34),Hosting?roomName:otherServer,20*s,dyes[1]);
-        var center=r(462,223,0,0).center;
-        foreach(float side in new[]{-1f,1f}){
-            Vector2 Point(float x,float y)=>center+new Vector2(side*x,y)*s;
-            Stroke(center,Point(153,0),3*s,dyes[1]);
-            Stroke(Point(132,0),Point(142,19),3*s,dyes[1]);
-            Stroke(Point(124,0),Point(133,16),s,Color.white);
-            Stroke(Point(153,0),Point(160,-9),2*s,Color.white);
+        // The illustration is 576 x 224. The seat runs along y = 142.
+        var scene=r(174,100,576,224);
+        GUI.DrawTexture(scene,BarImage("waystation"));
+        bool together=Fresh&&Compatible27;
+        foreach(int side in new[]{-1,1}){
             bool mine=side<0;
-            if(mine||Fresh){
+            bool present=mine||together;
+            bool ready=present&&(mine?myReady:peerReady);
+            if(present){
                 int id=mine?skin:remoteStyle;
-                if(id>0&&id<sheets.Length)LoadSheet(id);
-                PreviewSkin(r(412+side*87,123,100,100),id);
+                if(id<0||id>=sheets.Length)id=0;
+                if(id>0)LoadSheet(id);
+                PreviewSkin(r(406+side*56,130,112,112),id,true);
             }
-            Label(r(353+side*112,246,218,32),mine?Me27:Fresh?Them27:"Waiting",21*s,Color.white);
-            Label(r(353+side*112,279,218,28),(mine?myReady:peerReady)?"Ready":"Preparing",16*s,dyes[1]);
+            var name=r(358+side*100,300,208,32);
+            Label(name,mine?Me27:present?Them27:"Waiting for a player",20*s,Color.white);
+            if(!present)continue;
+            var status=r(378+side*100,332,168,24);
+            Label(status,ready?"Ready":"Not ready",16*s,ready?Color.white:new Color(.72f,.79f,.84f));
+            if(ready){
+                var stem=status.center+new Vector2(-44,4)*s;
+                var tip=stem+new Vector2(12,-10)*s;
+                foreach(var bend in new[]{new Vector2(1,-9),new Vector2(10,0)}){
+                    var mid=stem+bend*s;
+                    Stroke(stem,mid,s,Color.white);Stroke(mid,tip,s,Color.white);
+                }
+            }
         }
-        if(Fresh&&Compatible27){
-            if(Choice24(r(285,320,354,44),myReady?"Cancel ready":"Ready up",s)){ToggleReady();sent=0;}
-            Label(r(222,365,480,28),myReady&&peerReady?"Together into Hallownest":"Both players can ready up here",15*s,dyes[1]);
-        }else Label(r(222,330,480,40),"Pause to host or join a room",18*s,dyes[1]);
+        if(together){
+            if(Choice24(r(342,368,240,44),myReady?"Cancel ready":"Ready up",s)){ToggleReady();sent=0;}
+        }else Label(r(222,368,480,44),"Pause to host or join",18*s,dyes[1]);
     }
     void Hud27(){
         if(!Fresh||!HeroController.instance||!Camera.main||MapOpen)return;
