@@ -93,7 +93,7 @@ public sealed partial class SharedBoss {
             return;
         }
         if(!active24){
-            if(!Safe24||!Same)return;
+            if(!Same||(!Safe24&&bound24==""))return;
             if(bound24==""){
                 try{File.AppendAllText(PairPath24(Current22),Environment.NewLine+peer24);bound24=peer24;}
                 catch(IOException e){LogError(e.Message);Stop24();return;}
@@ -107,6 +107,10 @@ public sealed partial class SharedBoss {
         if(local24==""||Now<next24)return;
         next24=Now+.75f;
         if(!Eligible24||Now-seen24>6&&peer24!=""){Stop24();return;}
+        // Re-establish consent only for an already bound pair during a boss.
+        // Merge24 and checkpoint writes still require Safe24.
+        if(!pausedLink24&&!active24&&!protecting24&&bound24!=""&&peer24==bound24&&Same&&
+           Now-seen24<3&&!Safe24&&InBossRoom())offer24=peer24;
         if(!pausedLink24&&!active24&&!protecting24&&offer24==""&&bound24!=""&&bound24==peer24&&Now-seen24<3&&Safe24&&Same&&Now>=retryLink24){retryLink24=Now+8;Link24();}
         if(protecting24&&!copying22){protecting24=false;status24="Backup failed - sync paused";}
         string state=active24&&Safe24?Snapshot24():"-";

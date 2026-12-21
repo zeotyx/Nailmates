@@ -55,7 +55,7 @@ public sealed partial class SharedBoss {
             (paired==3?(down==0)==(remoteDown==0):down!=0||remoteDown!=0)||
             (Hugging&&(Now-pairStart>3.5f||!Still()||Mathf.Abs(h.GetComponent<Rigidbody2D>().velocity.x)>.1f)))RequestPair(0);
         if(Hugging){
-            float dx=partnerPos.x-h.transform.position.x;if(Mathf.Abs(dx)>1.05f){var n=h.transform.position+Vector3.right*Mathf.Sign(dx)*Mathf.Min(.04f,Mathf.Abs(dx)-1.05f);if(Physics2D.Raycast(n,Vector2.down,1.6f,1<<8).collider && !Physics2D.OverlapBox(n,new Vector2(.7f,1.5f),0,1<<8))h.transform.position=n;}
+            float dx=partnerPos.x-h.transform.position.x;if(Mathf.Abs(dx)>1.35f){var n=h.transform.position+Vector3.right*Mathf.Sign(dx)*Mathf.Min(.04f,Mathf.Abs(dx)-1.35f);if(Physics2D.Raycast(n,Vector2.down,1.6f,1<<8).collider && !Physics2D.OverlapBox(n,new Vector2(.7f,1.5f),0,1<<8))h.transform.position=n;}
             if(partnerPos.x>h.transform.position.x)h.FaceRight();else h.FaceLeft();
         }
         if(Carried){

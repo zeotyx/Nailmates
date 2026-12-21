@@ -145,7 +145,7 @@ public sealed partial class SharedBoss {
     float world22,nextBackup22;
     bool wasRest22,allowBackup22;
     void CampaignTick22(){
-        Tick24();
+        Tick24();Tick25();
         if(!Connected||!HeroController.instance||!Fresh||Now<world22)return;
         world22=Now+.5f;SendGeo22();
         var p=PlayerData.instance;

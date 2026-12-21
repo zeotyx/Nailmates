@@ -18,7 +18,7 @@ using System.Diagnostics;
 [assembly: System.Reflection.AssemblyInformationalVersion(Setup.Current)]
 
 partial class Setup {
- internal const string Current="0.24.1";
+ internal const string Current="0.25.0";
  static string Selected=Current;
  static bool Inspect;
  static Action<string,int> Report=delegate{};
@@ -113,7 +113,7 @@ partial class Setup {
    dynamic data=new JavaScriptSerializer().DeserializeObject(c.DownloadString("https://api.github.com/repos/zeotyx/Nailmates/releases"));
    foreach(dynamic item in data){
     string tag=item["tag_name"];
-    if(!Regex.IsMatch(tag,@"^v0\.24\.[0-9]{1,5}$"))continue;
+    if(!Regex.IsMatch(tag,@"^v0\.25\.[0-9]{1,5}$"))continue;
     var ver=tag.Substring(1);
     foreach(dynamic asset in item["assets"]){
      if(asset["name"]!="Nailmates-"+ver+".zip"||!asset.ContainsKey("digest"))continue;

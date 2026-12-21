@@ -93,9 +93,23 @@ public sealed partial class SharedBoss {
         }
     }
     readonly string[] names24=new string[5];
+    readonly string[] summaries25=new string[5],looks25=new string[5];
+    int preview25;
     void Open24(){
+        preview25=0;
         menu24=true;message24="";
         for(int n=1;n<=4;n++){
+            summaries25[n]=looks25[n]="";
+            if(File.Exists(PairPath24(n))){
+                var ids=File.ReadAllLines(PairPath24(n));
+                if(ids.Length==2&&Identity24(ids[0])){
+                    string key="nm25."+ids[0]+".";
+                    summaries25[n]=PlayerPrefs.GetString(key+"partner","Partner")+"    "+
+                        PlayerPrefs.GetInt(key+"time")/60+" min    "+PlayerPrefs.GetInt(key+"areas")+" rooms    "+
+                        PlayerPrefs.GetInt(key+"wins")+" wins";
+                    looks25[n]=PlayerPrefs.GetString(key+"looks","");
+                }
+            }
             names24[n]="";
             if(File.Exists(Name22(n)))using(var r=File.OpenText(Name22(n)))names24[n]=Plain(r.ReadLine(),22);
         }
@@ -161,13 +175,23 @@ public sealed partial class SharedBoss {
         }
         Label(R(25,28,460,38),"Multiplayer",30*s,Color.white);
         Label(R(26,69,458,28),"Choose a journey",16*s,dyes[1]);
+        if(preview25!=0){
+            int slot=preview25;
+            Label(R(25,114,460,40),names24[slot],23*s,Color.white);
+            Label(R(22,169,466,36),summaries25[slot],18*s,dyes[1]);
+            Label(R(22,216,466,36),looks25[slot],17*s,Color.white);
+            if(Choice24(R(55,276,400,48),"Continue together",s)&&!loading24)Launch24(slot);
+            Label(R(26,326,458,36),message24,15*s,dyes[1]);
+            if(Choice24(R(130,369,250,42),"Back",s*.86f)&&!loading24)preview25=0;
+            return true;
+        }
         for(int i=1;i<=4;i++){
             int y=106+(i-1)*53;
             bool exists=File.Exists(Slot22(i)),campaign=names24[i]!="";
             if(!campaign&&!exists){Label(R(50,y,410,44),"Slot "+i+"    Empty",16*s,dyes[1]);continue;}
             string text=campaign?"Continue    "+names24[i]:selected24==i?"Confirm copy":"Copy solo save";
             if(Choice24(R(38,y,434,45),"Slot "+i+"    "+text,.88f*s)&&!loading24){
-                if(campaign)Launch24(i);
+                if(campaign){if(summaries25[i]=="")Launch24(i);else preview25=i;}
                 else if(selected24==i){selected24=0;New24(i);}
                 else{selected24=i;message24="Creates a separate slot. Solo save stays intact.";}
             }

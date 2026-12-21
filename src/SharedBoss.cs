@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.24.1";
+    public override string GetVersion() => "0.25.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -386,7 +386,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     string roomName="Hallownest";
     internal void Draw(){
         if(Title24())return;
-        if(book){Menu22();return;}Hud22();if(!hide22)PairDraw();ExtraDraw();if(photo&&!MenuActive())return;if(!hide22)DrawBars();CoopHUD();Shield();
+        if(book){Menu22();return;}Hud22();if(!hide22)PairDraw();ExtraDraw();if(photo&&!MenuActive()){GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height*.09f),Texture2D.blackTexture);GUI.DrawTexture(new Rect(0,Screen.height*.91f,Screen.width,Screen.height*.09f),Texture2D.blackTexture);return;}if(!hide22)DrawBars();CoopHUD();Shield();
         if(!MenuActive())return;
         float scale=Mathf.Min(Screen.width*.31f/320f,Screen.height*.76f/400f,1.65f);
         float x=Screen.width*.054f, y=(Screen.height-400*scale)/2;

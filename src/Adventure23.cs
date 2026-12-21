@@ -84,9 +84,11 @@ public sealed partial class SharedBoss {
     float start23;
     int limit23;
     string arena23;
+    BossSceneController observed25;
     void Begin23(BossSceneController arena){
-        if(!Fresh||!Room22.StartsWith("GG_",StringComparison.Ordinal))return;
-        DiscardVictory();run23=arena;arena23=Room22;start23=Now;limit23=limits23[target23];
+        if(!arena||arena==observed25||!Fresh||!Room22.StartsWith("GG_",StringComparison.Ordinal))return;
+        observed25=arena;
+        StartFight25();DiscardVictory();run23=arena;arena23=Room22;start23=Now;limit23=limits23[target23];
         arena.OnBossesDead+=()=>Finish23(arena);
     }
     void Finish23(BossSceneController arena){
@@ -100,7 +102,7 @@ public sealed partial class SharedBoss {
         lastResult23=arena23.Substring(3).Replace('_',' ')+"   "+elapsed.ToString("0.0",inv)+"s   Best "+
             best.ToString("0.0",inv)+"s   Clears "+clears+(limit23==0?"":elapsed<=limit23?"   On time":"   Over time");
         PlayerPrefs.SetString("nm23.result",lastResult23);PlayerPrefs.Save();
-        Tell(lastResult23);
+        Record25();Tell(lastResult23);
         if(capture23)SaveVictory();
     }
     void Clock23(){

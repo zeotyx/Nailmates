@@ -9,6 +9,7 @@ public sealed partial class SharedBoss {
     Pose RadiantSample(int id,Vector2 point,Vector2 velocity,float angle,long stamp){
         // Use the host sample interval for scripted movement without a rigidbody.
         if(radiantSamples.TryGetValue(id,out var previous)){
+            if(stamp<=previous.stamp)return new Pose{pos=previous.position,velocity=previous.speed,angle=angle,time=Time.time,lead=0};
             float dt=(stamp-previous.stamp)*1e-7f;
             if(dt>.009f && dt<.12f){
                 Vector2 measured=(point-previous.position)/dt;
@@ -22,7 +23,8 @@ public sealed partial class SharedBoss {
         float latency=(DateTime.UtcNow.Ticks-stamp)*1e-7f;
         float estimate=Mathf.Clamp(ping*.0005f,.015f,.105f);
         // Ignore clock skew outside a narrow range around half the RTT.
-        if(latency<0||Mathf.Abs(latency-estimate)>.03f)latency=estimate;
+        float tolerance=Mathf.Clamp(.03f-Variation231()*.0003f,.008f,.03f);
+        if(latency<0||Mathf.Abs(latency-estimate)>tolerance)latency=estimate;
         return new Pose{pos=point,velocity=velocity,angle=angle,time=Time.time,
                         lead=Mathf.Clamp(latency,0,.11f)*Time.timeScale};
     }

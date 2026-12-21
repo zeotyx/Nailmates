@@ -51,7 +51,7 @@ public sealed partial class SharedBoss {
             RequestPair(0);return;
         }
         if(Rider22||paired==5&&!Hosting){
-            var next=partnerPos+(Rider22?Vector2.up*1.35f:Vector2.right*1.08f);
+            var next=partnerPos+(Rider22?Vector2.up*1.35f:Vector2.right*1.62f);
             if(Physics2D.OverlapBox(next,new Vector2(.7f,1.3f),0,1<<8)){RequestPair(0);return;}
             var rb=h.GetComponent<Rigidbody2D>();
             rb.velocity=Vector2.zero;rb.position=next;

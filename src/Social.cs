@@ -23,11 +23,11 @@ public sealed partial class SharedBoss {
  void SocialMessage(string msg){
     if(msg==null||msg.Length>300)return;var a=msg.Split('|');
     if(a.Length<3||a[0]==token)return;
-    Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
+    Receive25(a);Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
 
     if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=5)peerWant=req;
     if(a[1]=="ping"&&int.TryParse(a[2],out int probeId))pipe.Broadcast("social19",token+"|pong|"+probeId,false,false);
-    if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);Record22(ping);nextPing=Now+1.5f;probe++;}
+    if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);Record22(ping);Reply25(true);nextPing=Now+1.5f;probe++;}
     if(a[1]=="skin"&&a.Length==4&&int.TryParse(a[2],out int sn)&&int.TryParse(a[3],out int sid))LearnSkin(a[0],sn,sid);
     if(a[1]=="pose"&&a.Length==4)ReadPose(a[2],a[3]);
     if(a[1]=="e"&&int.TryParse(a[2],out int i)&&i>=0&&i<5){theirs=i;theirUntil=Now+3;}
@@ -170,7 +170,7 @@ public sealed partial class SharedBoss {
  void SessionTick(){
     if(kickAt>0&&Now>=kickAt)FinishKick();
     if(!Connected){probe=0;echo=0;return;}
-    if(Now>=nextPing){probe++;pingStart=Now;nextPing=Now+2;try{pipe.Broadcast("social19",token+"|ping|"+probe,false,false);}catch(InvalidOperationException){}}
+    if(Now>=nextPing){Reply25(false);pending25=Fresh;probe++;pingStart=Now;nextPing=Now+2;try{pipe.Broadcast("social19",token+"|ping|"+probe,false,false);}catch(InvalidOperationException){}}
  }
  void SessionHUD(){
     renderedMarker=false;
@@ -179,6 +179,7 @@ public sealed partial class SharedBoss {
         Label(new Rect(Screen.width-210,60,205,20),ping<0?"Connecting":ping+" ms  "+(ping<100?"Good":ping<200?"Fair":"Slow"),13,Color.white);
         if(myReady||peerReady)Label(new Rect(Screen.width-210,82,205,20),myReady&&peerReady?"Both ready":myReady?"Waiting for partner":"Partner ready",14,Color.white);
     }
+    if(MapOpen&&active24&&place25!="")DrawMarker25();else marked25="";
     if(!MapOpen||(remoteStyle==0&&Now>=pinEnd)||!Camera.main)return;
     var cm=pipe.ClientApi.ClientManager;
     foreach(var player in cm.Players){

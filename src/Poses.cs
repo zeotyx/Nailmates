@@ -28,7 +28,9 @@ public sealed partial class SharedBoss {
             if(sprite.spriteId!=shown){Restore();original=sprite.spriteId;}
             if(id!=4&&id!=0)Restore();
             string clip;float f;
-            if(id==5){clip="LookDown";f=Mathf.Clamp01(elapsed*3);}
+            if(id==7){clip="LookUp";f=.45f-.42f*Mathf.Cos(elapsed*3);}
+            else if(id==8){clip="LookDown";f=.72f-.27f*Mathf.Cos(elapsed*5);}
+            else if(id==5){clip="LookDown";f=Mathf.Clamp01(elapsed*3);}
             else if(id==6){clip="Sitting Asleep";f=-1;}
             else if(id==4){clip="Sit Idle";f=-1;}
             else if(id==0){
@@ -87,14 +89,16 @@ public sealed partial class SharedBoss {
            (!MenuActive()&&(!Still()||Vector2.Distance(h.transform.position,sitAt)>.06f||Mathf.Abs(h.GetComponent<Rigidbody2D>().velocity.x)>.1f))||
            (pose!=4&&Now-began>2))ChangePose(-1);
     }
+    bool Comfort25=>Same&&remoteDown!=0&&down==0&&paired==0&&Still()&&Vector2.Distance(HeroController.instance.transform.position,partnerPos)<3;
+    bool ComfortPeer25=>Same&&down!=0&&remoteDown==0&&rescue>0;
     internal void PaintPoses(){
         var h=HeroController.instance;
         if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
         var anim=h.GetComponent<tk2dSpriteAnimator>();
-        localFrame=ownPose.Paint(h.gameObject,anim,Carried||Rider22||Sleep22?6:paired==5?4:Hugging?5:pose,Hugging?Now-pairStart:Now-began);
+        localFrame=ownPose.Paint(h.gameObject,anim,Comfort25?8:paired==2?7:Carried||Rider22||Sleep22?6:paired==5?4:Hugging?5:pose,Comfort25?Now:paired!=0?Now-pairStart:Now-began);
         GameObject remote=null;
-        if(Same&&(Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
+        if(Same&&(ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
             foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
-        otherFrame=otherPose.Paint(remote,anim,Carrying||Mount22||Sleep22?6:paired==5?4:Hugging?5:peerPose,Hugging?Now-pairStart:Now-peerBegan);
+        otherFrame=otherPose.Paint(remote,anim,ComfortPeer25?8:paired==2?7:Carrying||Mount22||Sleep22?6:paired==5?4:Hugging?5:peerPose,ComfortPeer25?Now:paired!=0?Now-pairStart:Now-peerBegan);
     }
 }

@@ -87,7 +87,7 @@ public sealed partial class SharedBoss {
         if(a.Length>=28)ReadRules(a[27]);if(a.Length>=27)PairRead(a);partnerPos=new Vector2(x,y);grounded=a[8]=="1";
     }
     bool InBossRoom(){
-        if(Scenes.GetActiveScene().name.StartsWith("GG_"))return true;
+        if(Room22!="GG_Workshop"&&Room22.StartsWith("GG_"))return true;
         foreach(var b in bosses.Values)if(b && b.hp>0 && b.isActiveAndEnabled)return true;
         return false;
     }
@@ -114,7 +114,7 @@ public sealed partial class SharedBoss {
         remaining-=Time.deltaTime;if(Carried){rescue=0;if(remaining>0)return;}
         if(Same && remoteDown==0 && hp>0 && Vector2.Distance(h.transform.position,partnerPos)<3f)rescue+=Time.deltaTime;
         else rescue=0;
-        if(rescue>=revive){
+        if(rescue>=revive){revived25++;
             Release();grace=Time.time+2;h.AddHealth(2);Tell("Revived");return;
         }
         if(remaining<=0 || (Same && remoteDown!=0)){
@@ -236,7 +236,7 @@ public sealed partial class SharedBoss {
     bool finishing,recovering;
     float stable;
     void Retry(){
-        inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=5){Leave("Room closed");return;}
+        inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=8){Leave("Room closed");return;}
         string key=link.code;bool hosting=link.host;
         if(hosting && Hosting && Connected){
             link.Dispose();link=null;heard=-100;stable=0;
@@ -248,7 +248,7 @@ public sealed partial class SharedBoss {
         }else Leave();
         retryCode=key;retryHost=hosting;recovering=true;retries++;
         lastRetry=Now+(hosting?1f:3f)+retries;
-        roomMessage="Reconnecting  "+retries+"/5";Log(roomMessage);
+        roomMessage="Reconnecting  "+retries+"/8";Log(roomMessage);
     }
     void PreviewSkin(Rect box,int id=-1){
         if(id<0)id=skin;

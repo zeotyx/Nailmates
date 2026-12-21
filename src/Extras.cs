@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
  readonly KeyCode[] keys19=new KeyCode[10+extra22.Length];
  static string Plain(string s,int n){string r="";foreach(char c in s??"")if(c>=' '&&c<='~'&&c!='|'&&c!='<'&&c!='>'&&r.Length<n)r+=c;return r;}
  void All19(string s){if(Connected)try{pipe.Broadcast("social19",token+"|"+s,false,true);}catch(InvalidOperationException){}}
- void Clear19(){Stop24();slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
+ void Clear19(){Save25();pending25=false;replies25.Clear();theirSkin25=peerStats25="";Stop24();slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
  void Save19(){
  SavePrefs22();
  PlayerPrefs.SetInt("sb.accept",autoAccept?1:0);
@@ -52,7 +52,7 @@ public sealed partial class SharedBoss {
  if(maskGift){if(p.health<=1||p.healthBlue>0)return;h.TakeHealth(1);}else{if(p.MPCharge<11)return;h.TakeMP(11);}
  chargeEnd=Time.time+1;SocialSend("gift|"+(maskGift?"mask":"soul"));}
  void Chat19(){if(draft.Trim()=="")return;All19("say|"+draft);line=nick+" - "+draft;chatEnd=Now+7;draft="";}
- void Ping19(){pin=Scenes.GetActiveScene().name;pinEnd=Now+12;All19("mark|"+pin);}
+ void Ping19(){if(active24)SharePin25(Room22);pin=Scenes.GetActiveScene().name;pinEnd=Now+12;All19("mark|"+pin);}
  void ExtraTick(){
  if(!loaded19){loaded19=true;autoAccept=PlayerPrefs.GetInt("sb.accept",0)==1;nick=PlayerPrefs.GetString("sb.nick",alias??"Knight");pal=PlayerPrefs.GetString("sb.friend","");favorite=PlayerPrefs.GetString("sb.favorite","");
  int v=PlayerPrefs.GetInt("sb.look",0);tint=v%4;flair=v/4%4;blade=v/16%4;charm=v/64%4;
