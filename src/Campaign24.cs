@@ -30,6 +30,7 @@ public sealed partial class SharedBoss {
         status24="Link both campaigns to merge unlocks";
     }
     void Load24(int slot){
+        Clear29();slot29=slot;trial29=slot>0&&File.Exists(Path.Combine(Folder22(slot),"trial"));
         pausedLink24=false;Stop24();local24=bound24="";dirty24=false;due24=Now+30;
         if(slot<1||slot>4||!File.Exists(Name22(slot)))return;
         try{
@@ -43,7 +44,7 @@ public sealed partial class SharedBoss {
     bool Safe24=>HeroController.instance&&PlayerData.instance!=null&&PlayerData.instance.permadeathMode==0&&
         !PlayerData.instance.bossRushMode&&!HeroController.instance.cState.dead&&!HeroController.instance.cState.hazardDeath&&
         down==0&&!InBossRoom()&&!travelStarted&&destination==""&&!copying22;
-    bool Eligible24=>local24!=""&&Campaign22&&Fresh&&version22==GetVersion()&&PlayerData.instance!=null&&PlayerData.instance.permadeathMode==0;
+    bool Eligible24=>!trial29&&local24!=""&&Campaign22&&Fresh&&version22==GetVersion()&&PlayerData.instance!=null&&PlayerData.instance.permadeathMode==0;
     string Snapshot24(){
         var data=new byte[(milestones24.Length+7)/8+ranks24.Length];
         var p=PlayerData.instance;

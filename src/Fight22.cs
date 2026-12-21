@@ -9,6 +9,12 @@ public sealed partial class SharedBoss {
     int repairs22;
     string Room22=>Scenes.GetActiveScene().name;
     IEnumerator Gate22(On.BossSceneController.orig_Start orig,BossSceneController arena){
+        if(Running29){
+            string stage=Stage29;
+            while(arena&&Running29&&stage==Stage29&&!live29)yield return null;
+            if(arena&&Running29&&stage==Stage29)yield return orig(arena);
+            yield break;
+        }
         // Wait before starting the Godhome controller, never inside an attack.
         if(Connected&&Fresh&&wait22&&!(peerFight&&Same&&joined22)){
             waiting22=true;

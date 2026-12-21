@@ -11,6 +11,7 @@ public sealed partial class SharedBoss {
     string Me27=>Plain(string.IsNullOrEmpty(nick)?alias:nick,14);
     string Them27=>string.IsNullOrEmpty(buddy)?"Partner":Plain(buddy,14);
     void Reset27(){
+        Clear29();
         Reset28();
         peer27=profile27=version22=lastArea27=fight27=unlock27="";
         lobby27=bench27=false;releaseReady27=0;hello27=refresh27=ready27=intro27=newsEnd27=0;
@@ -27,7 +28,7 @@ public sealed partial class SharedBoss {
             return;
         }
         if(peer27==a[0])return;
-        if(peer27!=""){lobby27=false;myReady=false;}
+        if(peer27!=""){Clear29();lobby27=false;myReady=false;}
         peer27=a[0];version22=a[2];next19=hello27=refresh27=sent=0;
         peerChange=receivedStyle=-1;peerReady=false;
         SocialSend("version22|"+GetVersion());

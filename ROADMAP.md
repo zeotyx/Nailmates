@@ -8,7 +8,7 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
-## Status through 0.27.0
+## Status through 0.29.0
 
 The numbered research sections below describe the original goals. Older menu paths and manual pairing steps are historical. The current menu opens with F12 and groups tools under Party, Adventure, Appearance and Settings.
 
@@ -38,6 +38,29 @@ The numbered research sections below describe the original goals. Older menu pat
 | Combined spells | Hit the same recognized boss with spells within 0.85 seconds for up to 12 extra damage. |
 | Dream Nail rescue | Hold Dream Nail within five units of a downed partner for 0.85 seconds. |
 | Shade recovery | Both players enable Party → Teamwork in the same linked campaign room. Slash near the partner's Shade marker. The owner's game handles the payout. |
+
+### 0.29.0 • Godhome trials preview
+
+Source and DLL checks only. Gameplay and two-player behavior are untested. Both players need 0.29.0. No new installer release.
+
+1. Choose **Multiplayer**, select a campaign and **Copy to a free challenge slot** on each PC. Keep the originals. The copy needs a free slot, normal mode and access to Godhome. Campaign linking is disabled on challenge copies.
+2. Load those copies, connect and meet in the Hall of Gods. Open **Adventure → Godhome**. The host chooses a trial and invites the partner, who reviews the order and rules before accepting. Matching unlocked statue lists are recommended.
+3. After the run, both players can vote to retry the same route. Results show personal and duo records per route and rules.
+
+| Trial | Rules |
+|---|---|
+| Duo Pantheon | Practice the unlocked statue fights from a loaded sequence. If none are available, use unlocked fights from the first Pantheon. Skips rest rooms, bindings and official completion rewards. |
+| Boss rush | Arrange up to eight fights, including repeats. |
+| Shuffled five | The host draws up to five unlocked fights for both players. |
+| Endless | Repeat the draw until defeat. Health on recognized bosses increases by 15% per wave up to 4× before experimental scaling. Normal rescue and bleed-out apply. |
+| One mask | A single unblocked hit ends the run for both players. |
+| Shared masks | A separate HUD counter combines maximum masks. Hits drain the pool and healing is disabled. |
+| Soul Link | A hit also damages the partner without reflecting back. |
+| Against the clock | Clear one fight within the host's 90-second countdown. |
+
+**Experimental only** — Both players must enable **Settings → Experiments → Custom modifiers** after connecting. Only then can the host change boss health (1.5×), incoming damage (2×), healing or revives in the challenge menu. Invitations lock the rules. Disconnecting clears consent. Normal rooms have no modifier controls.
+
+The trial HUD uses silver ornaments and a fading boss title with reduced-motion support. Each stage waits for both scene arrivals and both clears. Verify transitions, retries, records, save isolation and damage handling with two clients before release.
 
 ### Longer term
 

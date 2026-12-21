@@ -86,6 +86,7 @@ public sealed partial class SharedBoss {
     string arena23;
     BossSceneController observed25;
     void Begin23(BossSceneController arena){
+        if(Running29)return;
         if(!arena||arena==observed25||!Fresh||!Room22.StartsWith("GG_",StringComparison.Ordinal))return;
         observed25=arena;
         StartFight25();DiscardVictory();run23=arena;arena23=Room22;start23=Now;limit23=limits23[target23];

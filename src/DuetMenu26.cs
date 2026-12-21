@@ -76,7 +76,7 @@ public sealed partial class SharedBoss {
             if(Row(0,"Companion    "+pets26[pet26])){pet26=(pet26+1)%4;next26=0;}
             if(Row(1,"Lift and catch    "+(help26?(peerHelp26?"Together":"Waiting"):"Off"))){help26=!help26;next26=0;}
             if(Row(2,"Share map    "+(discover?(otherDiscover?"Together":"Waiting"):"Off"))){discover=!discover;next19=0;}
-            if(Row(3,"Duo difficulty    "+OnOff(hard26))){if(Hosting&&!InBossRoom()){hard26=!hard26;next26=0;}else Tell("Host chooses before the fight");}
+            Text(3,"Challenge rules   /   Adventure   /   Godhome");
             if(!Same&&Fresh&&Dream26(partnerRoom)){
                 if(Row(4,confirmRoom==partnerRoom?"Confirm   "+Fare+" Geo":"Follow dream   "+Fare+" Geo")){
                     if(CanTravel())RequestTravel();else Tell("Waiting for a safe entrance");

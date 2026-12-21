@@ -97,6 +97,7 @@ public sealed partial class SharedBoss {
         if(Connected&&wardEnd>Time.time&&down==0){wardEnd=0;return 0;}
         if(down!=0||Time.time<grace||(joining&&travelStarted&&Now<travelUntil&&Connected))return 0;
         var p=PlayerData.instance;var h=HeroController.instance;
+        if(Running29)return Damage29(n);
         if(!h||!Same||hp<1||remoteDown!=0||p.permadeathMode!=0||p.health<1||p.healthBlue>0||p.health>n||
            h.cState.dead||h.cState.hazardDeath||p.atBench||!h.cState.onGround||!h.acceptingInput)return n;
         knockdown28=knockdown28==int.MaxValue?1:knockdown28+1;down=knockdown28;remoteDream28=0;downScene=Scenes.GetActiveScene().handle;remaining=bleed;rescue=0;sent=0;
@@ -119,6 +120,7 @@ public sealed partial class SharedBoss {
             Release();grace=Time.time+2;h.AddHealth(2);Tell("Revived");return;
         }
         if(remaining<=0 || (Same && remoteDown!=0)){
+            if(Running29){fail29=true;Release();return;}
             Release();finishing=true;try{h.TakeHealth(PlayerData.instance.health+PlayerData.instance.healthBlue);}finally{finishing=false;}
             if(PlayerData.instance.health<=0&&!h.cState.dead)h.StartCoroutine((System.Collections.IEnumerator)typeof(HeroController).GetMethod("Die",(BindingFlags)52).Invoke(h,null));
         }
@@ -202,7 +204,7 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Rescue();
+        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Tick29();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;

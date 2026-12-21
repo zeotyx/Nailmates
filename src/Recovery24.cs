@@ -181,7 +181,9 @@ public sealed partial class SharedBoss {
             Label(R(22,169,466,36),summaries25[slot],18*s,dyes[1]);
             Label(R(22,216,466,36),looks25[slot],17*s,Color.white);
             if(Choice24(R(55,276,400,48),"Continue together",s)&&!loading24)Launch24(slot);
-            Label(R(26,326,458,36),message24,15*s,dyes[1]);
+            if(!loading24&&message24==""&&!File.Exists(Path.Combine(Folder22(slot),"trial"))){
+                if(Choice24(R(55,326,400,38),"Copy to a free challenge slot",s*.8f))Copy29(slot);
+            }else Label(R(26,326,458,36),message24,15*s,dyes[1]);
             if(Choice24(R(130,369,250,42),"Back",s*.86f)&&!loading24)preview25=0;
             return true;
         }
@@ -191,7 +193,7 @@ public sealed partial class SharedBoss {
             if(!campaign&&!exists){Label(R(50,y,410,44),"Slot "+i+"    Empty",16*s,dyes[1]);continue;}
             string text=campaign?"Continue    "+names24[i]:selected24==i?"Confirm copy":"Copy solo save";
             if(Choice24(R(38,y,434,45),"Slot "+i+"    "+text,.88f*s)&&!loading24){
-                if(campaign){focus26=0;preview25=i;if(summaries25[i]=="")summaries25[i]="Waiting for a partner";}
+                if(campaign){focus26=0;message24="";preview25=i;if(summaries25[i]=="")summaries25[i]="Waiting for a partner";}
                 else if(selected24==i){selected24=0;New24(i);}
                 else{selected24=i;message24="Creates a separate slot. Solo save stays intact.";}
             }

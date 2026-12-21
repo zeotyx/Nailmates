@@ -4,14 +4,14 @@ public sealed partial class SharedBoss {
     static readonly string[] categories261={"Party","Adventure","Appearance","Settings"};
     static readonly (string title,int tab,int page)[][] sections261={
         new[]{("Chat and travel",0,0),("Fellowship",12,0),("Partners",13,0),("Gestures",13,1),("Friends",5,0),("Friendly duel",13,2),("Lobby",14,0),("Teamwork",18,0)},
-        new[]{("Campaign",8,0),("Gifts",16,0),("Story",17,0),("Journey",9,0),("Objectives",3,0),("Field notes",12,1),("Combat",2,0),("Godhome",11,3),("Boss bingo",13,3),("Shared dreams",13,5),("Battle record",12,2)},
+        new[]{("Campaign",8,0),("Gifts",16,0),("Story",17,0),("Journey",9,0),("Objectives",3,0),("Field notes",12,1),("Combat",2,0),("Godhome",19,0),("Boss bingo",13,3),("Shared dreams",13,5),("Battle record",12,2)},
         new[]{("Wardrobe",1,0),("Titles and looks",11,0),("Nail color",11,1),("Keepsakes",12,3),("Memories",13,4)},
-        new[]{("Controls",4,0),("Room rules",6,0),("Connection",7,0),("Display",10,0),("Party display",11,2),("History",11,4),("Updates",15,0)}
+        new[]{("Controls",4,0),("Room rules",6,0),("Connection",7,0),("Display",10,0),("Party display",11,2),("History",11,4),("Updates",15,0),("Experiments",20,0)}
     };
     float Scale261=>Mathf.Min(Screen.width/590f,Screen.height/490f);
     int category261=-1,section261=-1;
     void Go261(int category,int section=-1){
-        opened27=Now;bind=-1;press26=false;focus26=0;
+        pane29=0;opened27=Now;bind=-1;press26=false;focus26=0;
         DropImage26();
         category261=category;section261=section;
         if(section<0)return;
@@ -26,6 +26,7 @@ public sealed partial class SharedBoss {
         book=!book;Go261(-1);
     }
     void Back261(){
+        if(tab19==19&&section261>=0&&pane29!=0){Page29(0);return;}
         if(section261>=0){int old=section261;Go261(category261);focus26=old;}
         else if(category261>=0){int old=category261;Go261(-1);focus26=old;}
         else Toggle261();

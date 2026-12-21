@@ -3,7 +3,7 @@ using System;
 using Scenes=UnityEngine.SceneManagement.SceneManager;
 public sealed partial class SharedBoss {
  bool progress,peerProgress,confirmProgress,worldPage,wasBench;
- int multiplier=100,arrival,otherArrival=-1;
+ int arrival,otherArrival=-1;
  float burst,otherBurst;
  string savePartner="";
  static readonly string[] flags=("hasDash canDash hasWalljump canWallJump hasSuperDash canSuperDash hasShadowDash canShadowDash hasAcidArmour hasDoubleJump hasDreamNail hasDreamGate hasNailArt hasCyclone hasDashSlash hasUpwardSlash hasAllNailArts hasSpell "+

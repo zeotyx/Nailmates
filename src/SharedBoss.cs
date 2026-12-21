@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.28.0";
+    public override string GetVersion() => "0.29.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -394,7 +394,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         BeginPad26();
         if(Title24())return;
         if(photo&&!book&&!MenuActive()){Frame27();return;}
-        if(!book&&!hide22&&Fresh&&!MenuActive())Hud27();
+        if(!book&&!hide22&&Fresh&&!MenuActive()){if(Running29)Hud29();else Hud27();}
         if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(!hide22)DrawBars();CoopHUD();Shield();
         if(!MenuActive())return;
         float scale=Mathf.Min(Screen.width*.31f/320f,Screen.height*.76f/400f,1.65f);
@@ -416,7 +416,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 }
             }else{
                 if(worldPage){
-                    if(Hosting&&ActionButton(R(38,120,244,34),"Boss HP  "+multiplier+"%",scale))multiplier=multiplier==200?100:multiplier+25;
+
                     if(ActionButton(R(38,158,244,34),confirmProgress?"Confirm save merge":progress?"Sharing on":"Share progress",scale)){
                         if(progress){progress=false;confirmProgress=false;}
                         else if(confirmProgress){progress=true;confirmProgress=false;}
@@ -802,7 +802,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             scan=Time.time+0.15f; bosses.Clear();owners.Clear();
             foreach(var h in UnityEngine.Object.FindObjectsOfType<HealthManager>()) {
                 if(h.gameObject.scene!=current || h.hp<=0 || !Recognize(h)) continue;
-                Scale26(h);var key=Key(h);
+                if(Running29)Scale29(h);else Scale26(h);var key=Key(h);
                 if(bosses.TryGetValue(key,out var existing)) {if(!existing || existing.gameObject!=h.gameObject)bosses[key]=null;continue;} bosses[key]=h;
                 var controller=Control(h);
                 if(controller && Hosting) owners[controller.Fsm]=key;
@@ -868,7 +868,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(distance>5f)Repair22();
         if(int.TryParse(p[9],out int live)&&live>0&&live<=100000){
             if(int.TryParse(p[10],out int ceiling)&&ceiling>=live&&ceiling<=100000&&(!scores.TryGetValue(h,out var previous)||previous[2]<ceiling)){scores[h]=new[]{0,0,ceiling};h.hp=live;}
-            if((Room22=="GG_Radiance"||hard26&&(Room22=="GG_Gruz_Mother"||Room22=="GG_Brooding_Mawlek"||Room22=="GG_Hive_Knight"))&&h.hp!=live)h.hp=live;
+            if((Running29||Room22=="GG_Radiance"||hard26&&(Room22=="GG_Gruz_Mother"||Room22=="GG_Brooding_Mawlek"||Room22=="GG_Hive_Knight"))&&h.hp!=live)h.hp=live;
             if(Now<catchUntil&&catchRoom==Scenes.GetActiveScene().name){caughtUp=true;h.hp=live;}
         }
         var local=f ? f.ActiveStateName??"" : "";
@@ -900,6 +900,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         server = new PipeServer("SharedBoss");
         Modding.ModHooks.HeroUpdateHook += Tick;
         pipe.OnRecieve += Receive;Modding.ModHooks.TakeHealthHook+=RescueHealth;
+        Modding.ModHooks.BeforeAddHealthHook+=Heal29;
         var panel=new GameObject("SharedBoss.HKMP");
         UnityEngine.Object.DontDestroyOnLoad(panel);
         panel.AddComponent<SharedBossPanel>().mod=this;

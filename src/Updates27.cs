@@ -49,7 +49,7 @@ public sealed partial class SharedBoss {
     }
     static byte[] Fetch27(string url,int limit){
         var req=(HttpWebRequest)WebRequest.Create(url);
-        req.UserAgent="Nailmates/0.28";req.Timeout=req.ReadWriteTimeout=20000;
+        req.UserAgent="Nailmates/0.29";req.Timeout=req.ReadWriteTimeout=20000;
         using(var response=req.GetResponse())
         using(var source=response.GetResponseStream()){
             if(response.ResponseUri.Scheme!="https")throw new IOException();
@@ -73,7 +73,7 @@ public sealed partial class SharedBoss {
                 if(release==null||release.draft||release.prerelease||!release.tag_name.StartsWith("v")||
                     !Version.TryParse(release.tag_name.Substring(1),out var version)||version.ToString(3)!=release.tag_name.Substring(1))throw new IOException();
                 if(version<=new Version(current)){update27="No newer stable release";return;}
-                if(version.Major!=0||version.Minor!=28){update27="Use the installer for "+version;return;}
+                if(version.Major!=0||version.Minor!=29){update27="Use the installer for "+version;return;}
                 string zip="Nailmates-"+version+".zip";
                 var asset=Array.Find(release.assets,a=>a.name==zip);
                 if(asset==null||asset.digest.Length!=71)throw new IOException();

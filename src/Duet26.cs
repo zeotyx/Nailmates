@@ -104,7 +104,7 @@ public sealed partial class SharedBoss {
         if(a[1]=="duo26"&&a.Length==9&&int.TryParse(x,out int pet)&&pet>=0&&pet<4){
             otherPet26=pet;peerHelp26=a[3]=="1";
             if(!Hosting&&int.TryParse(a[4],out int b)&&b>=0&&b<=1000000&&int.TryParse(a[5],out int bits)&&bits>=0&&bits<512){
-                board26=b;marks26=bits;hard26=a[6]=="1";
+                board26=b;marks26=bits;hard26=false;
                 if(int.TryParse(a[7],out int t)&&t>=0&&t<60000){peerClock26=Now;phase26=t*.001f+Mathf.Clamp(ping*.0005f,0,.2f);}
             }
             peerDuel26=Same&&a[8]=="1";

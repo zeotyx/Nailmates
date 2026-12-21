@@ -25,6 +25,7 @@ public sealed partial class SharedBoss {
     if(a.Length<3||a[0]==token)return;
     if(a[1]=="version22"){Hello27(a);return;}
     if(!Compatible27||a[0]!=peer27)return;
+    if(a[1]=="trial29"){Read29(a);return;}
     if(a[1]=="bond28"){BondRead28(a);return;}
     if(a[1]=="campaign28"){CampaignRead28(a);return;}
     Receive26(a);Receive25(a);Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
@@ -53,7 +54,6 @@ public sealed partial class SharedBoss {
     }
     if(!focus)return;
     if(!scores.TryGetValue(focus,out var s)){
-        if(Fresh&&multiplier>100)focus.hp=Mathf.CeilToInt(focus.hp*multiplier/100f);
         scores[focus]=s=new[]{0,0,focus.hp};
     }
     liveLife=focus.hp;totalLife=s[2]=Math.Max(s[2],liveLife);ownHits=s[0];otherHits=s[1];scoreAt=Now+1;
