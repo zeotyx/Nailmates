@@ -74,7 +74,9 @@ public sealed partial class SharedBoss {
         float s=Scale261;
         Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-462)*s,(Screen.height-460*s)/2+(y-(tab19>=11?26:0))*s,w*s,h*s);
         if(Index261(s))return;
-        if(tab19==13)Menu26(R,s);
+        if(tab19==14)Lobby27(R,s);
+        else if(tab19==15)Updates27(R,s);
+        else if(tab19==13)Menu26(R,s);
         else if(tab19==12)Hall25(R,s);
         else if(tab19==11)AdventureMenu23(R,s);
         else if(tab19==4){

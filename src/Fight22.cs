@@ -44,7 +44,7 @@ public sealed partial class SharedBoss {
     Vector2 smooth22;
     string smoothRoom22="";
     void Smooth22(){
-        if(!Same){smoothRoom22="";return;}
+        if(!Same||BenchTogether27){smoothRoom22="";return;}
         float delta=Vector2.Distance(smooth22,partnerPos);
         smooth22=smoothRoom22!=partnerRoom||delta>3.5f||Now-heard>.45f||reduce22?
             partnerPos:Vector2.Lerp(smooth22,partnerPos,1-Mathf.Exp(-Mathf.Lerp(Rate231(),40f,Mathf.Clamp01(delta/2f))*Time.unscaledDeltaTime));
@@ -55,7 +55,8 @@ public sealed partial class SharedBoss {
             // Keep the HKMP collision root authoritative. Offset the sprite only.
             var sprite=t.GetComponentInChildren<tk2dSprite>();
             if(!sprite||sprite.transform==t)continue;
-            var shift=Vector2.ClampMagnitude(smooth22-(Vector2)t.position,.32f);
+            var shift=Vector2.ClampMagnitude(smooth22-(Vector2)t.position,slow231?.23f:.32f);
+            if(shift.sqrMagnitude<.0009f)shift=Vector2.zero;
             if(delta<3.5f&&!reduce22){
                 visual22=sprite.transform;offset22=shift;visual22.position+=offset22;
             }

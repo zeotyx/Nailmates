@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
     readonly Dictionary<tk2dSpriteAnimator,float> speeds26=new Dictionary<tk2dSpriteAnimator,float>();
     static readonly string[] arenas26={"Gruz_Mother","False_Knight","Hornet_1","Mantis_Lords","Dung_Defender","Broken_Vessel","Soul_Master","Watcher_Knights","Radiance","Hive_Knight","Collector","Nosk","Crystal_Guardian","Brooding_Mawlek","Traitor_Lord"};
     static readonly string[] pets26={"None","Glow moth","Dusk moth","Honey moth"};
-    static readonly string[] acts26={"Dance","High five","Piggyback","Lean together"};
+    static readonly string[] acts26={"Dance","High five","Piggyback","Lean together","Head pat","Cuddle","Hold hands"};
     static readonly string[] chapters26={"Partners","Gestures","Friendly duel","Boss bingo","Memories","Shared dreams"};
     bool Duel26=>Same&&duel26&&peerDuel26&&!InBossRoom()&&!pvp&&down==0&&remoteDown==0;
     bool Ready26=>Same&&help26&&peerHelp26&&down==0&&remoteDown==0&&!InBossRoom();

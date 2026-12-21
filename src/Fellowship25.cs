@@ -39,6 +39,7 @@ public sealed partial class SharedBoss {
             PlayerPrefs.SetString(ledger25+"partner",Plain(buddy,14));
             PlayerPrefs.SetString(ledger25+"looks",labels[skin]+"  /  "+theirSkin25);
         }
+        if(active24&&PlayerData.instance!=null)PlayerPrefs.SetInt(ledger25+"completion",Mathf.RoundToInt(PlayerData.instance.completionPercentage));
         PlayerPrefs.SetInt(ledger25+"time",seconds25);
         PlayerPrefs.SetInt(ledger25+"areas",areas25);
         PlayerPrefs.SetInt(ledger25+"wins",wins25);
@@ -103,7 +104,7 @@ public sealed partial class SharedBoss {
         if(Same&&(Safe24||run23)&&Room22!=lastRoom25){
             lastRoom25=Room22;
             string k=ledger25+"room."+lastRoom25;
-            if(!PlayerPrefs.HasKey(k)){areas25++;PlayerPrefs.SetInt(k,1);}
+            if(!PlayerPrefs.HasKey(k)){areas25++;PlayerPrefs.SetInt(k,1);Discover27(Room22);}
         }
         if(paired==1||paired==2)awards25|=1;
         if(Sleep22)awards25|=2;

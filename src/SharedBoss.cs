@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.26.1";
+    public override string GetVersion() => "0.27.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -191,7 +191,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
     Texture2D BarImage(string key){
         if(art.TryGetValue(key,out var tex))return tex;
-        using(var src=typeof(SharedBoss).Assembly.GetManifestResourceStream(key+".png"))
+        using(var src=Art27(key+".png"))
         using(var buf=new System.IO.MemoryStream()){
             src.CopyTo(buf);
             tex=new Texture2D(2,2,TextureFormat.RGBA32,key=="glyphs");
@@ -279,7 +279,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         throw new MissingMethodException(method);
     }
     void Leave(string msg=""){
-        myReady=peerReady=false;ping=-1;access="";settings=false;pose=peerPose=peerChange=-1;Clear19();ResetPair();ResetWorld();kickAt=0;joining=false;catchUntil=0;retryCode=null;recovering=false;heard=-100;stable=0;Release();destination="";travelStarted=false;
+        Reset27();myReady=peerReady=false;ping=-1;access="";settings=false;pose=peerPose=peerChange=-1;Clear19();ResetPair();ResetWorld();kickAt=0;joining=false;catchUntil=0;retryCode=null;recovering=false;heard=-100;stable=0;Release();destination="";travelStarted=false;
         bool disconnect=connecting||Connected;
         connecting=false;entering=false;attempted=wasConnected=false;
         var old=link;link=null;old?.Dispose();
@@ -308,7 +308,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         }catch(Exception e){Log("Room setup: "+e.GetBaseException().Message);Leave("Unable to start room");}
     }
     internal void UpdateRoom(){
-        Unshift22();
+        Unshift22();ResetCamera27();
         if(link==null && retryCode!=null && Now>=lastRetry && retryHost && Hosting && Connected){
             link=new RoomLink(HostPort(),retryCode,roomName,listed,allowFight,access);retryCode=null;attempted=wasConnected=true;stable=0;roomMessage="";
         }
@@ -320,6 +320,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(link.host&&link.paired&&wasConnected&&heard>=0&&Now-heard>10&&Hosting&&Connected){
             Retry();return;
         }
+        if(!link.host&&wasConnected&&((heard>=0&&Now-heard>9)||(heard<0&&stable>0&&Now-stable>15))){Retry();return;}
         if(link.closed || (link.host && !Hosting)){
             if(link.error!=null)Log("Room connection: "+link.error);
             if(wasConnected||recovering)Retry();else Leave(link.ready?"Room closed":"Check code or connection");return;
@@ -334,7 +335,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         }
         if(Connected){wasConnected=true;connecting=false;
             if(stable==0)stable=Now;
-            if(Now-stable>10){retries=0;recovering=false;}
+            if(Now-stable>10 && Fresh){retries=0;recovering=false;}
         }
         else if(wasConnected || Time.realtimeSinceStartup>=deadline)Retry();
     }
@@ -350,7 +351,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             group=Field(panel,"_connectGroup");
             settingsGroup=Field(panel,"_settingsGroup");
             visible=group?.GetType().GetMethod("IsHierarchyActive",(BindingFlags)52);
-            if(visible!=null)Log("SharedBoss pause panel ready");
+
         }
         if(visible==null||group==null)return false;
         var parent=Field(group,"_parent");
@@ -392,7 +393,9 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     internal void Draw(){
         BeginPad26();
         if(Title24())return;
-        if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(photo&&!MenuActive()){GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height*.09f),Texture2D.blackTexture);GUI.DrawTexture(new Rect(0,Screen.height*.91f,Screen.width,Screen.height*.09f),Texture2D.blackTexture);return;}if(!hide22)DrawBars();CoopHUD();Shield();
+        if(photo&&!book&&!MenuActive()){Frame27();return;}
+        if(!book&&!hide22&&Fresh&&!MenuActive())Hud27();
+        if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(!hide22)DrawBars();CoopHUD();Shield();
         if(!MenuActive())return;
         float scale=Mathf.Min(Screen.width*.31f/320f,Screen.height*.76f/400f,1.65f);
         float x=Screen.width*.054f, y=(Screen.height-400*scale)/2;
@@ -721,7 +724,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     }
     int skin;
     bool grimm => skin==1;
-    static readonly string[] labels=typeof(SharedBoss).Assembly.GetManifestResourceInfo("LittleGrimm.png")!=null&&typeof(SharedBoss).Assembly.GetManifestResourceInfo("Lace.png")!=null?
+    static readonly string[] labels=HasArt27("LittleGrimm.png")&&HasArt27("Lace.png")?
         new[]{"Normal Knight","Little Grimm","Lace"}:new[]{"Normal Knight"};
     readonly Texture2D[] sheets=new Texture2D[labels.Length];
     int styleNumber,receivedStyle=-1;
@@ -735,10 +738,22 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(serial<receivedStyle)return;
         receivedStyle=serial;remoteStyle=id;
     }
+    readonly List<tk2dSprite> skinParts27=new List<tk2dSprite>();
     void Wear(GameObject obj,int id){
         if(!obj||id<=0||id>=sheets.Length)return;
         var sprite=obj.GetComponent<tk2dSprite>() ?? obj.GetComponentInChildren<tk2dSprite>();
         var r=sprite?sprite.GetComponent<Renderer>():obj.GetComponent<Renderer>();
+        if(sprite&&r){
+            obj.GetComponentsInChildren<tk2dSprite>(false,skinParts27);
+            foreach(var extra in skinParts27){
+                if(extra==sprite||extra.Collection!=sprite.Collection)continue;
+                var child=extra.GetComponent<Renderer>();
+                if(child&&child.enabled)ApplySheet27(child,id);
+            }
+        }
+        ApplySheet27(r,id);
+    }
+    void ApplySheet27(Renderer r,int id){
         if(!r||!r.sharedMaterial||!r.sharedMaterial.mainTexture)return;
         var sheet=LoadSheet(id);
         activeSkins.Add(r);
@@ -870,7 +885,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         else t.position=next;
     }
     public override void Initialize() {
-        instance=this;RestorePrefs22();
+        instance=this;RestorePrefs22();Init27();
         On.UIManager.ReturnToMainMenu+=Leave24;
         Modding.ModHooks.SavegameLoadHook+=Resume22;
         Modding.ModHooks.AfterSaveGameClearHook+=Archive24;
@@ -901,7 +916,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 DamageHint231(source,hero,before);
             }
         };
-        Log("SharedBoss damage relay ready");
+
     }
     static string Key(HealthManager h) {
         var t = h.transform;
@@ -933,8 +948,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     }
     void Receive(object sender, ReceivedEventArgs args) {
         var data = args.Data;
-        if(data.EventName=="bug22"){ReadBug22(data.EventData);return;}
+
         if(data.EventName=="social19"){SocialMessage(data.EventData);return;}
+        if(!Compatible27)return;
+        if(data.EventName=="bug22"){ReadBug22(data.EventData);return;}
         if(data.EventName=="coop19"){Status(data.EventData);return;}
         if(!sync)return;
         if(!projectiles && (data.EventName=="haz7" || data.EventName=="shot3"))return;
@@ -965,7 +982,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             target.hp = Math.Max(0,target.hp - amount);
             ShowHit(target,prior);
             if (target.hp == 0) target.Die(null, AttackTypes.Generic, true);
-            Log("Received " + amount + " damage for " + fields[2]);
+
         } finally { applying = false; }
     }
 }
@@ -974,9 +991,9 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
 public class SharedBossPanel:MonoBehaviour {
     internal SharedBoss mod;
     void Update(){mod?.UpdateRoom();mod?.CoopUpdate();mod?.MenuActive();}
-    void OnDestroy(){mod?.DiscardVictory();mod?.Shutdown();}
+    void OnDestroy(){mod?.ResetCamera27();mod?.DiscardVictory();mod?.Shutdown();}
     void OnGUI(){mod?.Draw();}
-    void LateUpdate(){mod?.Correct();mod?.Watch();mod?.PaintPoses();mod?.PairLate();mod?.Skins();mod?.PaintNails();mod?.UpdateVictory(this);}
+    void LateUpdate(){mod?.Correct();mod?.Watch();mod?.PaintPoses();mod?.Skins();mod?.PairLate();mod?.Camera27();mod?.PaintNails();mod?.UpdateVictory(this);}
     void FixedUpdate(){mod?.Correct();}
 }
 
@@ -984,7 +1001,7 @@ public sealed partial class SharedBoss{
     Texture2D LoadSheet(int id){
         Texture2D sheet=sheets[id];
         if(!sheet){
-            using(var src=typeof(SharedBoss).Assembly.GetManifestResourceStream(id==1?"LittleGrimm.png":"Lace.png"))
+            using(var src=Art27(id==1?"LittleGrimm.png":"Lace.png"))
             using(var buf=new System.IO.MemoryStream()){
                 src.CopyTo(buf); sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);
                 ImageConversion.LoadImage(sheet,buf.ToArray(),true);

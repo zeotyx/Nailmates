@@ -30,7 +30,7 @@ public sealed partial class SharedBoss {
         type.GetProperty("OnlyBroadcastMapIconWithWaywardCompass").SetValue(copy,false,null);
         type.GetProperty("IsPvpEnabled").SetValue(copy,pvp,null);
         manager.ApplyServerSettings((Hkmp.Game.Settings.ServerSettings)copy);
-        Log("Map icons = "+manager.ServerSettings.AlwaysShowMapIcons);
+
     }
     bool peerFight,joining;
     float shieldUntil,catchUntil;bool caughtUp;
@@ -76,11 +76,12 @@ public sealed partial class SharedBoss {
         if(a.Length<21||a[0]==token||a[0].Length!=32||!int.TryParse(a[2],out int life)||!int.TryParse(a[3],out int max)||
            !int.TryParse(a[4],out int shields)||!int.TryParse(a[5],out int fallen)||!Number(a[6],out float x)||!Number(a[7],out float y))return;
         if(life<0||max<1||max>200||life>200||shields<0||shields>200)return;
+        if(a[0]!=peer27)return;
         if(a.Length>=23)ReadPose(a[21],a[22]);WorldStatus(a);peerReady=a[12]=="1";
         if(!Hosting&&int.TryParse(a[13],out int price)&&price>=0&&price<=100)Fare=price;
         if(int.TryParse(a[14],out int style))LearnSkin(a[0],a.Length>23&&int.TryParse(a[23],out int order)?order:0,style);
         int.TryParse(a[15],out echo);
-        
+
         if(!Hosting&&a[17]=="1"){Leave("Removed by host");return;}
         if(int.TryParse(a[9],out int timer)){seconds231=Mathf.Clamp(timer,0,120);secondsAt231=Now;}
         peerFight=!Hosting && a[11]=="1";peerGate=a[10];heard=Now;partnerRoom=a[1];hp=life;maxHp=max;blue=shields;remoteDown=fallen;
@@ -201,14 +202,14 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        Stats22();Rejoin22();ExtraTick();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Rescue();
+        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;
         var moved=(HeroController.instance.transform.position-lastPosition).sqrMagnitude>.0025f;
         if(player==null)return;
         if(Now>=sent || player.health!=lastLife || player.healthBlue!=lastBlue || Scenes.GetActiveScene().handle!=lastScene || (moved&&Now>=lastStatus+.06f)){
-            lastStatus=Now;sent=Now+(paired==3?.033f:want!=0||peerWant!=0?.06f:.25f);
+            lastStatus=Now;sent=Now+(paired==3?.033f:want!=0||peerWant!=0?.06f:InBossRoom()||moved?.25f:.49f);
             try{SendStatus();}catch(InvalidOperationException){}
         }
         Travel();
@@ -236,10 +237,10 @@ public sealed partial class SharedBoss {
     bool finishing,recovering;
     float stable;
     void Retry(){
-        inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=8){Leave("Room closed");return;}
+        inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=12){Leave("Room closed");return;}
         string key=link.code;bool hosting=link.host;
         if(hosting && Hosting && Connected){
-            link.Dispose();link=null;heard=-100;stable=0;
+            link.Dispose();link=null;heard=-100;stable=0;Reset27();
             try{
                 var sm=server.ServerApi.ServerManager;
                 foreach(var player in new List<Hkmp.Api.Server.IServerPlayer>(sm.Players))
@@ -247,8 +248,8 @@ public sealed partial class SharedBoss {
             }catch(Exception e){Log(e.Message);}
         }else {string pass=access;Leave();access=pass;}
         retryCode=key;retryHost=hosting;recovering=true;retries++;
-        lastRetry=Now+(hosting?1f:3f)+retries;
-        roomMessage="Reconnecting  "+retries+"/8";Log(roomMessage);
+        lastRetry=Now+(hosting?.6f:1.6f)+Math.Min(8,retries*.85f);
+        roomMessage="Reconnecting  "+retries+"/12";
     }
     void PreviewSkin(Rect box,int id=-1){
         if(id<0)id=skin;

@@ -6,7 +6,7 @@ public sealed partial class SharedBoss {
  readonly string[] gestures={"Wave","Bow","Laugh","Heart","Sit"};
  int mine=-1,theirs=-1,arena=-1,ownHits,otherHits,totalLife,liveLife;
  float myUntil,theirUntil,scoreAt,nextScore;
- bool spectating,arrow;
+ bool spectating;
  Texture2D mask;
  HealthManager focus;
  readonly Dictionary<HealthManager,int[]> scores=new Dictionary<HealthManager,int[]>();
@@ -23,9 +23,11 @@ public sealed partial class SharedBoss {
  void SocialMessage(string msg){
     if(msg==null||msg.Length>300)return;var a=msg.Split('|');
     if(a.Length<3||a[0]==token)return;
+    if(a[1]=="version22"){Hello27(a);return;}
+    if(!Compatible27||a[0]!=peer27)return;
     Receive26(a);Receive25(a);Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
 
-    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=7)peerWant=req;
+    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=9)peerWant=req;
     if(a[1]=="ping"&&int.TryParse(a[2],out int probeId))pipe.Broadcast("social19",token+"|pong|"+probeId,false,false);
     if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);Record22(ping);Reply25(true);nextPing=Now+1.5f;probe++;}
     if(a[1]=="skin"&&a.Length==4&&int.TryParse(a[2],out int sn)&&int.TryParse(a[3],out int sid))LearnSkin(a[0],sn,sid);
@@ -115,7 +117,6 @@ public sealed partial class SharedBoss {
  }
  void SocialDraw(){
     SessionHUD();
-    arrow=false;
     if(!Connected||MenuActive()||!HeroController.instance||!Camera.main||MapOpen)return;
     Spark(HeroController.instance.transform.position,burst);if(Same)Spark(partnerPos,otherBurst);
     if(Now<scoreAt){
@@ -129,14 +130,7 @@ public sealed partial class SharedBoss {
     if(!Same)return;
     if(!together&&theirs>=0&&Now<theirUntil)Bubble(partnerPos,theirs,theirUntil);
     if(spectating)Label(new Rect(0,55,Screen.width,26),"Spectating partner",17,Color.white);
-    var p=Camera.main.WorldToScreenPoint(partnerPos);
-    float x=Screen.width/2f,y=Screen.height/2f;
-    var d=new Vector2(p.x-x,y-p.y);
-    float edge=Mathf.Max(Mathf.Abs(d.x)/(x-34),Mathf.Abs(d.y)/(y-44));
-    if(edge<=1)return;
-    arrow=true;var a=new Vector2(x,y)+d/edge;var save=GUI.matrix;
-    GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,a);
-    Label(new Rect(a.x-26,a.y-18,52,36),">>",26,new Color(.72f,.94f,1));GUI.matrix=save;
+
  }
 }
 public sealed partial class SharedBoss {
@@ -165,7 +159,7 @@ public sealed partial class SharedBoss {
     var old=link;link=null;old?.Dispose();
     var sm=server.ServerApi.ServerManager;
     foreach(var p in new List<Hkmp.Api.Server.IServerPlayer>(sm.Players))if(p.Username!=alias)sm.DisconnectPlayer(p.Id,Hkmp.Networking.Packet.Data.DisconnectReason.Shutdown);
-    heard=-100;myReady=peerReady=false;
+    Reset27();heard=-100;myReady=peerReady=false;
  }
  void SessionTick(){
     if(kickAt>0&&Now>=kickAt)FinishKick();

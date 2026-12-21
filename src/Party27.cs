@@ -1,0 +1,152 @@
+using System;
+using UnityEngine;
+public sealed partial class SharedBoss {
+    string profile27="",peer27="",news27="",lastArea27="",fight27="",unlock27="";
+    float opened27,refresh27,hello27,newsEnd27,intro27,scan27,ready27;
+    bool lobby27,bench27;
+    float releaseReady27;
+    bool Compatible27=>version22==GetVersion()&&peer27!="";
+    bool BenchTogether27=>Same&&HeroController.instance&&PlayerData.instance.atBench&&wasBench&&
+        Vector2.Distance(HeroController.instance.transform.position,partnerPos)<3;
+    string Me27=>Plain(string.IsNullOrEmpty(nick)?alias:nick,14);
+    string Them27=>string.IsNullOrEmpty(buddy)?"Partner":Plain(buddy,14);
+    void Reset27(){
+        peer27=profile27=version22=lastArea27=fight27=unlock27="";
+        lobby27=bench27=false;releaseReady27=0;hello27=refresh27=ready27=intro27=newsEnd27=0;
+    }
+    void Announce27(){
+        if(Now<hello27&&Fresh)return;
+        hello27=Now+5;All19("version22|"+GetVersion());
+    }
+    void Hello27(string[] a){
+        if(!Connected||a.Length!=3||a[0].Length!=32)return;
+        if(a[2]!=GetVersion()){
+            if(!Hosting)Leave("Partner needs Nailmates "+GetVersion());
+            else {Tell("Different version   /   Ask your partner to update");if(link!=null)Retry();}
+            return;
+        }
+        if(peer27==a[0])return;
+        if(peer27!=""){lobby27=false;myReady=false;}
+        peer27=a[0];version22=a[2];next19=hello27=refresh27=sent=0;
+        peerChange=receivedStyle=-1;peerReady=false;
+        SocialSend("version22|"+GetVersion());
+    }
+    void News27(string text){news27=text;newsEnd27=Now+3.4f;}
+    void Discover27(string room){
+        var area=Plain(room.Split('_')[0],22);
+        switch(area){
+            case "Crossroads":area="Forgotten Crossroads";break;
+            case "Fungus1":area="Greenpath";break;
+            case "Fungus2":area="Fungal Wastes";break;
+            case "Fungus3":area="Queen's Gardens";break;
+            case "Ruins":area="City of Tears";break;
+            case "Mines":area="Crystal Peak";break;
+            case "Waterways":area="Royal Waterways";break;
+            case "Town":area="Dirtmouth";break;
+        }
+        if(area==lastArea27||area=="GG"||area=="")return;
+        lastArea27=area;News27("Discovered    "+area);SocialSend("found27|"+area);
+    }
+    static readonly string[] abilities27={"hasDash","hasWalljump","hasSuperDash","hasDoubleJump","hasAcidArmour","hasDreamNail","hasShadowDash"};
+    static readonly string[] names27={"Mothwing Cloak","Mantis Claw","Crystal Heart","Monarch Wings","Isma's Tear","Dream Nail","Shade Cloak"};
+    void Tick27(){
+        if(!Fresh||!Compatible27||!HeroController.instance||PlayerData.instance==null)return;
+        var p=PlayerData.instance;
+        if(!lobby27&&recovering)lobby27=true;
+        if(!lobby27&&!recovering&&!MenuActive()&&!book&&!photo&&Still()&&!InBossRoom()){
+            lobby27=true;book=true;Go261(0,6);
+        }
+        if(releaseReady27>0&&Now>releaseReady27){releaseReady27=0;if(!InBossRoom()){myReady=false;sent=0;}}
+        if(book&&section261>=0&&tab19==14&&myReady&&peerReady){
+            if(ready27==0)ready27=Now+1;
+            if(Now>ready27){Toggle261();releaseReady27=Now+3;sent=0;}
+        }else ready27=0;
+        if(photo)PhotoInput27();
+        if(Now<scan27)return;
+        scan27=Now+.5f;
+        string bits="";
+        for(int i=0;i<abilities27.Length;i++){
+            bool has=p.GetBool(abilities27[i]);bits+=has?"1":"0";
+            if(has&&unlock27.Length==abilities27.Length&&unlock27[i]=='0'){
+                News27("Acquired    "+names27[i]);SocialSend("found27|"+names27[i]);
+            }
+        }
+        unlock27=bits;
+        if(fight27!=Room22){fight27="";intro27=0;}
+        if(Same&&fight27==""&&!waiting22&&ActiveFight()){
+            fight27=Room22;intro27=Now+2.6f;
+        }
+    }
+    void Bench27(){
+        if(!BenchTogether27){bench27=false;return;}
+        if(!bench27)News27("Resting together");
+        bench27=true;
+        // Only move the rendered child, never either player's respawn point.
+        foreach(var player in pipe.ClientApi.ClientManager.Players){
+            if(!player.IsInLocalScene||player.Username==alias||!player.PlayerObject)continue;
+            var root=player.PlayerObject.transform;
+            var sprite=root.GetComponentInChildren<tk2dSprite>();
+            if(!sprite||sprite.transform==root)return;
+            var delta=HeroController.instance.transform.position.x-root.position.x;
+            if(Mathf.Abs(delta)<.85f){
+                visual22=sprite.transform;offset22=Vector3.right*(delta+(Hosting?1:-1)*.92f);
+                visual22.position+=offset22;
+            }
+            break;
+        }
+    }
+    void Lights27(float s){
+        if(reduce22||contrast22||Event.current.type!=EventType.Repaint)return;
+        var old=GUI.color;
+        for(int i=0;i<24;i++){
+            float y=Mathf.Repeat(i*.618f-Now*(.009f+.001f*(i%5)),1);
+            float x=(.5f+.45f*Mathf.Sin(13.71f*i+.08f*Now))*Screen.width;
+            float radius=(1+i%3)*s*.65f;
+            GUI.color=new Color(.73f,.86f,1,.28f*Mathf.Sin(y*Mathf.PI));
+            GUI.DrawTexture(new Rect(x,y*Screen.height,radius,radius),Texture2D.whiteTexture);
+        }
+        GUI.color=old;
+    }
+    void Lobby27(Func<float,float,float,float,Rect> r,float s){
+        Label(r(222,83,480,34),Hosting?roomName:otherServer,20*s,dyes[1]);
+        var center=r(462,223,0,0).center;
+        foreach(float side in new[]{-1f,1f}){
+            Vector2 Point(float x,float y)=>center+new Vector2(side*x,y)*s;
+            Stroke(center,Point(153,0),3*s,dyes[1]);
+            Stroke(Point(132,0),Point(142,19),3*s,dyes[1]);
+            Stroke(Point(124,0),Point(133,16),s,Color.white);
+            Stroke(Point(153,0),Point(160,-9),2*s,Color.white);
+            bool mine=side<0;
+            if(mine||Fresh){
+                int id=mine?skin:remoteStyle;
+                if(id>0&&id<sheets.Length)LoadSheet(id);
+                PreviewSkin(r(412+side*87,123,100,100),id);
+            }
+            Label(r(353+side*112,246,218,32),mine?Me27:Fresh?Them27:"Waiting",21*s,Color.white);
+            Label(r(353+side*112,279,218,28),(mine?myReady:peerReady)?"Ready":"Preparing",16*s,dyes[1]);
+        }
+        if(Fresh&&Compatible27){
+            if(Choice24(r(285,320,354,44),myReady?"Cancel ready":"Ready up",s)){ToggleReady();sent=0;}
+            Label(r(222,365,480,28),myReady&&peerReady?"Together into Hallownest":"Both players can ready up here",15*s,dyes[1]);
+        }else Label(r(222,330,480,40),"Pause to host or join a room",18*s,dyes[1]);
+    }
+    void Hud27(){
+        if(!Fresh||!HeroController.instance||!Camera.main||MapOpen)return;
+        float s=Scale261;
+        if(Now<intro27&&Same&&!waiting22){
+            float fade=reduce22?1:Mathf.Clamp01(Mathf.Min(intro27-Now,2.6f-intro27+Now)*4);
+            var old=GUI.color;GUI.color=new Color(1,1,1,fade);
+            Label(new Rect(0,Screen.height*.19f,Screen.width,40*s),Me27+"    &    "+Them27,26*s,Color.white);
+            Ornament261(new Vector2(Screen.width/2,Screen.height*.19f+44*s),s);GUI.color=old;
+        }else if(Now<newsEnd27)Label(new Rect(0,Screen.height*.72f,Screen.width,30*s),news27,18*s,Color.white);
+        if(!Same||!hints22||Event.current.type!=EventType.Repaint)return;
+        Vector2 at=ScreenAt(partnerPos),center=new Vector2(Screen.width,Screen.height)*.5f;
+        if(new Rect(0,0,Screen.width,Screen.height).Contains(at))return;
+        Vector2 dir=(at-center).normalized,normal=new Vector2(-dir.y,dir.x);
+        var tip=center+dir*Mathf.Min((center.x-24*s)/Mathf.Max(.001f,Mathf.Abs(dir.x)),(center.y-32*s)/Mathf.Max(.001f,Mathf.Abs(dir.y)));
+        foreach(int sign in new[]{-1,1}){
+            var wing=tip-dir*16*s+normal*sign*7*s;
+            Stroke(tip,wing,2*s,Color.white);Stroke(wing,tip-dir*11*s,s,dyes[1]);
+        }
+    }
+}

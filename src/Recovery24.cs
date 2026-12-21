@@ -96,7 +96,7 @@ public sealed partial class SharedBoss {
     readonly string[] summaries25=new string[5],looks25=new string[5];
     int preview25;
     void Open24(){
-        preview25=0;
+        preview25=0;press26=false;focus26=0;
         menu24=true;message24="";
         for(int n=1;n<=4;n++){
             summaries25[n]=looks25[n]="";
@@ -107,7 +107,7 @@ public sealed partial class SharedBoss {
                     summaries25[n]=PlayerPrefs.GetString(key+"partner","Partner")+"    "+
                         PlayerPrefs.GetInt(key+"time")/60+" min    "+PlayerPrefs.GetInt(key+"areas")+" rooms    "+
                         PlayerPrefs.GetInt(key+"wins")+" wins";
-                    looks25[n]=PlayerPrefs.GetString(key+"looks","");
+                    looks25[n]=PlayerPrefs.GetString(key+"looks","")+(PlayerPrefs.HasKey(key+"completion")?"    /    "+PlayerPrefs.GetInt(key+"completion")+"% complete":"");
                 }
             }
             names24[n]="";
@@ -168,7 +168,7 @@ public sealed partial class SharedBoss {
         var tint=GUI.color;
         GUI.color=new Color(.008f,.016f,.035f,.88f);
         GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
-        GUI.color=tint;
+        GUI.color=tint;Lights27(s);
         foreach(float y in new[]{18f,425f}){
             var c=R(255,y,0,0).center;
             Ornament261(c,s);
@@ -191,7 +191,7 @@ public sealed partial class SharedBoss {
             if(!campaign&&!exists){Label(R(50,y,410,44),"Slot "+i+"    Empty",16*s,dyes[1]);continue;}
             string text=campaign?"Continue    "+names24[i]:selected24==i?"Confirm copy":"Copy solo save";
             if(Choice24(R(38,y,434,45),"Slot "+i+"    "+text,.88f*s)&&!loading24){
-                if(campaign){if(summaries25[i]=="")Launch24(i);else preview25=i;}
+                if(campaign){focus26=0;preview25=i;if(summaries25[i]=="")summaries25[i]="Waiting for a partner";}
                 else if(selected24==i){selected24=0;New24(i);}
                 else{selected24=i;message24="Creates a separate slot. Solo save stays intact.";}
             }

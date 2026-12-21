@@ -27,14 +27,16 @@ public sealed partial class SharedBoss {
  void Bind19(int i,KeyCode k){if(Array.IndexOf(keys19,k)>=0&&keys19[i]!=k)return;keys19[i]=k;PlayerPrefs.SetInt("sb.key"+i,(int)k);PlayerPrefs.Save();bind=-1;}
  void SendProfile(){
  Send23();
- All19("version22|"+GetVersion());
- All19("profile|"+Plain(nick,14)+"|"+tint+"|"+flair+"|"+blade+"|"+charm+"|"+(linked?1:0)+"|"+(discover?1:0)+"|"+Plain(roomName,24)+"|"+Plain(objective,36));
+ Announce27();
+ string profile="profile|"+Plain(nick,14)+"|"+tint+"|"+flair+"|"+blade+"|"+charm+"|"+(linked?1:0)+"|"+(discover?1:0)+"|"+Plain(roomName,24)+"|"+Plain(objective,36);
+ if(profile!=profile27||Now>refresh27){All19(profile);profile27=profile;refresh27=Now+4;}
  }
  void Read19(string[] a){
  if(!Connected)return;
  var p=PlayerData.instance;var h=HeroController.instance;string x=a[2];Receive23(a);
  switch(a[1]){
- case "version22":version22=Plain(x,16);break;
+ case "portrait27":if(photo&&Same&&Still()&&!InBossRoom()&&int.TryParse(x,out int poseId)&&poseId>=0&&poseId<=4&&poseId!=3)ChangePose(poseId);break;
+ case "found27":if(Fresh)News27(Them27+"    /    "+Plain(x,26));break;
  case "profile":
  if(a.Length!=11)return;
  for(int i=3;i<=6;i++)if(a[i].Length!=1||a[i][0]<'0'||a[i][0]>'3')return;

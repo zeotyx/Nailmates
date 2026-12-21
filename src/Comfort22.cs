@@ -47,7 +47,7 @@ public sealed partial class SharedBoss {
     }
     string StatsLine22()=>Mathf.FloorToInt(together22/60)+" min   "+rooms22+" rooms   "+damage22+" damage   "+bonus+" combos";
     void Alerts22(){
-        if(recovering&&retryCode!=null)Label(new Rect(0,Screen.height*.31f,Screen.width,30),"Reconnect in "+Mathf.Max(0,Mathf.CeilToInt(lastRetry-Now))+" s   "+retries+"/5",19,Color.white);
+        if(recovering&&retryCode!=null)Label(new Rect(0,Screen.height*.31f,Screen.width,30),"Reconnect in "+Mathf.Max(0,Mathf.CeilToInt(lastRetry-Now))+" s   "+retries+"/12",19,Color.white);
         if(Fresh&&version22!=""&&version22!=GetVersion())Label(new Rect(0,Screen.height*.34f,Screen.width,30),"Partner uses "+version22+"   Match versions before playing",17,dyes[3]);
     }
 }

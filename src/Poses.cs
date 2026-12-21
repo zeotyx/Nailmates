@@ -106,10 +106,10 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance;
         if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
         var anim=h.GetComponent<tk2dSpriteAnimator>();
-        localFrame=ownPose.Paint(h.gameObject,anim,paired==6?12:paired==7?9:Comfort25?8:paired==2?7:Rider22?10:Sleep22?11:Carried?6:paired==5?4:Hugging?5:pose,paired>=4&&paired<=6?Rhythm26:Comfort25?Rhythm26:paired!=0?Now-pairStart:Now-began);
+        localFrame=ownPose.Paint(h.gameObject,anim,paired==9?11:paired==8?8:paired==6?12:paired==7?9:Comfort25?8:paired==2?7:Rider22?10:Sleep22?11:Carried?6:paired==5?4:Hugging?5:pose,paired>=4&&paired!=7?Rhythm26:Comfort25?Rhythm26:paired!=0?Now-pairStart:Now-began);
         GameObject remote=null;
-        if(Same&&(paired>=6||ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
+        if(Same&&(BenchTogether27||paired>=6||ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
             foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
-        otherFrame=otherPose.Paint(remote,anim,paired==6?12:paired==7?9:ComfortPeer25?8:paired==2?7:Mount22?10:Sleep22?11:Carrying?6:paired==5?4:Hugging?5:peerPose,paired>=4&&paired<=6?Rhythm26:ComfortPeer25?Rhythm26:paired!=0?Now-pairStart:Now-peerBegan);
+        otherFrame=otherPose.Paint(remote,anim,BenchTogether27?4:paired==9?11:paired==8?8:paired==6?12:paired==7?9:ComfortPeer25?8:paired==2?7:Mount22?10:Sleep22?11:Carrying?6:paired==5?4:Hugging?5:peerPose,BenchTogether27?Rhythm26:paired>=4&&paired!=7?Rhythm26:ComfortPeer25?Rhythm26:paired!=0?Now-pairStart:Now-peerBegan);
     }
 }

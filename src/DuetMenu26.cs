@@ -10,9 +10,20 @@ public sealed partial class SharedBoss {
         if(Room22!="Menu_Title"&&Input.GetKeyDown(KeyCode.JoystickButton9)){
             Toggle261();pad26=true;focus26=0;press26=false;return;
         }
-        if(!book&&Room22!="Menu_Title"&&!MenuActive())return;
+        if(!book&&!menu24&&(!MenuActive()||Room22=="Menu_Title"))return;
+        bool keyboard=book||menu24;
+        if(menu24&&!loading24&&(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.JoystickButton1))){
+            if(preview25!=0)preview25=0;else menu24=false;
+            press26=false;focus26=0;return;
+        }
+        if(book&&Input.GetKeyDown(KeyCode.Escape)){Back261();return;}
         if(Input.GetKeyDown(KeyCode.JoystickButton1)&&book){Back261();return;}
         int move=Input.GetKeyDown(KeyCode.JoystickButton5)?1:Input.GetKeyDown(KeyCode.JoystickButton4)?-1:0;
+        if(keyboard){
+            if(Input.GetKeyDown(KeyCode.DownArrow))move=1;
+            if(Input.GetKeyDown(KeyCode.UpArrow))move=-1;
+            if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter)){press26=pad26=true;}
+        }
         if(move!=0){pad26=true;focus26=(focus26+move+Math.Max(1,total26))%Math.Max(1,total26);}
         if(pad26&&Input.GetKeyDown(KeyCode.JoystickButton0))press26=true;
         if(Input.GetMouseButtonDown(0))pad26=false;
@@ -73,14 +84,13 @@ public sealed partial class SharedBoss {
             }else Text(4,"G or Select to lift   /   Catch is automatic");
             Text(5,"Both use a charged nail art for a twin strike");
         }else if(page26==1){
-            for(int i=0;i<4;i++){
-                int mode=i==2?4:i==3?5:i+6;
-                if(Row(i,(want==mode?"Stop    ":peerWant==mode?"Accept    ":"")+acts26[i])){
+            for(int i=0;i<acts26.Length;i++){
+                int mode=i==6?2:i>=4?i+4:i==2?4:i==3?5:i+6;
+                if(ActionButton(r(228,109+i*41,467,39),(want==mode?"Stop    ":peerWant==mode?"Accept    ":"")+acts26[i],s*.81f)){
                     RequestPair(mode);book=false;
                 }
             }
-            Text(4,"Stand near your partner outside battle");
-            Text(5,"Start opens menu   /   Bumpers move   /   A selects");
+
         }else if(page26==2){
             Text(0,"Both players must agree");
             Text(1,"Land three close nail swings to win");
