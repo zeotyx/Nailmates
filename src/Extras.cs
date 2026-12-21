@@ -117,8 +117,8 @@ public sealed partial class SharedBoss {
  if(!book&&Now<chatEnd)Label(new Rect(0,Screen.height*.72f,Screen.width,26),line,17,Color.white);
  if(!book&&Now<pinEnd)Label(new Rect(0,Screen.height*.78f,Screen.width,24),"Meet at "+pin,16,dyes[3]);
  if(!book)return;
- float s=Mathf.Min(Screen.width/770f,Screen.height/490f,1.65f);
- Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-740*s)/2+(177+x*1.27f)*s,(Screen.height-460*s)/2+(y*1.19f-12)*s,w*1.27f*s,h*1.14f*s);
+ float s=Scale261;
+ Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-225)*1.27f*s,(Screen.height-460*s)/2+(y*1.19f-12)*s,w*1.27f*s,h*1.14f*s);
  bool B(int i,string title)=>ActionButton(R(38,77+i*36,374,34),title,s*.88f);
  string Edit(int i,string value,int n){var box=R(68,81+i*36,314,26);GUI.DrawTexture(box,BarImage("button"));var v=Plain(GUI.TextField(box,value,n,GUIStyle.none),n);Label(box,v==""?(tab19==0?"Write a message":tab19==1?"Nickname":"My objective"):v,16*s,Color.white);return v;}
  switch(tab19){

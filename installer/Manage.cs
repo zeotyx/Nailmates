@@ -18,7 +18,7 @@ using System.Diagnostics;
 [assembly: System.Reflection.AssemblyInformationalVersion(Setup.Current)]
 
 partial class Setup {
- internal const string Current="0.26.0";
+ internal const string Current="0.26.1";
  static string Selected=Current;
  static bool Inspect;
  static Action<string,int> Report=delegate{};

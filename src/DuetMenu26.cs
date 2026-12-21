@@ -8,10 +8,10 @@ public sealed partial class SharedBoss {
     void Pad26(){
         if(bind>=0)return;
         if(Room22!="Menu_Title"&&Input.GetKeyDown(KeyCode.JoystickButton9)){
-            if(book)Save19();book=!book;pad26=true;focus26=0;press26=false;return;
+            Toggle261();pad26=true;focus26=0;press26=false;return;
         }
         if(!book&&Room22!="Menu_Title"&&!MenuActive())return;
-        if(Input.GetKeyDown(KeyCode.JoystickButton1)&&book){Save19();book=false;return;}
+        if(Input.GetKeyDown(KeyCode.JoystickButton1)&&book){Back261();return;}
         int move=Input.GetKeyDown(KeyCode.JoystickButton5)?1:Input.GetKeyDown(KeyCode.JoystickButton4)?-1:0;
         if(move!=0){pad26=true;focus26=(focus26+move+Math.Max(1,total26))%Math.Max(1,total26);}
         if(pad26&&Input.GetKeyDown(KeyCode.JoystickButton0))press26=true;
@@ -23,11 +23,11 @@ public sealed partial class SharedBoss {
             if(focus26>=total26)focus26=0;
         }
     }
-    bool PadButton26(Rect r){
+    bool PadButton26(Rect r,bool arrows=true){
         if(Event.current.type!=EventType.Repaint)return false;
         int n=count26++;
         if(!pad26||focus26!=n)return false;
-        foreach(float x in new[]{r.x+4,r.xMax-4}){
+        if(arrows)foreach(float x in new[]{r.x+4,r.xMax-4}){
             var c=new Vector2(x,r.center.y);
             Stroke(c-Vector2.up*6,c+Vector2.right*4,2,dyes[3]);
             Stroke(c+Vector2.right*4,c+Vector2.up*6,2,dyes[3]);
@@ -61,9 +61,6 @@ public sealed partial class SharedBoss {
     void Menu26(Func<float,float,float,float,Rect> r,float s){
         bool Row(int i,string title)=>ActionButton(r(228,135+i*43,467,40),title,s*.81f);
         void Text(int i,string title)=>Label(r(214,135+i*43,496,40),title,16*s,dyes[1]);
-        if(ActionButton(r(218,79,86,42),"<",s))Page26(page26-1);
-        if(ActionButton(r(622,79,86,42),">",s))Page26(page26+1);
-        Label(r(306,79,314,42),chapters26[page26],21*s,dyes[1]);
         if(page26==0){
             if(Row(0,"Companion    "+pets26[pet26])){pet26=(pet26+1)%4;next26=0;}
             if(Row(1,"Lift and catch    "+(help26?(peerHelp26?"Together":"Waiting"):"Off"))){help26=!help26;next26=0;}

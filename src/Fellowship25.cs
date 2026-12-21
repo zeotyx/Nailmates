@@ -140,9 +140,6 @@ public sealed partial class SharedBoss {
     void Hall25(Func<float,float,float,float,Rect> r,float s){
         void Line(int n,string v)=>Label(r(210,133+42*n,500,36),Plain(v,56),17*s,n==0?Color.white:dyes[1]);
         bool Do(int n,string v)=>ActionButton(r(246,134+42*n,428,39),v,s*.8f);
-        if(ActionButton(r(218,79,86,42),"<",s))page25=(page25+3)%4;
-        if(ActionButton(r(622,79,86,42),">",s))page25=(page25+1)%4;
-        Label(r(306,79,314,42),pages25[page25],21*s,dyes[1]);
         if(page25==0){
             Line(0,active24?"Linked journey   /   Slot "+Current22:"Choose a partner in Campaign");
             Line(1,Plain(nick!=""?nick:alias,16)+"    /    "+labels[skin]);
@@ -171,7 +168,7 @@ public sealed partial class SharedBoss {
                 else if(Do(i+1,"Wear   "+names[i])){custom23=true;rgb23=colors[i];WritePrefs23();PlayerPrefs.Save();Tell(names[i]);}
             }
             Line(4,Quality25());
-            if(Do(5,"Return to party"))tab19=0;
+            if(Do(5,"Return to party"))Go261(0,0);
         }
     }
 }

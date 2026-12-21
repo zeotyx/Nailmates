@@ -131,34 +131,7 @@ public sealed partial class SharedBoss {
             }catch(Exception e){LogError(e.Message);Fail24("Copy stopped. Your source save is unchanged.");}
         });
     }
-    bool Choice24(Rect r,string text,float s){
-        bool hover=r.Contains(Event.current.mousePosition);
-        Label(r,text,(hover?22:21)*s,hover?Color.white:new Color(.89f,.92f,.97f));
-        if(hover){
-            foreach(int d in new[]{-1,1}){
-                Vector2 c=r.center+Vector2.right*d*(r.width*.5f-12*s);
-                Vector2 tip=c-Vector2.right*d*10*s;
-                for(int j=-1;j<=1;j++)Stroke(tip,c+new Vector2(6*d,j*5)*s,1.3f*s,Color.white);
-            }
-        }
-        return PadButton26(r)||GUI.Button(r,GUIContent.none,GUIStyle.none);
-    }
-    bool Title24(){
-        if(Room22!="Menu_Title"){menu24=false;selected24=0;return false;}
-        if(!UIManager.instance||UIManager.instance.menuState!=GlobalEnums.MainMenuState.MAIN_MENU)return true;
-        float s=Mathf.Min(Screen.width/860f,Screen.height/540f,1.55f);
-        GUI.depth=-200;
-        if(!menu24){
-            if(Choice24(new Rect(Screen.width-228*s,Screen.height-90*s,210*s,48*s),"Multiplayer",s*.86f))Open24();
-            return true;
-        }
-        Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-510*s)/2+x*s,(Screen.height-450*s)/2+y*s,w*s,h*s);
-        var tint=GUI.color;
-        GUI.color=new Color(.008f,.016f,.035f,.88f);
-        GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
-        GUI.color=tint;
-        foreach(float y in new[]{18f,425f}){
-            var c=R(255,y,0,0).center;
+    void Ornament261(Vector2 c,float s){
             foreach(int d in new[]{-1,1}){
                 Vector2 P(float x,float h)=>c+new Vector2(d*x,h)*s;
                 Stroke(P(9,0),P(166,0),s,dyes[1]);
@@ -172,6 +145,33 @@ public sealed partial class SharedBoss {
                     }
                 }
             }
+    }
+    bool Choice24(Rect r,string text,float s){
+        bool hover=pad26?focus26==count26:r.Contains(Event.current.mousePosition);
+        Label(new Rect(r.x+24*s,r.y,r.width-48*s,r.height),text,(hover?22:21)*s,hover?Color.white:new Color(.89f,.92f,.97f));
+        if(hover){
+            foreach(int d in new[]{-1,1}){
+                Vector2 c=r.center+Vector2.right*d*(r.width*.5f-12*s);
+                Vector2 tip=c-Vector2.right*d*10*s;
+                for(int j=-1;j<=1;j++)Stroke(tip,c+new Vector2(6*d,j*5)*s,1.3f*s,Color.white);
+            }
+        }
+        return PadButton26(r,false)||GUI.Button(r,GUIContent.none,GUIStyle.none);
+    }
+    bool Title24(){
+        if(Room22!="Menu_Title"){menu24=false;selected24=0;return false;}
+        if(!UIManager.instance||UIManager.instance.menuState!=GlobalEnums.MainMenuState.MAIN_MENU)return true;
+        float s=Mathf.Min(Screen.width/860f,Screen.height/540f,1.55f);
+        GUI.depth=-200;
+        TitleButtons261();if(!menu24)return true;
+        Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-510*s)/2+x*s,(Screen.height-450*s)/2+y*s,w*s,h*s);
+        var tint=GUI.color;
+        GUI.color=new Color(.008f,.016f,.035f,.88f);
+        GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+        GUI.color=tint;
+        foreach(float y in new[]{18f,425f}){
+            var c=R(255,y,0,0).center;
+            Ornament261(c,s);
         }
         Label(R(25,28,460,38),"Multiplayer",30*s,Color.white);
         Label(R(26,69,458,28),"Choose a journey",16*s,dyes[1]);

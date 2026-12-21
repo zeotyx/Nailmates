@@ -5,9 +5,6 @@ public sealed partial class SharedBoss {
     void AdventureMenu23(System.Func<float,float,float,float,Rect> rect,float s){
         bool Row(int i,string text)=>ActionButton(rect(219,133+51*i,488,44),text,.84f*s);
         void Text(int i,string text)=>Label(rect(221,133+51*i,484,44),text,17*s,dyes[1]);
-        if(ActionButton(rect(219,78,78,42),"<",s))page23=(page23+pages23.Length-1)%pages23.Length;
-        if(ActionButton(rect(629,78,78,42),">",s))page23=(page23+1)%pages23.Length;
-        Label(rect(300,78,326,42),pages23[page23],20*s,Color.white);
         switch(page23){
         case 0:
             if(Row(0,"Title    "+(title23==0?"None":titles23[title23]))){title23=(title23+1)%titles23.Length;next19=0;}

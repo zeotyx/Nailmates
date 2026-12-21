@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.26.0";
+    public override string GetVersion() => "0.26.1";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -377,6 +377,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         GUI.color=old;
     }
     bool ActionButton(Rect area,string caption,float scale){
+        if(book)return Choice24(area,caption,scale);
         bool over=area.Contains(Event.current.mousePosition);
         Color old=GUI.color;
         GUI.color=over?Color.white:new Color(.83f,.92f,1f,.68f);
@@ -488,7 +489,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
                 if(ActionButton(R(164,242,118,32),Hosting?"Server":"World",scale)){settings=true;worldPage=!Hosting;}
             }
         }
-        if(ActionButton(R(38,358,244,32),configuring||Hosting?"Room rules   F12":"Companion   F12",scale)){tab19=configuring||Hosting?6:0;book=true;}
+        if(ActionButton(R(38,358,244,32),configuring||Hosting?"Room rules   F12":"Companion   F12",scale)){book=true;if(configuring||Hosting)Go261(3,1);else Go261(0,0);}
         Label(R(14,104,292,30),info,13*scale,pale);
         PreviewSkin(R(125,261,70,53));
         var selector=R(30,313,260,45);
