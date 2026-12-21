@@ -245,7 +245,7 @@ public sealed partial class SharedBoss {
                 foreach(var player in new List<Hkmp.Api.Server.IServerPlayer>(sm.Players))
                     if(player.Username!=alias)sm.DisconnectPlayer(player.Id,Hkmp.Networking.Packet.Data.DisconnectReason.Shutdown);
             }catch(Exception e){Log(e.Message);}
-        }else Leave();
+        }else {string pass=access;Leave();access=pass;}
         retryCode=key;retryHost=hosting;recovering=true;retries++;
         lastRetry=Now+(hosting?1f:3f)+retries;
         roomMessage="Reconnecting  "+retries+"/8";Log(roomMessage);

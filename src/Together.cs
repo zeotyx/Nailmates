@@ -11,7 +11,7 @@ public sealed partial class SharedBoss {
  bool Carrying=>paired==3&&remoteDown!=0;
  readonly List<Renderer> hidden=new List<Renderer>();
  void PairRead(string[] a){
-    if(int.TryParse(a[24],out int state)&&state>=0&&state<=5)peerWant=state;
+    if(int.TryParse(a[24],out int state)&&state>=0&&state<=7)peerWant=state;
     peerPhoto=a[25]=="1";
     if(!Hosting&&resting&&int.TryParse(a[26],out int phase)&&phase>0&&phase<4000)restStart=Time.time-phase*.001f;
  }
@@ -50,6 +50,7 @@ public sealed partial class SharedBoss {
     if(want!=0&&paired==0&&want==peerWant&&dist<3.6f&&!InBossRoom()){
         paired=want;pairStart=Now;pairHealth=p.health+p.healthBlue;
     }
+    if(paired>=6&&(!Still()||Now-pairStart>(paired==7?2.1f:6f)))RequestPair(0);
     if(paired!=0){
         if(want!=peerWant||dist>4.5f||p.health+p.healthBlue<pairHealth||h.cState.dead||h.cState.hazardDeath||InBossRoom()||
             (paired==3?(down==0)==(remoteDown==0):down!=0||remoteDown!=0)||
@@ -79,7 +80,7 @@ public sealed partial class SharedBoss {
  void PairDraw(){
     if(!Same||!Camera.main||!HeroController.instance||MenuActive())return;
     if(!photo&&paired==0&&(want!=0||peerWant!=0)){
-        string[] names={"",KeyText(keys19[5])+"   Hug",KeyText(keys19[6])+"   Hold hands",KeyText(keys19[7])+"   Carry",KeyText(keys19[18])+"   Ride",KeyText(keys19[19])+"   Sleep"};
+        string[] names={"",KeyText(keys19[5])+"   Hug",KeyText(keys19[6])+"   Hold hands",KeyText(keys19[7])+"   Carry",KeyText(keys19[18])+"   Ride",KeyText(keys19[19])+"   Sleep","Duet   Dance","Duet   High five"};
         Label(new Rect(0,Screen.height*.19f,Screen.width,32),want==0?"Accept   "+names[peerWant]:"Waiting   "+names[want],17,Color.white);
     }
     if(Event.current.type!=EventType.Repaint)return;
@@ -88,13 +89,14 @@ public sealed partial class SharedBoss {
     foreach(var player in pipe.ClientApi.ClientManager.Players)if(player.IsInLocalScene&&player.PlayerObject){other=player.PlayerObject.transform.position;break;}
     var a=ScreenAt(me);var b=ScreenAt(other);var mid=(a+b)*.5f;
     float u=Mathf.Abs(ScreenAt(me+Vector3.up).y-a.y);
-    if(paired==1||paired==2||paired==3){
+    if(paired==1||paired==2||paired==3||paired==7){
         float t=Mathf.SmoothStep(0,1,(Now-pairStart)*3);
         for(int i=0;i<2;i++){
             Vector2 start=i==0?a:b,end=i==0?b:a;
             float dir=Mathf.Sign(end.x-start.x);
             if(paired==3){if(start.y<end.y)continue;start.x+=dir*u*.28f;end+=Vector2.up*u*.35f;}
             else{start+=new Vector2(dir*.22f,.16f)*u;end=Hugging?end+new Vector2(-dir*.28f,.09f)*u:mid+Vector2.up*u*(.35f+.08f*Mathf.Sin(Time.time*5));}
+            if(paired==7){end=mid-Vector2.up*u*1.1f;t=Mathf.Sin(Mathf.Clamp01((Now-pairStart)/2)*Mathf.PI);}
             end=Vector2.Lerp(start,end,t);var elbow=(start+end)*.5f+Vector2.up*u*.14f;
             var ink=new Color(.035f,.04f,.08f);
             Stroke(start,elbow,u*.15f,ink);Stroke(elbow,end,u*.14f,ink);

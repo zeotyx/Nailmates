@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
  readonly KeyCode[] keys19=new KeyCode[10+extra22.Length];
  static string Plain(string s,int n){string r="";foreach(char c in s??"")if(c>=' '&&c<='~'&&c!='|'&&c!='<'&&c!='>'&&r.Length<n)r+=c;return r;}
  void All19(string s){if(Connected)try{pipe.Broadcast("social19",token+"|"+s,false,true);}catch(InvalidOperationException){}}
- void Clear19(){Save25();pending25=false;replies25.Clear();theirSkin25=peerStats25="";Stop24();slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
+ void Clear19(){Reset26();Save25();pending25=false;replies25.Clear();theirSkin25=peerStats25="";Stop24();slow231=false;lastLook231="";damageUntil231=0;EndSession23();allowBackup22=false;version22="";latency22.Clear();repairs22=0;share22=false;ResetRules();accepted=0;autoSit=mirroredSit=false;buddy=pin=line=theirGoal=otherServer="";tracks.Clear();book=linked=otherLinked=discover=otherDiscover=false;vote=peerVote=wardEnd=inviteEnd=flashEnd=pinEnd=chargeEnd=0;peerCharm=bonus=mapIndex=0;bind=-1;}
  void Save19(){
  SavePrefs22();
  PlayerPrefs.SetInt("sb.accept",autoAccept?1:0);
@@ -42,6 +42,11 @@ public sealed partial class SharedBoss {
  case "say":line=buddy+" - "+Plain(x,64);chatEnd=Now+7;break;
  case "mark":pin=Plain(x,42);pinEnd=Now+12;break;
  case "come":inviteEnd=Now+20;Tell("Summoned - F12 / Party");break;
+ case "map26":
+ if(discover&&otherDiscover&&p!=null&&p.permadeathMode==0&&Fresh){
+    foreach(string room in x.Split(','))if(room.Length>0&&room.Length<60&&!p.scenesMapped.Contains(room)&&Application.CanStreamedLevelBeLoaded(room))p.scenesMapped.Add(room);
+ }
+ break;
  case "chart":if(discover&&otherDiscover&&p!=null&&p.permadeathMode==0&&x.Length<60&&Application.CanStreamedLevelBeLoaded(x)&&!p.scenesMapped.Contains(x))p.scenesMapped.Add(x);break;
  case "practice22":if(Same&&PracticeRoom22&&int.TryParse(x,out int mode)&&mode>=1&&mode<=4){remotePractice22=mode;otherPracticeUntil22=Now+18;}break;
  case "vote":if(Same&&x==partnerRoom)peerVote=Now+12;break;
@@ -53,14 +58,29 @@ public sealed partial class SharedBoss {
  chargeEnd=Time.time+1;SocialSend("gift|"+(maskGift?"mask":"soul"));}
  void Chat19(){if(draft.Trim()=="")return;All19("say|"+draft);line=nick+" - "+draft;chatEnd=Now+7;draft="";}
  void Ping19(){if(active24)SharePin25(Room22);pin=Scenes.GetActiveScene().name;pinEnd=Now+12;All19("mark|"+pin);}
+ // Batch chart entries so a dropped datagram does not cost a full scan.
+ void SendMap26(PlayerData p){
+    int count=p.scenesMapped.Count;
+    int remaining=Math.Min(count,36);
+    for(int batch=0;batch<4&&remaining>0;batch++){
+        string rooms="";
+        while(remaining>0){
+            string room=p.scenesMapped[mapIndex%count];
+            if(!string.IsNullOrEmpty(room)&&room.Length<60&&rooms.Length+room.Length+1>240)break;
+            mapIndex=(mapIndex+1)%count;remaining--;
+            if(!string.IsNullOrEmpty(room)&&room.Length<60&&room.IndexOfAny(new[]{',','|'})<0)rooms+=(rooms==""?"":",")+room;
+        }
+        if(rooms!="")SocialSend("map26|"+rooms);
+    }
+ }
  void ExtraTick(){
  if(!loaded19){loaded19=true;autoAccept=PlayerPrefs.GetInt("sb.accept",0)==1;nick=PlayerPrefs.GetString("sb.nick",alias??"Knight");pal=PlayerPrefs.GetString("sb.friend","");favorite=PlayerPrefs.GetString("sb.favorite","");
  int v=PlayerPrefs.GetInt("sb.look",0);tint=v%4;flair=v/4%4;blade=v/16%4;charm=v/64%4;
  for(int i=0;i<keys19.Length;i++)keys19[i]=(KeyCode)PlayerPrefs.GetInt("sb.key"+i,(int)DefaultKey(i));}
- Input22();
+ Pad26();Input22();Tick26();
  var h=HeroController.instance;if(!Connected||!h)return;
  if(Now>=next19){next19=Now+1;SendProfile();var p=PlayerData.instance;
- if(discover&&otherDiscover&&p.permadeathMode==0&&p.scenesMapped.Count>0)for(int j=0;j<Math.Min(6,p.scenesMapped.Count);j++)All19("chart|"+p.scenesMapped[mapIndex++%p.scenesMapped.Count]);}
+ if(discover&&otherDiscover&&p.permadeathMode==0&&p.scenesMapped.Count>0)SendMap26(p);}
  if(!Same){tracks.Clear();return;}
  if(linked&&otherLinked&&!Hosting&&remoteStyle!=skin&&remoteStyle>=0&&remoteStyle<labels.Length)Choose(remoteStyle);
  if(Time.time>=trailAt){trailAt=Time.time+.07f;tracks.Enqueue(partnerPos);if(tracks.Count>12)tracks.Dequeue();}

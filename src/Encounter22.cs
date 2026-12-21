@@ -45,7 +45,7 @@ public sealed partial class SharedBoss {
     bool Mount22=>paired==4&&Hosting;
     bool Sleep22=>paired==5&&Now-pairStart>2;
     void Pair22(){
-        if(!Same||paired<4)return;
+        if(!Same||paired<4||paired>5)return;
         var h=HeroController.instance;
         if((paired==5&&!Still())||(Rider22&&(h.cState.attacking||h.cState.dashing))){
             RequestPair(0);return;

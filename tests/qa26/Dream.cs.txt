@@ -1,0 +1,160 @@
+using System;
+using System.IO;
+using System.Collections;
+using System.Reflection;
+using UnityEngine;
+using Scenes=UnityEngine.SceneManagement.SceneManager;
+public class QA22:Modding.Mod{
+ public override string GetVersion()=>"test";
+ public override void Initialize(){if(Environment.GetEnvironmentVariable("QAOUT")?.StartsWith("Z:/tmp/nm22-")!=true)return;Application.runInBackground=true;var o=new GameObject("QA22");UnityEngine.Object.DontDestroyOnLoad(o);o.AddComponent<Trial22>();}
+}
+[DefaultExecutionOrder(-1000)] public class Trial22:MonoBehaviour{
+ string role=Environment.GetEnvironmentVariable("HKROLE");
+ string dir=Environment.GetEnvironmentVariable("QAOUT");
+ Type t;object m;
+ const BindingFlags flags=(BindingFlags)52;
+ object Get(string k)=>t.GetField(k,flags)?.GetValue(m)??t.GetProperty(k,flags)?.GetValue(m,null);
+ void Put(string k,object v)=>t.GetField(k,flags).SetValue(m,v);
+ object Call(string k,params object[] a)=>t.GetMethod(k,flags).Invoke(m,a);
+ void Note(string s)=>File.AppendAllText(dir+role+".txt",DateTime.UtcNow.ToString("HH:mm:ss")+" "+s+"\n");
+ void Pic(string name)=>ScreenCapture.CaptureScreenshot(dir+role+name+".png");
+ IEnumerator Wait(Func<bool> cond,string label,int seconds=35){
+ float until=Time.realtimeSinceStartup+seconds;
+ while(!cond()&&Time.realtimeSinceStartup<until)yield return null;
+ Note(label+" "+cond());}
+ IEnumerator Barrier(string name){
+ File.WriteAllText(dir+role+name,"ok");
+ yield return Wait(()=>File.Exists(dir+(role=="Host"?"Guest":"Host")+name),name,35);
+ }
+ void Reward(string title){var p=PlayerData.instance;Note(title+" "+Scenes.GetActiveScene().name+" tier1 "+p.statueStateRadiance.completedTier1+" geo "+p.geo+" hp "+p.health);}
+ void Update(){if(Time.realtimeSinceStartup>330)Application.Quit();}
+ StreamWriter log;
+ System.Collections.Generic.HashSet<int> raw=new System.Collections.Generic.HashSet<int>();
+ IEnumerator Frames(){
+ var end=new WaitForEndOfFrame();
+ using(log=new StreamWriter(dir+role+"seventh.dat",false,System.Text.Encoding.ASCII,65536)){
+ while(Scenes.GetActiveScene().name=="GG_Radiance"){
+ yield return end;
+ var line=new System.Text.StringBuilder(DateTime.UtcNow.Ticks+" "+Time.frameCount);
+ if(role=="Host"){
+ foreach(var d in (System.Collections.Generic.IEnumerable<DamageHero>)Get("available"))
+ if(d&&d.name=="Radiant Nail(Clone)"&&!d.enabled){if(raw.Add(d.GetInstanceID()))File.AppendAllText(dir+"native7.ids",d.GetInstanceID()+"\n");}else
+ if(d&&d.isActiveAndEnabled)Record(line,d.GetInstanceID().ToString(),d.gameObject);
+ }else{
+ foreach(DictionaryEntry en in (IDictionary)Get("hazards")){
+ var d=(DamageHero)en.Value;if(d&&d.isActiveAndEnabled)Record(line,en.Key.ToString().Substring(3),d.gameObject);}
+ }
+ {
+ foreach(DictionaryEntry en in (IDictionary)Get("replicas")){
+ var go=(GameObject)en.Value;if(go&&en.Key.ToString().StartsWith("haz")&&go.activeInHierarchy)Record(line,en.Key.ToString().Substring(3),go);}
+ }
+ log.WriteLine(line);if(Time.frameCount%30==0)log.Flush();
+ }
+ }
+ }
+ void Record(System.Text.StringBuilder line,string id,GameObject go){
+ var v=go.transform.position;var r=go.GetComponentInChildren<Renderer>();var c=go.GetComponent<Collider2D>();
+ line.AppendFormat(System.Globalization.CultureInfo.InvariantCulture," {0},{1:F4},{2:F4},{3},{4}",id,v.x,v.y,r&&r.enabled?1:0,c&&c.enabled?1:0);
+ }
+ IEnumerator Start(){
+ bool host=role=="Host";
+ yield return Wait(()=>Scenes.GetActiveScene().name=="Menu_Title","Title",100);
+ foreach(var a in AppDomain.CurrentDomain.GetAssemblies())if(a.GetName().Name=="SharedBoss")t=a.GetType("SharedBoss");
+ m=t.GetField("instance",(BindingFlags)40).GetValue(null);
+ Note("Version "+Call("GetVersion"));
+ yield return new WaitForSecondsRealtime(2);
+
+ bool recover=File.Exists(dir+"recover");
+ Note("main "+UIManager.instance.menuState);Pic("title");
+ yield return new WaitForSecondsRealtime(.5f);
+ Call("Open24");
+ if(((string[])Get("summaries25"))[1]!=""){Put("preview25",1);yield return new WaitForSecondsRealtime(.55f);Pic("lobby");yield return new WaitForSecondsRealtime(.5f);Put("preview25",0);}
+ if(!recover){
+ if(!File.Exists(Path.Combine(Application.persistentDataPath,"Nailmates","campaign-1","profile.txt")))Call("New24",2);
+ yield return Wait(()=>!(bool)Get("loading24"),"created",12);
+ Note("copy "+Get("message24"));
+ }
+ yield return new WaitForSecondsRealtime(.5f);Pic("campaign");
+ yield return new WaitForSecondsRealtime(.5f);
+ Call("Launch24",1);
+ yield return new WaitForSecondsRealtime(13);
+ Note("scene "+Scenes.GetActiveScene().name+" slot "+Get("Current22")+" campaign "+Get("Campaign22")+" error "+Get("message24"));
+ if(!(bool)Get("Campaign22")||!HeroController.instance){Application.Quit();yield break;}
+ var p=PlayerData.instance;
+ Note("loaded geo "+p.geo);
+ Check(p);Note("recovery archive "+Directory.GetDirectories(Path.Combine(Application.persistentDataPath,"Nailmates","campaign-1"),"recovery-*").Length);
+ if(recover){Check(p);Application.Quit();yield break;}
+ Put("alias",host?"QAHost":"QAGuest");Put("nick",host?"QAHost":"QAGuest");
+ Put("listed",false);
+ p.geo=host?321:654;p.grubsCollected=host?3:6;p.simpleKeys=host?2:1;
+ p.SetBool("nailsmithKilled",host);p.SetBool("nailsmithSpared",!host);
+ p.hasDoubleJump=host;p.hasAcidArmour=!host;p.openedLoveDoor=host;p.openedCityGate=!host;
+ p.hornet1Defeated=host;p.mawlekDefeated=!host;p.openedGreenpath=host;p.openedDeepnest=!host;
+ p.fireballLevel=host?2:1;p.quakeLevel=host?1:2;
+ if(host){Call("StartRoom",true,"");yield return Wait(()=>Get("link")!=null&&(bool)Get("link").GetType().GetField("ready").GetValue(Get("link")),"host");
+ var l=Get("link");if(l==null)yield break;string key=(string)l.GetType().GetField("code").GetValue(l);
+ File.WriteAllText(dir+"invite",(string)Call("Invite231",key));}
+ else{yield return Wait(()=>File.Exists(dir+"invite"),"invite",80);string url=File.ReadAllText(dir+"invite");
+ Call("StartRoom",false,url.Replace("0.26.0","0.23.0"));
+ Note("mismatch rejected "+(Get("link")==null)+" "+Get("roomMessage"));
+ Call("StartRoom",false,url);}
+ yield return Wait(()=>(bool)Get("Fresh"),"connected",60);
+ if(!(bool)Get("Fresh")){Note("failed "+Get("roomMessage"));yield break;}
+
+
+ yield return Wait(()=>(string)Get("peer24")!="","campaign found",10);
+ yield return Barrier("ready25");
+ bool second=File.Exists(dir+"again");if(!second){
+ if(host)Call("Link24");
+ yield return new WaitForSecondsRealtime(2);
+ Note("one-sided no merge "+(p.hasDoubleJump==host&&p.hasAcidArmour!=host));
+ if(!host)Call("Link24");
+ }else Note("automatic reconnect");
+ yield return Wait(()=>(bool)Get("active24"),"linked",12);
+ Note("status "+Get("status24")+" safe "+Get("Safe24")+" notice "+Get("notice"));
+ yield return new WaitForSecondsRealtime(9);
+ Note("state "+Get("Safe24")+" "+Get("active24")+" "+Get("dirty24")+" "+Get("due24")+" now "+Get("Now")+" "+Get("notice"));Check(p);
+ Note("matched "+(Get("checkpoint22").Equals(Get("theirCheckpoint22")))+" "+Get("checkpoint22"));
+ var gm=GameManager.instance;
+ Note("restored pin "+Get("place25"));
+ p.atBench=false;p.permadeathMode=0;p.health=9;p.maxHealth=9;
+ Put("objective",host?"Meet at the station":"Find the next grub");Call("SendProfile");
+ gm.ChangeToScene("GG_Workshop","door1",0f);
+ yield return new WaitForSecondsRealtime(10);
+ yield return Wait(()=>(bool)Get("Same"),"workshop together",12);
+ var knight=HeroController.instance;
+ knight.RegainControl();
+ knight.transform.position+=Vector3.right*(host?5f:6.85f);
+ yield return new WaitForSecondsRealtime(1);
+ Note("standing "+Call("Still")+" "+knight.transform.position+" peer "+Get("partnerPos"));
+ Put("pet26",host?2:1);Put("help26",true);if(host){Put("hard26",true);Call("Board26");}
+ yield return Wait(()=>(int)Get("otherPet26")!=0&&(bool)Get("hard26")&&(bool)Get("active24"),"duo ready",10);
+ Put("book",true);Put("tab19",13);Put("pad26",true);Put("focus26",0);
+ yield return new WaitForSecondsRealtime(.4f);Pic("controller");Put("press26",true);
+ yield return new WaitForSecondsRealtime(.5f);Note("controller opened "+Get("tab19"));Put("pad26",false);Put("tab19",13);
+ foreach(int i in new[]{3,4,5}){Call("Page26",i);yield return new WaitForSecondsRealtime(.5f);Pic("chapter"+i);yield return new WaitForSecondsRealtime(.4f);}
+ yield return Barrier("invite26");
+ if(host)Call("Offer26");
+ yield return Wait(()=>(string)Get("offered26")!="","invited",6);
+ Note("invitation "+Get("offered26")+" notice "+Get("notice"));
+ Pic("invited");yield return new WaitForSecondsRealtime(.9f);
+ if(!host)Call("Accept26");
+ yield return Wait(()=>Scenes.GetActiveScene().name=="GG_Gruz_Mother","dream",15);
+ yield return new WaitForSecondsRealtime(4);
+ if(!(bool)Get("myReady"))Call("ToggleReady");
+ yield return Wait(()=>(bool)Get("Same")&&(bool)Call("ActiveFight"),"fighting",20);
+ Note("room "+Scenes.GetActiveScene().name+" linked "+Get("active24")+" hard "+Get("hard26"));
+ foreach(DictionaryEntry en in (IDictionary)Get("bosses")){
+ var boss=(HealthManager)en.Value;if(boss)Note("boss "+boss.name+" hp "+boss.hp);
+ }
+ Note("scaled "+Get("scaled26").GetType().GetProperty("Count").GetValue(Get("scaled26"),null));
+ yield return new WaitForSecondsRealtime(3);
+ Pic("dream");yield return new WaitForSecondsRealtime(1);
+ yield return Barrier("quit26");
+ Application.Quit();
+ }
+ void Check(PlayerData p){
+ Note("merged "+(p.hasDoubleJump&&p.hasAcidArmour&&p.openedLoveDoor&&p.openedCityGate&&p.hornet1Defeated&&p.mawlekDefeated&&p.openedGreenpath&&p.openedDeepnest&&p.fireballLevel==2&&p.quakeLevel==2));
+ Note("personal "+p.geo+" "+p.grubsCollected+" "+p.simpleKeys+" "+p.GetBool("nailsmithKilled")+" "+p.GetBool("nailsmithSpared"));
+ }
+}

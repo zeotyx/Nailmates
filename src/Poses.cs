@@ -26,9 +26,13 @@ public sealed partial class SharedBoss {
             if(!sprite){Clear();return "no sprite";}
             if(target!=sprite){Clear();target=sprite;original=sprite.spriteId;}
             if(sprite.spriteId!=shown){Restore();original=sprite.spriteId;}
-            if(id!=4&&id!=0)Restore();
+            if(id!=4&&id!=0&&id<10)Restore();
             string clip;float f;
-            if(id==7){clip="LookUp";f=.45f-.42f*Mathf.Cos(elapsed*3);}
+            if(id==10){clip="Sit Idle";f=-1;}
+            else if(id==11){clip="Sitting Asleep";f=-1;}
+            else if(id==12){clip="Airborne";f=.5f-.5f*Mathf.Cos(elapsed*8);}
+            else if(id==9){clip="LookUp";f=.5f-.5f*Mathf.Cos(elapsed*3);}
+            else if(id==7){clip="LookUp";f=.45f-.42f*Mathf.Cos(elapsed*3);}
             else if(id==8){clip="LookDown";f=.72f-.27f*Mathf.Cos(elapsed*5);}
             else if(id==5){clip="LookDown";f=Mathf.Clamp01(elapsed*3);}
             else if(id==6){clip="Sitting Asleep";f=-1;}
@@ -49,7 +53,7 @@ public sealed partial class SharedBoss {
             var frame=c.frames[k];shown=frame.spriteId;
             if(sprite.spriteId!=shown){adjusted=null;baseline=null;}
             if(sprite.spriteId!=shown)sprite.SetSprite(frame.spriteCollection,shown);
-            if(id==4||id==0){
+            if(id==4||id==0||id>=10){
                 var mf=sprite.GetComponent<MeshFilter>();
                 if(mf&&mf.sharedMesh){
                     var mesh=mf.sharedMesh;
@@ -61,7 +65,14 @@ public sealed partial class SharedBoss {
                             float u=Mathf.Clamp01((elapsed%.82f-.12f)/.5f);
                             shift=elapsed>=1.64f?0:-4*u*(1-u)*(elapsed<.82f?1.05f:1.55f);
                         }
-                        for(int j=0;j<v.Length;j++)v[j].y=baseline[j].y-shift;
+                        if(id>=10){
+                            shift=id==10?.08f*Mathf.Sin(elapsed*7):id==11?.22f+.03f*Mathf.Cos(elapsed*3):-.65f*Mathf.Abs(Mathf.Sin(elapsed*5));
+                        }
+                        float tilt=id==12?.21f*Mathf.Sin(elapsed*5):id==11?.16f*Mathf.Sin(elapsed*2):0;
+                        for(int j=0;j<v.Length;j++){
+                            v[j].x=baseline[j].x-tilt*baseline[j].y;
+                            v[j].y=baseline[j].y-shift+tilt*baseline[j].x;
+                        }
                         mesh.vertices=v;
                     }
                 }
@@ -95,10 +106,10 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance;
         if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
         var anim=h.GetComponent<tk2dSpriteAnimator>();
-        localFrame=ownPose.Paint(h.gameObject,anim,Comfort25?8:paired==2?7:Carried||Rider22||Sleep22?6:paired==5?4:Hugging?5:pose,Comfort25?Now:paired!=0?Now-pairStart:Now-began);
+        localFrame=ownPose.Paint(h.gameObject,anim,paired==6?12:paired==7?9:Comfort25?8:paired==2?7:Rider22?10:Sleep22?11:Carried?6:paired==5?4:Hugging?5:pose,paired>=4&&paired<=6?Rhythm26:Comfort25?Rhythm26:paired!=0?Now-pairStart:Now-began);
         GameObject remote=null;
-        if(Same&&(ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
+        if(Same&&(paired>=6||ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
             foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
-        otherFrame=otherPose.Paint(remote,anim,ComfortPeer25?8:paired==2?7:Carrying||Mount22||Sleep22?6:paired==5?4:Hugging?5:peerPose,ComfortPeer25?Now:paired!=0?Now-pairStart:Now-peerBegan);
+        otherFrame=otherPose.Paint(remote,anim,paired==6?12:paired==7?9:ComfortPeer25?8:paired==2?7:Mount22?10:Sleep22?11:Carrying?6:paired==5?4:Hugging?5:peerPose,paired>=4&&paired<=6?Rhythm26:ComfortPeer25?Rhythm26:paired!=0?Now-pairStart:Now-peerBegan);
     }
 }

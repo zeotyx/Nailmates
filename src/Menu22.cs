@@ -5,7 +5,7 @@ public sealed partial class SharedBoss {
     int keyPage22,undoIndex22=-1,choice22=-1;
     KeyCode undo22;
     readonly string[] actions22={"Wave","Bow","Laugh","Heart","Sit","Hug","Hold","Carry","Photo","Capture","Wheel","Ready","Travel","Menu","Ping","SOUL","Ward","Retry","Ride","Sleep"};
-    readonly string[] tabs22={"Party","Wardrobe","Combat","Journal","Controls","Friends","Room rules","Connection","Campaign","Journey","Display","Adventure","Together"};
+    readonly string[] tabs22={"Party","Wardrobe","Combat","Journal","Controls","Friends","Room rules","Connection","Campaign","Journey","Display","Adventure","Together","Duet"};
     static readonly KeyCode[] extra22={KeyCode.Tab,KeyCode.R,KeyCode.T,KeyCode.F12,KeyCode.P,KeyCode.F7,KeyCode.F8,KeyCode.F9,KeyCode.B,KeyCode.N};
     void Capture22(int i,KeyCode k){
         if(k==KeyCode.Escape){bind=-1;return;}
@@ -76,21 +76,22 @@ public sealed partial class SharedBoss {
         Rect R(float x,float y,float w,float h)=>new Rect((Screen.width-740*s)/2+x*s,(Screen.height-460*s)/2+y*s,w*s,h*s);
         GUI.depth=-100;Frame20(R(0,0,740,460),s);
         int[] group=tab19==1||tab19==4||tab19==6||tab19==7||tab19==10||tab19==11
-            ?new[]{1,4,6,7,10,11}:new[]{0,12,8,9,2,3,5};
+            ?new[]{1,4,6,7,10,11}:new[]{0,13,12,8,9,2,3,5};
         bool options=group.Length==6;
         if(ActionButton(R(22,30,170,42),options?"Party":"Settings",s*.83f)){bind=-1;tab19=options?0:4;}
         for(int row=0;row<group.Length;row++){
             int i=group[row];
-            var rect=R(25,82+row*41,166,38);
+            var rect=R(25,76+row*38,166,36);
             if(tab19==i)GUI.DrawTexture(rect,BarImage("button"));
             Label(rect,tabs22[i],17*s,i==tab19?Color.white:dyes[1]);
-            if(GUI.Button(rect,GUIContent.none,GUIStyle.none)){tab19=i;bind=-1;GUI.FocusControl(null);}
+            if(PadButton26(rect)||GUI.Button(rect,GUIContent.none,GUIStyle.none)){tab19=i;bind=-1;GUI.FocusControl(null);}
         }
         Stroke(R(199,40,0,0).center,R(199,415,0,0).center,s,new Color(.4f,.55f,.67f));
         Label(R(220,32,486,38),tabs22[tab19],25*s,Color.white);
         if(ActionButton(R(22,384,170,40),"Close   "+KeyText(keys19[13]),s*.76f)){Save19();book=false;bind=-1;}
         if(Now<noticeUntil)Label(R(205,404,520,26),notice,15*s,dyes[3]);
-        if(tab19==12)Hall25(R,s);
+        if(tab19==13)Menu26(R,s);
+        else if(tab19==12)Hall25(R,s);
         else if(tab19==11)AdventureMenu23(R,s);
         else if(tab19==4){
             for(int j=0;j<6;j++){

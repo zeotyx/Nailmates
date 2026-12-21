@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.25.0";
+    public override string GetVersion() => "0.26.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -316,6 +316,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             var key=retryCode;retryCode=null;StartRoom(retryHost,key);
         }
         if(link==null)return;
+        // A dropped guest may leave the relay socket open without forwarding packets.
+        if(link.host&&link.paired&&wasConnected&&heard>=0&&Now-heard>10&&Hosting&&Connected){
+            Retry();return;
+        }
         if(link.closed || (link.host && !Hosting)){
             if(link.error!=null)Log("Room connection: "+link.error);
             if(wasConnected||recovering)Retry();else Leave(link.ready?"Room closed":"Check code or connection");return;
@@ -379,14 +383,15 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         GUI.DrawTexture(area,BarImage("button"));
         GUI.color=old;
         Label(new Rect(area.x+area.width*.145f,area.y,area.width*.71f,area.height),caption,(area.width<150*scale?17:22)*scale,over?Color.white:new Color(.97f,.99f,1f));
-        return GUI.Button(area,GUIContent.none,GUIStyle.none);
+        return PadButton26(area)||GUI.Button(area,GUIContent.none,GUIStyle.none);
     }
     bool configuring,browsing,listed,allowFight=true;
     int page;
     string roomName="Hallownest";
     internal void Draw(){
+        BeginPad26();
         if(Title24())return;
-        if(book){Menu22();return;}Hud22();if(!hide22)PairDraw();ExtraDraw();if(photo&&!MenuActive()){GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height*.09f),Texture2D.blackTexture);GUI.DrawTexture(new Rect(0,Screen.height*.91f,Screen.width,Screen.height*.09f),Texture2D.blackTexture);return;}if(!hide22)DrawBars();CoopHUD();Shield();
+        if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(photo&&!MenuActive()){GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height*.09f),Texture2D.blackTexture);GUI.DrawTexture(new Rect(0,Screen.height*.91f,Screen.width,Screen.height*.09f),Texture2D.blackTexture);return;}if(!hide22)DrawBars();CoopHUD();Shield();
         if(!MenuActive())return;
         float scale=Mathf.Min(Screen.width*.31f/320f,Screen.height*.76f/400f,1.65f);
         float x=Screen.width*.054f, y=(Screen.height-400*scale)/2;
@@ -781,7 +786,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             scan=Time.time+0.15f; bosses.Clear();owners.Clear();
             foreach(var h in UnityEngine.Object.FindObjectsOfType<HealthManager>()) {
                 if(h.gameObject.scene!=current || h.hp<=0 || !Recognize(h)) continue;
-                var key=Key(h);
+                Scale26(h);var key=Key(h);
                 if(bosses.TryGetValue(key,out var existing)) {if(!existing || existing.gameObject!=h.gameObject)bosses[key]=null;continue;} bosses[key]=h;
                 var controller=Control(h);
                 if(controller && Hosting) owners[controller.Fsm]=key;
@@ -847,7 +852,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(distance>5f)Repair22();
         if(int.TryParse(p[9],out int live)&&live>0&&live<=100000){
             if(int.TryParse(p[10],out int ceiling)&&ceiling>=live&&ceiling<=100000&&(!scores.TryGetValue(h,out var previous)||previous[2]<ceiling)){scores[h]=new[]{0,0,ceiling};h.hp=live;}
-            if(Room22=="GG_Radiance"&&h.hp!=live)h.hp=live;
+            if((Room22=="GG_Radiance"||hard26&&(Room22=="GG_Gruz_Mother"||Room22=="GG_Brooding_Mawlek"||Room22=="GG_Hive_Knight"))&&h.hp!=live)h.hp=live;
             if(Now<catchUntil&&catchRoom==Scenes.GetActiveScene().name){caughtUp=true;h.hp=live;}
         }
         var local=f ? f.ActiveStateName??"" : "";
@@ -913,12 +918,13 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             return;
         }
         int before = h.hp;
+        if(hit.AttackType==AttackTypes.Nail&&hit.Source&&(hit.Source.name.Contains("Great Slash")||hit.Source.name.Contains("Dash Slash")||hit.Source.name.Contains("Cyclone")))Charged26();
         string key = Room22=="Crossroads_01"&&!Recognize(h)?BugKey22(h):Key(h);
         orig(h,hit);
         ShowHit(h,before);
         int amount = before - Math.Max(0,h.hp);
         if(amount>0 && !Hosting && Same && Recognize(h))damage22+=amount;
-        if(amount>0 && Hosting){int more=Math.Min(Math.Max(0,h.hp-1),Strike19(h,false,amount));h.hp-=more;amount+=more;Credit(h,amount,false);}
+        if(amount>0 && Hosting){int more=Math.Min(Math.Max(0,h.hp-1),Strike19(h,false,amount)+(Recognize(h)?Bonus26():0));h.hp-=more;amount+=more;Credit(h,amount,false);}
         if (amount <= 0 || amount > 9999) return;
         try {
             pipe.Broadcast("hit", token + "." + (++sequence) + "|" + amount + "|" + key,true,true);
@@ -954,7 +960,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         applying = true;
         try {
             int prior=target.hp;
-            if(Hosting)amount+=Strike19(target,true,amount);if(Hosting)Credit(target,Math.Min(prior,amount),true);
+            if(Hosting)amount+=Strike19(target,true,amount)+(Recognize(target)?Bonus26():0);if(Hosting)Credit(target,Math.Min(prior,amount),true);
             target.hp = Math.Max(0,target.hp - amount);
             ShowHit(target,prior);
             if (target.hp == 0) target.Die(null, AttackTypes.Generic, true);

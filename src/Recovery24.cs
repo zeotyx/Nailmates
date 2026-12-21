@@ -141,7 +141,7 @@ public sealed partial class SharedBoss {
                 for(int j=-1;j<=1;j++)Stroke(tip,c+new Vector2(6*d,j*5)*s,1.3f*s,Color.white);
             }
         }
-        return GUI.Button(r,GUIContent.none,GUIStyle.none);
+        return PadButton26(r)||GUI.Button(r,GUIContent.none,GUIStyle.none);
     }
     bool Title24(){
         if(Room22!="Menu_Title"){menu24=false;selected24=0;return false;}

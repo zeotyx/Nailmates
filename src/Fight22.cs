@@ -47,7 +47,7 @@ public sealed partial class SharedBoss {
         if(!Same){smoothRoom22="";return;}
         float delta=Vector2.Distance(smooth22,partnerPos);
         smooth22=smoothRoom22!=partnerRoom||delta>3.5f||Now-heard>.45f||reduce22?
-            partnerPos:Vector2.Lerp(smooth22,partnerPos,1-Mathf.Exp(-Rate231()*Time.unscaledDeltaTime));
+            partnerPos:Vector2.Lerp(smooth22,partnerPos,1-Mathf.Exp(-Mathf.Lerp(Rate231(),40f,Mathf.Clamp01(delta/2f))*Time.unscaledDeltaTime));
         smoothRoom22=partnerRoom;
         foreach(var p in pipe.ClientApi.ClientManager.Players){
             if(!p.IsInLocalScene||p.Username==alias||!p.PlayerObject)continue;

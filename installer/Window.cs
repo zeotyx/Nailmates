@@ -102,7 +102,7 @@ partial class Setup {
    label.Text="Nailmates "+Current;
    storeNotice.Text=t("Remove the mod here before uninstalling this app from Windows.","Před odinstalováním aplikace odeberte mod zde.");
 #else
-   auto.Text=t("Automatically download the latest 0.25.x when installing","Při instalaci automaticky stáhnout nejnovější verzi 0.25.x");
+   auto.Text=t("Automatically download the latest 0.26.x when installing","Při instalaci automaticky stáhnout nejnovější verzi 0.26.x");
 #endif
    diag.Text=t("Check files","Kontrola");relay.Text=t("Test relay","Test spojení");guide.Text=help?t("Open Steam","Otevřít Steam"):t("Version guide","Změna verze");
    remove.Text=t("Uninstall","Odinstalovat");launch.Text=t("Launch game","Spustit hru");install.Text=t("Install Nailmates","Instalovat Nailmates");

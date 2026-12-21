@@ -15,7 +15,7 @@ public sealed partial class SharedBoss {
                 Vector2 measured=(point-previous.position)/dt;
                 if(measured.sqrMagnitude<3600 && velocity.sqrMagnitude<1){
                     velocity=measured.sqrMagnitude<.01f?Vector2.zero:
-                        Vector2.Lerp(previous.speed,measured,.65f);
+                        Vector2.Lerp(previous.speed,measured,Vector2.Dot(previous.speed,measured)<0?1f:.65f);
                 }
             }
         }
