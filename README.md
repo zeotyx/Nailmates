@@ -2,13 +2,39 @@
 
 # Nailmates
 
-**Two players. One journey through Hallownest.**
+<img src="docs/images/moths.gif" alt="Two moths meet over a silver flourish" width="800">
 
-Fight bosses together, find your partner on the map, and carry them to safety.
+**A two-player co-op mod for Hollow Knight on Steam**
+
+Find your partner on the map, fight a boss together or carry each other to safety.
+
+Public preview **0.24.1** · Both players need game version **1.5.78.11833**.
 
 [**Download Linux x86-64**](https://github.com/zeotyx/Nailmates/releases/download/v0.24.1/Nailmates-0.24.1-Linux-x86_64.tar.gz) · [**Download Windows installer**](https://github.com/zeotyx/Nailmates/releases/download/v0.24.1/Nailmates-Setup-0.24.1.exe)　·　[Player guide](https://zeotyx.github.io/Nailmates/)　·　[Roadmap](ROADMAP.md)　·　[Changes](CHANGELOG.md)
 
 </div>
+
+[Watch the gesture previews](https://zeotyx.github.io/Nailmates/#gestures) · [Installation](#install) · [Controls](#default-controls)
+
+## From the development builds
+
+<p align="center">
+<img src="docs/images/gestures.gif" width="360" alt="Five game captures in sequence showing a high five, dance, hug, piggyback ride and rest">
+<br><em>High five · Dance · Hug · Piggyback · Rest</em>
+</p>
+
+These stills come from a 0.26 playtest. The public download above remains **0.24.1**. The [development roadmap](https://github.com/zeotyx/Nailmates/blob/codex/nailmates-0.28/ROADMAP.md) tracks work through 0.28, including flower and kiss gestures.
+
+<details>
+<summary>See the new menus and lobby design</summary>
+
+<img src="docs/images/title-026.png" width="48%" alt="Multiplayer under Start Game"><img src="docs/images/menu-026.png" width="48%" alt="The four co-op menu categories">
+
+The title and menu are 0.26.1 screenshots. The lantern lobby below is a 0.27 design mockup with private skins. The public package includes the normal Knight.
+
+![Lobby design with Little Grimm and Lace](docs/images/lobby-027.png)
+
+</details>
 
 ## 0.24.1 • Linked campaigns
 
@@ -17,6 +43,9 @@ Choose **Multiplayer** on the title screen. On each PC, copy a normal save into 
 The merge keeps supported movement abilities, spells, nail arts, boss and Dreamer milestones, station access, doors, shortcuts and selected NPC introductions. Geo, collectibles, consumables, benches, branching quest decisions and individual scene objects remain local. Re-enter a room to refresh its state. This preview does not synchronize every quest or scripted scene.
 
 Quit to the title screen outside combat to request an automatic checkpoint. For manual confirmation, choose **Save checkpoint together** and confirm the same **Matched** timestamp on both computers. Multiplayer can recover an unreadable campaign from verified local checkpoints. Progress after the last good save can be lost. Back up your entire save directory before upgrading. Keep session files private.
+
+<details>
+<summary>Connection settings, adventure tools and earlier changes</summary>
 
 ## 0.23.1 • Playing together
 
@@ -38,6 +67,8 @@ Use Connection to change motion, refresh a fight or toggle direction and goal hi
 Open Adventure from the co-op menu to save three character looks, choose titles, adjust RGB nail colors, scale partner masks and view session history. Inventory summaries require opt-in each session. Godhome adds personal time goals, per-arena records and optional victory photos. Photos use a recent combat frame to avoid the white transition. Find them under Nailmates/Victories in the game's save directory.
 
 Install the same version on both computers. Public packages include the normal Knight. Boss sync is experimental.
+
+</details>
 
 ## Before you download
 

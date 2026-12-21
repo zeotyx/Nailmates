@@ -1,0 +1,50 @@
+body:before,h1:after{display:none}
+html{background:#060b15;color:#d4deed;font:17px/1.65 system-ui,sans-serif}
+body{max-width:1120px}
+nav{gap:clamp(12px,3vw,42px);background:none}
+nav a,.poses button,button,.brand{font:1.13rem Georgia,serif;text-decoration:none;color:#edf2fe}
+.brand{font-size:1.6rem;margin-right:auto;font-variant:small-caps}
+nav,section,header,footer{border-color:#2a3849}
+header{grid-template-columns:1fr 1fr;padding:60px 0 74px;gap:6%}
+h1,h2,h3{color:#f4f6fd;font-weight:400}
+h1{font-size:clamp(4rem,8vw,6.8rem);letter-spacing:-.045em;line-height:1;margin:20px 0 26px}
+h2{font-size:clamp(2rem,4vw,3rem);margin:.35em 0 .65em}
+h3{font:1.6rem Georgia,serif}
+small{font:1.05rem Georgia,serif;color:#f2d3a8}
+.intro>p:not(.fine){font:1.36rem/1.48 Georgia,serif;max-width:36ch}
+.fine,figcaption,footer{color:#a5b9cf;font-size:.86rem}
+.downloads{margin:28px 0 24px;gap:16px}
+.downloads a.download,.effects button,#invite button{border:1px solid #8799af;border-radius:2px;background:#111f30;padding:14px 24px;color:#fff;font:1.16rem Georgia,serif;margin:0}
+.downloads a.preferred,.effects button[aria-pressed=true]{background:#e5eefa;color:#091322}
+.downloads a.download:hover,.effects button:hover,#invite button:hover{background:#fff2da;color:#111927}
+.stage{position:relative;margin:0 auto;width:92%;max-width:480px}
+svg{display:block;width:100%;height:auto}
+figcaption{text-align:center;padding:18px 0 0}
+.poses button{position:absolute;top:44%;font-size:2.6rem;background:none;border:0;width:44px;height:60px;line-height:1}
+#prev{left:-8%}#next{right:-8%}
+.poses button:hover,nav a:hover{color:#f6cb98}
+#gestures{text-align:center}
+#gestures p{margin:16px auto;max-width:60ch}
+#theatre{max-width:660px;margin:12px auto}
+.effects button{margin:6px;min-width:160px}
+.pair{grid-template-columns:1fr 1fr;gap:36px;margin-top:30px}
+.pair a{display:block}
+img{border:1px solid #344454}
+.setup{float:right;width:44%;margin:0 0 24px 48px}
+section{display:flow-root}
+[hidden]{display:none!important}
+footer{text-align:center}
+@media(max-width:850px){
+ html{font-size:16px}
+ header{display:flex;flex-direction:column;text-align:center;padding:42px 0;gap:32px}
+ .downloads{align-items:center}
+ .stage{width:85%}
+ .intro p{margin-inline:auto}
+ .setup{float:none;margin:0 0 30px;width:100%}
+ .pair{display:block}
+ nav{flex-wrap:wrap;justify-content:center;padding:16px 0}
+ nav a{font-size:1rem}
+ .brand{width:100%;text-align:center}
+ .effects button{min-width:0;padding:12px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
