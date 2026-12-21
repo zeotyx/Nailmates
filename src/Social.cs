@@ -25,6 +25,8 @@ public sealed partial class SharedBoss {
     if(a.Length<3||a[0]==token)return;
     if(a[1]=="version22"){Hello27(a);return;}
     if(!Compatible27||a[0]!=peer27)return;
+    if(a[1]=="bond28"){BondRead28(a);return;}
+    if(a[1]=="campaign28"){CampaignRead28(a);return;}
     Receive26(a);Receive25(a);Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
 
     if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=9)peerWant=req;

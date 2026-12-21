@@ -19,12 +19,13 @@ public sealed partial class SharedBoss {
         "openedTown openedTownBuilding openedCrossroads openedGreenpath openedRuins1 openedRuins2 openedFungalWastes openedRoyalGardens openedRestingGrounds openedDeepnest openedStagNest openedHiddenStation "+
         "openedMapperShop openedSlyShop openedPalaceGrounds metStag metRelicDealer metRelicDealerShop metIselda metSlyShop metNailsmith metNailmasterMato metNailmasterSheo metNailmasterOro metLegEater metHunter "+
         "visitedDirtmouth visitedCrossroads visitedGreenpath visitedFungus visitedHive visitedRuins visitedMines visitedRoyalGardens visitedFogCanyon visitedDeepnest visitedRestingGrounds visitedWaterways visitedAbyss visitedOutskirts visitedWhitePalace visitedCliffs visitedAbyssLower visitedGodhome visitedMines10"
-    ).Split(' ');
+    ).Split(' ').Concat(encounters28).ToArray();
     static readonly string[] ranks24={"fireballLevel","quakeLevel","screamLevel","guardiansDefeated","stationsOpened"};
     static readonly int[] max24={2,2,2,3,20};
     static bool Identity24(string id)=>Guid.TryParseExact(id,"N",out _);
     string PairPath24(int slot)=>Path.Combine(Folder22(slot),"partners");
     void Stop24(){
+        ClearOffers28();
         active24=protecting24=false;peer24=offer24=remoteOffer24=last24="";
         status24="Link both campaigns to merge unlocks";
     }
@@ -61,7 +62,7 @@ public sealed partial class SharedBoss {
         bool changed=false;
         for(int i=0;i<milestones24.Length;i++){
             string key=milestones24[i];
-            if((data[i/8]&(1<<(i%8)))==0||p.GetBool(key))continue;
+            if(Skip28(p,key)||(data[i/8]&(1<<(i%8)))==0||p.GetBool(key))continue;
             p.SetBool(key,true);changed=true;
         }
         for(int i=0;i<ranks24.Length;i++){

@@ -4,8 +4,8 @@ public sealed partial class SharedBoss {
     bool reduce22,hints22=true,wheel22;
     int keyPage22,undoIndex22=-1,choice22=-1;
     KeyCode undo22;
-    readonly string[] actions22={"Wave","Bow","Laugh","Heart","Sit","Hug","Hold","Carry","Photo","Capture","Wheel","Ready","Travel","Menu","Ping","SOUL","Ward","Retry","Ride","Sleep"};
-    static readonly KeyCode[] extra22={KeyCode.Tab,KeyCode.R,KeyCode.T,KeyCode.F12,KeyCode.P,KeyCode.F7,KeyCode.F8,KeyCode.F9,KeyCode.B,KeyCode.N};
+    readonly string[] actions22={"Wave","Bow","Laugh","Heart","Sit","Hug","Hold","Carry","Photo","Capture","Wheel","Ready","Travel","Menu","Ping","SOUL","Ward","Retry","Ride","Sleep","Offer flower","Blow kiss"};
+    static readonly KeyCode[] extra22={KeyCode.Tab,KeyCode.R,KeyCode.T,KeyCode.F12,KeyCode.P,KeyCode.F7,KeyCode.F8,KeyCode.F9,KeyCode.B,KeyCode.N,KeyCode.J,KeyCode.K};
     void Capture22(int i,KeyCode k){
         if(k==KeyCode.Escape){bind=-1;return;}
         if(k==KeyCode.F11||Array.FindIndex(keys19,v=>v==k)>=0&&keys19[i]!=k){Tell("Already bound - choose another key");return;}
@@ -22,6 +22,8 @@ public sealed partial class SharedBoss {
             if(photo)Photo(false);Toggle261();wheel22=false;
         }
         if(!Connected||book||!HeroController.instance||MenuActive()){wheel22=false;return;}
+        if(Press19(20))Gesture28(13);
+        if(Press19(21))Gesture28(14);
         if(Press19(11)){ToggleReady();sent=0;}
         if(Press19(12))RequestTravel();
         if(Press19(14))Ping19();
@@ -74,7 +76,10 @@ public sealed partial class SharedBoss {
         float s=Scale261;
         Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-462)*s,(Screen.height-460*s)/2+(y-(tab19>=11?26:0))*s,w*s,h*s);
         if(Index261(s))return;
-        if(tab19==14)Lobby27(R,s);
+        if(tab19==16)Gifts28(R,s);
+        else if(tab19==17)Story28(R,s);
+        else if(tab19==18)Team28(R,s);
+        else if(tab19==14)Lobby27(R,s);
         else if(tab19==15)Updates27(R,s);
         else if(tab19==13)Menu26(R,s);
         else if(tab19==12)Hall25(R,s);

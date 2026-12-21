@@ -28,7 +28,9 @@ public sealed partial class SharedBoss {
             if(sprite.spriteId!=shown){Restore();original=sprite.spriteId;}
             if(id!=4&&id!=0&&id<10)Restore();
             string clip;float f;
-            if(id==10){clip="Sit Idle";f=-1;}
+            if(id==13){clip="LookDown";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*3);}
+            else if(id==14){clip="LookUp";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*4);}
+            else if(id==10){clip="Sit Idle";f=-1;}
             else if(id==11){clip="Sitting Asleep";f=-1;}
             else if(id==12){clip="Airborne";f=.5f-.5f*Mathf.Cos(elapsed*8);}
             else if(id==9){clip="LookUp";f=.5f-.5f*Mathf.Cos(elapsed*3);}
@@ -65,7 +67,8 @@ public sealed partial class SharedBoss {
                             float u=Mathf.Clamp01((elapsed%.82f-.12f)/.5f);
                             shift=elapsed>=1.64f?0:-4*u*(1-u)*(elapsed<.82f?1.05f:1.55f);
                         }
-                        if(id>=10){
+                        if(id>=13){shift=.09f*Mathf.Sin(elapsed*Mathf.PI);}
+                        else if(id>=10){
                             shift=id==10?.08f*Mathf.Sin(elapsed*7):id==11?.22f+.03f*Mathf.Cos(elapsed*3):-.65f*Mathf.Abs(Mathf.Sin(elapsed*5));
                         }
                         float tilt=id==12?.21f*Mathf.Sin(elapsed*5):id==11?.16f*Mathf.Sin(elapsed*2):0;
@@ -86,7 +89,7 @@ public sealed partial class SharedBoss {
         SocialSend("pose|"+id+"|"+change);
     }
     void ReadPose(string id,string seq){
-        if(!int.TryParse(id,out int v)||v< -1||v>4||v==3||!int.TryParse(seq,out int version)||version<=peerChange)return;
+        if(!int.TryParse(id,out int v)||v< -1||(v>4&&v!=13&&v!=14)||v==3||!int.TryParse(seq,out int version)||version<=peerChange)return;
         peerChange=version;peerPose=v;peerBegan=Now;
     }
     bool Still(){

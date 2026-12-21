@@ -99,13 +99,13 @@ public sealed partial class SharedBoss {
         var p=PlayerData.instance;var h=HeroController.instance;
         if(!h||!Same||hp<1||remoteDown!=0||p.permadeathMode!=0||p.health<1||p.healthBlue>0||p.health>n||
            h.cState.dead||h.cState.hazardDeath||p.atBench||!h.cState.onGround||!h.acceptingInput)return n;
-        down=1;downScene=Scenes.GetActiveScene().handle;remaining=bleed;rescue=0;sent=0;
+        knockdown28=knockdown28==int.MaxValue?1:knockdown28+1;down=knockdown28;remoteDream28=0;downScene=Scenes.GetActiveScene().handle;remaining=bleed;rescue=0;sent=0;
         return p.health-1;
     }
     void Release(){
         var h=HeroController.instance;
         if(locked && h && !h.cState.dead && downScene==Scenes.GetActiveScene().handle)h.RegainControl();
-        locked=false;down=0;remaining=rescue=0;sent=0;
+        locked=false;down=0;remoteDream28=0;remaining=rescue=0;sent=0;
     }
     void Rescue(){
         var h=HeroController.instance;
@@ -115,7 +115,7 @@ public sealed partial class SharedBoss {
         remaining-=Time.deltaTime;if(Carried){rescue=0;if(remaining>0)return;}
         if(Same && remoteDown==0 && hp>0 && Vector2.Distance(h.transform.position,partnerPos)<3f)rescue+=Time.deltaTime;
         else rescue=0;
-        if(rescue>=revive){revived25++;
+        if(rescue>=revive||Now<remoteDream28&&Same&&remoteDown==0&&Near28(5)){remoteDream28=0;revived25++;
             Release();grace=Time.time+2;h.AddHealth(2);Tell("Revived");return;
         }
         if(remaining<=0 || (Same && remoteDown!=0)){
@@ -202,7 +202,7 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Rescue();
+        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;

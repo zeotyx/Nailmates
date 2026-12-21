@@ -86,11 +86,13 @@ public sealed partial class SharedBoss {
         }else if(page26==1){
             for(int i=0;i<acts26.Length;i++){
                 int mode=i==6?2:i>=4?i+4:i==2?4:i==3?5:i+6;
-                if(ActionButton(r(228,109+i*41,467,39),(want==mode?"Stop    ":peerWant==mode?"Accept    ":"")+acts26[i],s*.81f)){
+                if(ActionButton(r(228,106+i*35,467,34),(want==mode?"Stop    ":peerWant==mode?"Accept    ":"")+acts26[i],s*.81f)){
                     RequestPair(mode);book=false;
                 }
             }
 
+            if(ActionButton(r(228,351,229,36),"Offer flower",s*.8f))Gesture28(13);
+            if(ActionButton(r(463,351,232,36),"Blow kiss",s*.8f))Gesture28(14);
         }else if(page26==2){
             Text(0,"Both players must agree");
             Text(1,"Land three close nail swings to win");

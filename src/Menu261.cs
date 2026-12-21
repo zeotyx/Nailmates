@@ -3,8 +3,8 @@ public sealed partial class SharedBoss {
     // Each route points directly at an existing screen and its optional subpage.
     static readonly string[] categories261={"Party","Adventure","Appearance","Settings"};
     static readonly (string title,int tab,int page)[][] sections261={
-        new[]{("Chat and travel",0,0),("Fellowship",12,0),("Partners",13,0),("Gestures",13,1),("Friends",5,0),("Friendly duel",13,2),("Lobby",14,0)},
-        new[]{("Campaign",8,0),("Journey",9,0),("Objectives",3,0),("Field notes",12,1),("Combat",2,0),("Godhome",11,3),("Boss bingo",13,3),("Shared dreams",13,5),("Battle record",12,2)},
+        new[]{("Chat and travel",0,0),("Fellowship",12,0),("Partners",13,0),("Gestures",13,1),("Friends",5,0),("Friendly duel",13,2),("Lobby",14,0),("Teamwork",18,0)},
+        new[]{("Campaign",8,0),("Gifts",16,0),("Story",17,0),("Journey",9,0),("Objectives",3,0),("Field notes",12,1),("Combat",2,0),("Godhome",11,3),("Boss bingo",13,3),("Shared dreams",13,5),("Battle record",12,2)},
         new[]{("Wardrobe",1,0),("Titles and looks",11,0),("Nail color",11,1),("Keepsakes",12,3),("Memories",13,4)},
         new[]{("Controls",4,0),("Room rules",6,0),("Connection",7,0),("Display",10,0),("Party display",11,2),("History",11,4),("Updates",15,0)}
     };

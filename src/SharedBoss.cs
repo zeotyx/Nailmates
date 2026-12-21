@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.27.0";
+    public override string GetVersion() => "0.28.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -909,6 +909,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             // Unity can deliver trigger callbacks to disabled scripts.
             if(source && masked.Count!=0 && source.name==NailName &&
                source.GetComponent<DamageHero>() is DamageHero original && masked.ContainsKey(original))return;
+            if(amount>0&&Time.time>=shieldUntil&&Guard28(hazard))return;
             if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected)){
                 var health=PlayerData.instance;
                 int before=health==null?0:health.health+health.healthBlue;
@@ -929,7 +930,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         return h.gameObject.scene.name + "/" + path;
     }
     void Hit(On.HealthManager.orig_TakeDamage orig, HealthManager h, HitInstance hit) {
-        if (!sync || applying || h.hp <= 0 || !Connected) {
+        if (!sync || applying || h.hp <= 0 || !Connected || h.GetComponent<EnemyHitEffectsShade>()) {
             int prior=h.hp;orig(h,hit);ShowHit(h,prior);
             return;
         }
@@ -940,10 +941,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         ShowHit(h,before);
         int amount = before - Math.Max(0,h.hp);
         if(amount>0 && !Hosting && Same && Recognize(h))damage22+=amount;
-        if(amount>0 && Hosting){int more=Math.Min(Math.Max(0,h.hp-1),Strike19(h,false,amount)+(Recognize(h)?Bonus26():0));h.hp-=more;amount+=more;Credit(h,amount,false);}
+        if(amount>0 && Hosting){int more=Math.Min(Math.Max(0,h.hp-1),Strike19(h,false,amount)+(hit.AttackType==AttackTypes.Spell?Combine28(h,false):0)+(Recognize(h)?Bonus26():0));h.hp-=more;amount+=more;Credit(h,amount,false);}
         if (amount <= 0 || amount > 9999) return;
         try {
-            pipe.Broadcast("hit", token + "." + (++sequence) + "|" + amount + "|" + key,true,true);
+            pipe.Broadcast("hit", token + "." + (++sequence) + "|" + amount + "|" + key + (hit.AttackType==AttackTypes.Spell?"|spell":""),true,true);
         } catch(Exception e) { LogError(e.Message); }
     }
     void Receive(object sender, ReceivedEventArgs args) {
@@ -963,7 +964,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         if(data.EventName=="shot3") { Shot(data.EventData); return; }
         if (data.EventName != "hit" || data.EventData == null || data.EventData.Length > 512) return;
         var fields = data.EventData.Split('|');
-        if (fields.Length != 3 || fields[0].StartsWith(token + ".") ||
+        if ((fields.Length!=3&&(fields.Length!=4||fields[3]!="spell"))||!fields[0].StartsWith(peer27+".",StringComparison.Ordinal)||
             !int.TryParse(fields[1],out int amount) || amount < 1 || amount > 9999 ||
             !seen.Add(fields[0])) return;
         recent.Enqueue(fields[0]);
@@ -974,11 +975,11 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             if (target != null) { if(target.gameObject==h.gameObject)continue; return; }
             target = h;
         }
-        if (target == null) return;
+        if (target == null||target.GetComponent<EnemyHitEffectsShade>()) return;
         applying = true;
         try {
             int prior=target.hp;
-            if(Hosting)amount+=Strike19(target,true,amount)+(Recognize(target)?Bonus26():0);if(Hosting)Credit(target,Math.Min(prior,amount),true);
+            if(Hosting)amount+=Strike19(target,true,amount)+(fields.Length==4?Combine28(target,true):0)+(Recognize(target)?Bonus26():0);if(Hosting)Credit(target,Math.Min(prior,amount),true);
             target.hp = Math.Max(0,target.hp - amount);
             ShowHit(target,prior);
             if (target.hp == 0) target.Die(null, AttackTypes.Generic, true);

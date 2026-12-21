@@ -86,9 +86,13 @@ public sealed partial class SharedBoss {
     if(Event.current.type!=EventType.Repaint)return;
     var me=HeroController.instance.transform.position;
     Vector3 other=partnerPos;
-    foreach(var player in pipe.ClientApi.ClientManager.Players)if(player.IsInLocalScene&&player.PlayerObject){other=player.PlayerObject.transform.position;break;}
+    foreach(var player in pipe.ClientApi.ClientManager.Players)if(player.IsInLocalScene&&player.Username!=alias&&player.PlayerObject){other=player.PlayerObject.transform.position;break;}
     var a=ScreenAt(me);var b=ScreenAt(other);var mid=(a+b)*.5f;
     float u=Mathf.Abs(ScreenAt(me+Vector3.up).y-a.y);
+    if(!photo){
+        DrawGift28(a,b,pose,began,u);
+        DrawGift28(b,a,peerPose,peerBegan,u);
+    }
     if(Hugging||paired==2||paired==3||paired==7||paired==8){
         float t=Mathf.SmoothStep(0,1,(Now-pairStart)*3);
         for(int i=0;i<2;i++){

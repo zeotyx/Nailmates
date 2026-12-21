@@ -24,7 +24,23 @@ The numbered research sections below describe the original goals. Older menu pat
 
 - **Partial** • NPC introductions and selected world flags sync. Branching decisions stay local. Stag invitations and Geo gifts already exist. Keep wallets, bench choices and collectibles individual.
 - **Partial** • Controller navigation, synchronized gestures, HUD options, network smoothing and fight recovery exist. Measure them under jitter and on native Windows before release.
-- **Planned for 0.28** • NPC quest stages, mutual approval for story choices, collectible gifts, flower gifts, blowing kisses, partner parries, combined spells, protective dashes, Dream Nail rescue and shared Shade recovery.
+- **0.28.0 local preview** • Code compiled and inspected only. No gameplay or two-client verification yet. Both players need the same version.
+
+### 0.28 controls and limits
+
+| Feature | How it works |
+| --- | --- |
+| NPC progress | Linked campaigns share 16 non-branching conversation and encounter flags for Quirrel, Tiso and Bretta. Re-enter the room to refresh. |
+| Story decisions | Adventure → Story offers an existing Nailsmith outcome. The other player must be undecided at the cliff, accept and complete a backup. Local story events remain under game control. |
+| Collectible gifts | Adventure → Gifts offers a copy of an owned relic. The recipient can accept each of the four types once per save. Grub rescue credit stays local. |
+| Flower and kiss | J offers a cosmetic flower. K blows a kiss. Both actions are also under Party → Gestures and can be rebound in Settings → Controls. |
+| Parries and protective dashes | With team strikes enabled, a nearby slash or dash can guard one partner hit. The guard has a two-second cooldown. |
+| Combined spells | Hit the same recognized boss with spells within 0.85 seconds for up to 12 extra damage. |
+| Dream Nail rescue | Hold Dream Nail within five units of a downed partner for 0.85 seconds. |
+| Shade recovery | Both players enable Party → Teamwork in the same linked campaign room. Slash near the partner's Shade marker. The owner's game handles the payout. |
+
+### Longer term
+
 - **Later** • Additional Godhome challenges, colored spells, dash and respawn effects, traffic prioritization and the remaining optional modes. A walkable lobby is a separate idea.
 
 ## 0.24.0 • Linked campaigns

@@ -11,6 +11,7 @@ public sealed partial class SharedBoss {
     string Me27=>Plain(string.IsNullOrEmpty(nick)?alias:nick,14);
     string Them27=>string.IsNullOrEmpty(buddy)?"Partner":Plain(buddy,14);
     void Reset27(){
+        Reset28();
         peer27=profile27=version22=lastArea27=fight27=unlock27="";
         lobby27=bench27=false;releaseReady27=0;hello27=refresh27=ready27=intro27=newsEnd27=0;
     }
@@ -142,6 +143,7 @@ public sealed partial class SharedBoss {
     }
     void Hud27(){
         if(!Fresh||!HeroController.instance||!Camera.main||MapOpen)return;
+        Hints28();
         float s=Scale261;
         if(Now<intro27&&Same&&!waiting22){
             float fade=reduce22?1:Mathf.Clamp01(Mathf.Min(intro27-Now,2.6f-intro27+Now)*4);
