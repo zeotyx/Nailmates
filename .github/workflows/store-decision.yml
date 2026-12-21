@@ -1,0 +1,71 @@
+name: Nailmates certification email
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  actions: write
+concurrency: nailmates-decision
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read submission and email a decision
+        id: decision
+        shell: python
+        env:
+          TENANT: ${{ secrets.STORE_TENANT_ID }}
+          CLIENT: ${{ secrets.STORE_CLIENT_ID }}
+          KEY: ${{ secrets.STORE_CLIENT_SECRET }}
+          TO: ${{ secrets.STORE_ALERT_TO }}
+          FROM: ${{ secrets.RESEND_FROM }}
+          MAIL: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          import json, os, uuid, urllib.request, urllib.parse
+          e = os.environ
+          if not all(e[k] for k in ['TENANT','CLIENT','KEY','TO','FROM','MAIL']):
+              raise SystemExit('Missing Partner Center or Resend credentials')
+          def request(url, data=None, headers=None):
+              req = urllib.request.Request(url, data, headers or {})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.load(response)
+          tenant = uuid.UUID(e['TENANT'])
+          api = 'https://manage.devcenter.microsoft.com'
+          form = urllib.parse.urlencode(dict(client_id=e['CLIENT'], client_secret=e['KEY'],
+              grant_type='client_credentials', resource=api)).encode()
+          token = request(f'https://login.microsoftonline.com/{tenant}/oauth2/token', form)['access_token']
+          app = '9NT6B9VDP1VG'
+          submission = '1152921505702788756'
+          data = request(f'{api}/v1.0/my/applications/{app}/submissions/{submission}/status',
+              headers={'Authorization':'Bearer '+token})
+          status = data['status']
+          if status in ('Certification','PreProcessing','CommitStarted','PendingCommit'):
+              raise SystemExit(0)
+          if status == 'CertificationFailed':
+              title = 'Certification rejected'
+          elif status in ('PendingPublication','Publishing','Published'):
+              title = 'Certification passed'
+          elif status.endswith('Failed'):
+              title = 'Submission needs attention'
+          else:
+              raise SystemExit('Unexpected status. Check Partner Center.')
+          details = (data.get('statusDetails') or {}).get('errors') or []
+          body = 'Nailmates — '+title+'\nMicrosoft status: '+status+'\n'
+          for item in details:
+              body += str(item.get('code',''))+' '+str(item.get('details') or item.get('message') or '')+'\n'
+          body += f'\nReview the decision and any certification report in Partner Center:\nhttps://partner.microsoft.com/en-us/dashboard/products/{app}/overview'
+          payload = dict(to=[e['TO']], **{'from':e['FROM']}, subject='Nailmates — '+title, text=body)
+          result = request('https://api.resend.com/emails', json.dumps(payload).encode(),
+              {'Authorization':'Bearer '+e['MAIL'],'Content-Type':'application/json',
+               'Idempotency-Key':'nailmates-'+submission,'User-Agent':'Nailmates/1.0'})
+          if not result.get('id'):
+              raise SystemExit('Email service did not confirm acceptance')
+          with open(e['GITHUB_OUTPUT'],'a') as out:
+              print('sent=yes',file=out)
+      - name: Stop polling after email acceptance
+        if: steps.decision.outputs.sent == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable store-decision.yml -R "$GITHUB_REPOSITORY"
