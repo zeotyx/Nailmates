@@ -10,7 +10,7 @@ public sealed partial class SharedBoss {
     readonly HashSet<int> scaled29=new HashSet<int>();
     string gate29="",partner29="",id29="",proposal29="",rules29="0000",draft29="0000",result29="";
     int slot29,mode29,pick29,circuit29,wave29,pool29,oldScene29,loadedScene29;
-    float clock29,beat29,heard29,expires29,start29,intro29,elapsed29;
+    float linkedUntil29,clock29,beat29,heard29,expires29,start29,intro29,elapsed29;
     bool trial29,opt29,otherOpt29,accepted29,live29,ready29,won29,otherWon29,vote29,otherVote29,fail29,mirror29;
     bool Running29=>id29!="";
     string Stage29=>id29+"."+wave29;
@@ -166,6 +166,8 @@ public sealed partial class SharedBoss {
         GameManager.instance.ChangeToScene(Target29,"door1",0f);
     }
     void Go29(){
+        // Protect the spawn during the boss introduction, including retries.
+        linkedUntil29=0;
         live29=true;intro29=Now;if(wave29==0)start29=Now;
     }
     void Tick29(){
@@ -243,6 +245,12 @@ public sealed partial class SharedBoss {
     int Heal29(int n)=>Running29&&(rules29[2]=='1'||mode29==4||mode29==5)?0:n;
     int Damage29(int n){
         if(!live29||fail29)return 0;
+        // A local collision and the partner's copy share one invulnerability window.
+        // Mirrored damage already includes the sender's multiplier.
+        if(mode29==6){
+            if(Now<intro29+3f||Now<linkedUntil29)return 0;
+            linkedUntil29=Now+.65f;
+        }
         if(!mirror29&&rules29[1]=='1')n*=2;
         if(mode29==4){fail29=true;return 0;}
         if(mode29==5){if(Hosting)Pool29(n);else Send29("hit|"+Stage29+"|"+n);return 0;}

@@ -41,7 +41,7 @@ The numbered research sections below describe the original goals. Older menu pat
 
 ### 0.29.0 • Godhome trials preview
 
-Source and DLL checks only. Gameplay and two-player behavior are untested. Both players need 0.29.0. No new installer release.
+Both players should use the same 0.29.0 branch build. No new installer release.
 
 1. Choose **Multiplayer**, select a campaign and **Copy to a free challenge slot** on each PC. Keep the originals. The copy needs a free slot, normal mode and access to Godhome. Campaign linking is disabled on challenge copies.
 2. Load those copies, connect and meet in the Hall of Gods. Open **Adventure → Godhome**. The host chooses a trial and invites the partner, who reviews the order and rules before accepting. Matching unlocked statue lists are recommended.
@@ -55,12 +55,16 @@ Source and DLL checks only. Gameplay and two-player behavior are untested. Both 
 | Endless | Repeat the draw until defeat. Health on recognized bosses increases by 15% per wave up to 4× before experimental scaling. Normal rescue and bleed-out apply. |
 | One mask | A single unblocked hit ends the run for both players. |
 | Shared masks | A separate HUD counter combines maximum masks. Hits drain the pool and healing is disabled. |
-| Soul Link | A hit also damages the partner without reflecting back. |
+| Soul Link | Each hit also wounds the partner. The three-second introduction protects both players. Overlapping hits share a 0.65-second cooldown. |
 | Against the clock | Clear one fight within the host's 90-second countdown. |
 
 **Experimental only** — Both players must enable **Settings → Experiments → Custom modifiers** after connecting. Only then can the host change boss health (1.5×), incoming damage (2×), healing or revives in the challenge menu. Invitations lock the rules. Disconnecting clears consent. Normal rooms have no modifier controls.
 
-The trial HUD uses silver ornaments and a fading boss title with reduced-motion support. Each stage waits for both scene arrivals and both clears. Verify transitions, retries, records, save isolation and damage handling with two clients before release.
+The trial HUD uses silver ornaments and a fading boss title with reduced-motion support. Each stage waits for both scene arrivals and both clears. Two Wine clients on Linux ran the first ten-fight practice circuit, a two-fight rush, a shuffled five and a timed victory. Both recorded matching results. Endless reached wave two and recorded one clear on forced defeat. One mask ended on a single hit and shared masks fell from ten to nine on both clients.
+
+Soul Link with double damage kept both players at five masks during entry. A guest hit took both to three and a later host hit took both to one. After both voted to retry, simultaneous hits counted once on both clients.
+
+These checks used disposable profiles, test unlocks, controlled hits and scripted boss-clear callbacks. They cover transitions and scoring. Full combat clears, every circuit, the 90-second timeout and native Windows play still need verification.
 
 ### Longer term
 
