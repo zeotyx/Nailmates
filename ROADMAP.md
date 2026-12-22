@@ -41,13 +41,13 @@ The numbered research sections below describe the original goals. Older menu pat
 
 ### 0.30.0 • Echoes of Hallownest
 
-Branch preview. Use matching 0.30 builds on both PCs. Both DLLs compiled and 25 new entry points were inspected. No gameplay, controller, visual or network tests were run for this build. No installer release.
+Branch preview. Use matching 0.30 builds on both PCs. Two Wine clients on Linux exercised the preview using private test profiles. See [0.30 checks](VERIFICATION-0.30.md) for what was automated and what remains. No installer release.
 
 **Appearance → Soul effects** keeps the four main categories. The skin preview shows the selected palette and wing motif. Choose Original to leave an effect off. Crystal, Dream, Ember, Void, Petal and Nail RGB are available for each effect.
 
 | Feature | Scope |
 |---|---|
-| Spell colors | Tint recognized player spell sprites and add cast particles. Detached spell ownership uses proximity. |
+| Spell colors | Tint recognized player spell sprites and add cast particles. Detached fireballs use the last observed caster when they appear. |
 | Dash trails | Tapered streaks and fading particles follow a dash. |
 | Wing styles | Feather and crystal overlays on double jump. |
 | Death and return | Outward and inward bursts on death, downing, revive and return. |
@@ -67,7 +67,7 @@ Branch preview. Use matching 0.30 builds on both PCs. Both DLLs compiled and 25 
 
 The menus use larger lettering, silver dividers, animated lights and the game's mapped navigation actions. **Settings → HUD and privacy** moves the partner masks and lets players request a session-only view of Geo, grubs, essence and keys. Requests never grant permission automatically. Set partner effect intensity under Soul effects.
 
-**Before release** verify all 0.29 challenges with real combat, both phase starts and safe exits, role changes, saved looks, spell sprite coverage, controller navigation, consent revocation, HUD readability and both clients under jitter. Confirm the new effects and menus in-game on Windows and Linux.
+**Before release** check full combat clears, concurrent spells with different palettes, hardware controller input, role changes, reconnects and network jitter. Check native Windows interoperability and the remaining phase and HUD edge cases in [0.30 checks](VERIFICATION-0.30.md).
 
 ### 0.29.0 • Godhome trials preview
 

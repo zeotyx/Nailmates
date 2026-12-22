@@ -225,6 +225,7 @@ public sealed partial class SharedBoss {
         return "nm29."+(duo?pair:local24)+"."+mode29+"."+rules29+"."+Tag29(route29)+(mode29==10||mode29==11?"."+radius30:"");
     }
     void End29(bool success){
+        if(success&&mode29==11)lights30=5;
         Finish30();view29=0;retryId29="";last29=id29;id29="";live29=false;Release();
         int score=mode29==3?wave29:Mathf.Max(1,Mathf.RoundToInt(elapsed29*1000));
         result29=mode29==10&&!success&&elapsed29>=72?"Hider wins":mode29==3?wave29+" cleared":success?"Victory   "+Time29(score):"Trial ended";

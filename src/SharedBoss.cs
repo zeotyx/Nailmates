@@ -908,6 +908,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         var panel=new GameObject("SharedBoss.HKMP");
         UnityEngine.Object.DontDestroyOnLoad(panel);
         panel.AddComponent<SharedBossPanel>().mod=this;
+        On.HeroController.DoDoubleJump+=Wing30;
         On.HealthManager.Die+=PracticeDeath22;
         On.HealthManager.TakeDamage += Hit;
         On.HeroController.TakeDamage += (orig,hero,source,side,amount,hazard)=>{

@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed partial class SharedBoss {
     int radius30,guardHits30,lights30,statsIndex30,phaseStep30;
     float phaseDue30,hallDue30,targetDue30,stageTime30;
-    bool phaseReady30,originSet30,finished30;
+    bool lifted30,phaseReady30,originSet30,finished30;
     Vector2 origin30;
     readonly List<Vector2> lightsAt30=new List<Vector2>();
     readonly Dictionary<HutongGames.PlayMaker.FsmGameObject,GameObject> targets30=new Dictionary<HutongGames.PlayMaker.FsmGameObject,GameObject>();
@@ -48,7 +48,7 @@ public sealed partial class SharedBoss {
     }
     void Prepare30(){
         RestoreTargets30();
-        originSet30=phaseReady30=finished30=false;lightsAt30.Clear();
+        lifted30=originSet30=phaseReady30=finished30=false;lightsAt30.Clear();
         phaseStep30=lights30=0;guardHits30=3;phaseDue30=hallDue30=targetDue30=0;
         if(!HallGame30||!Hosting)return;
         origin30=HeroController.instance.transform.position;originSet30=true;
@@ -85,8 +85,8 @@ public sealed partial class SharedBoss {
         if(Choice24(r(230,120,464,43),Name29(room),s))statsIndex30=(statsIndex30+1)%bosses29.Count;
         Ornament261(r(462,185,0,0).center,s);
         Label(r(222,212,480,37),"Attempts   "+PlayerPrefs.GetInt(key+"attempts")+"      Clears   "+PlayerPrefs.GetInt(key+"wins"),19*s,Color.white);
-        Label(r(222,259,480,37),"Best standard clear   "+Time29(PlayerPrefs.GetInt(key+"best")),18*s,dyes[1]);
-        if(Choice24(r(230,326,464,42),"Back",s*.86f))Page29(0);
+        int best=PlayerPrefs.GetInt(key+"best");
+        Label(r(222,259,480,37),best>0?"Best standard clear   "+Time29(best):"No standard clear yet",18*s,dyes[1]);
     }
     void Trial30(){
         if(!Same||Room22!=Target29||!HeroController.instance||fail29)return;
@@ -99,6 +99,22 @@ public sealed partial class SharedBoss {
         }
         if(HallGame30){if(Hosting)HallTick30();return;}
         if(PracticeShield30){
+            // The abyss only recedes once the hero reaches the upper platform.
+            // Move each client once, after the arena has created the platforms.
+            if(mode29==8&&!lifted30){
+                foreach(var boss in bosses.Values){
+                    if(!boss||!boss.name.EndsWith("Radiance"))continue;
+                    var control=Control(boss);
+                    if(!control||control.ActiveStateName!="Abyss Antic"&&control.ActiveStateName!="Abyss Up")continue;
+                    var hero=HeroController.instance;
+                    var rb=hero.GetComponent<Rigidbody2D>();
+                    if(rb&&hero.transform.position.y<45){
+                        rb.velocity=Vector2.zero;
+                        rb.position=new Vector2(Hosting?60f:62f,47f);
+                    }
+                    lifted30=true;break;
+                }
+            }
             if(Now-intro29>75){Tell("Phase unavailable");fail29=true;return;}
             if(Hosting&&Now>phaseDue30&&Now-intro29>2)Advance30();
         }
@@ -137,7 +153,7 @@ public sealed partial class SharedBoss {
                 var f=h.GetComponents<PlayMakerFSM>().FirstOrDefault(b=>b.FsmName=="Phase Control");
                 if(!f)continue;
                 if(phaseStep30==4){
-                    if(f.ActiveStateName=="Idle 4"||f.ActiveStateName=="Check 4")return;
+                    if(f.ActiveStateName!="Set Ascend")return;
                     phaseReady30=true;
                 }else{
                     int step=phaseStep30+1;

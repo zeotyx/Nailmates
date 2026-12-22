@@ -7,7 +7,7 @@ public sealed partial class SharedBoss {
     int look30,peerLook30,peerColor30,peerSkin30,peerStyle30,peerBlade30,peerTint30,peerFlair30,intensity30=75,offsetX30,offsetY30,panel30;
     float askDue30,bagUntil30,cosmeticDue30,lookDue30,peerDue30,fxDue30,castDue30;
     string lastLook30="",roomFx30="";
-    bool wasDash30,wasWing30,wasDead30,wasCast30;
+    bool wasDash30,wasDead30,wasCast30;
     readonly List<Ink30> ink30=new List<Ink30>();
     readonly Dictionary<tk2dSprite,Color> painted30=new Dictionary<tk2dSprite,Color>();
     readonly List<tk2dSprite> scan30=new List<tk2dSprite>();
@@ -30,7 +30,7 @@ public sealed partial class SharedBoss {
         PlayerPrefs.SetInt("nm30.x",offsetX30);PlayerPrefs.SetInt("nm30.y",offsetY30);
     }
     void Reset30(){
-        RestoreTargets30();RestoreSpells30();
+        RestoreTargets30();RestoreSpells30();casters30.Clear();
         peerLook30=0;lastLook30=roomFx30="";ink30.Clear();
         requestDue30=peerDue30=bagUntil30=askDue30=fxDue30=lookDue30=0;
         inventory23=false;items23="";
@@ -64,7 +64,7 @@ public sealed partial class SharedBoss {
     void PeerFx30(string[] a){
         if(!Same||intensity30==0||a.Length!=6||a[3]!=Room22||Now<fxDue30||
            !int.TryParse(a[4],out int kind)||kind<0||kind>4||!int.TryParse(a[5],out int dir)||Math.Abs((long)dir)!=1)return;
-        if(kind==0)spellEnd30=Now+1;
+        if(kind==0){peerSpell30=Now;spellEnd30=Now+1;castDue30=0;}
         fxDue30=Now+.04f;Emit30(kind,true,partnerPos,dir);
     }
     void Emit30(int kind,bool peer,Vector3 pos,int dir){
@@ -82,27 +82,37 @@ public sealed partial class SharedBoss {
         foreach(var pair in painted30)if(pair.Key){Color c=pair.Value;c.a=pair.Key.color.a;pair.Key.color=c;}
         painted30.Clear();
     }
+    void SpellRoot30(GameObject actor,bool peer){
+        int theme=Part30(peer?peerLook30:look30,0);
+        if(!actor||theme==0||peer&&intensity30==0)return;
+        var root=actor.transform.Find("Spells");
+        if(!root)return;
+        scan30.Clear();root.GetComponentsInChildren<tk2dSprite>(false,scan30);
+        foreach(var sprite in scan30)Tint30(sprite,theme,peer);
+    }
     void Spells30(HeroController hero){
         RestoreSpells30();
-        int theme=Part30(look30,0);
-        if(theme==0&&(!Same||Part30(peerLook30,0)==0))return;
-        scan30.Clear();hero.GetComponentsInChildren<tk2dSprite>(true,scan30);
-        foreach(var sprite in scan30){
-            if(!sprite||!sprite.gameObject.activeInHierarchy)continue;
-            string name=sprite.name.ToLowerInvariant();
-            if(!name.Contains("fireball")&&!name.Contains("quake")&&!name.Contains("scream")&&!name.Contains("shriek")&&!name.Contains("dive"))continue;
-            if(theme!=0)Tint30(sprite,theme,false);
+        SpellRoot30(hero.gameObject,false);
+        if(Same)SpellRoot30(PeerObject30(),true);
+        // Fireballs leave the actor hierarchy. Keep the original caster as they travel.
+        foreach(var sp in UnityEngine.Object.FindObjectsOfType<tk2dSprite>()){
+            if(!sp||!sp.name.StartsWith("Fireball",StringComparison.Ordinal))continue;
+            var root=sp.transform.root;
+            if(root.name!="Fireball(Clone)"&&root.name!="Fireball Top(Clone)"&&root.name!="Fireball Blast(Clone)")continue;
+            if(!casters30.TryGetValue(sp,out bool peer)){
+                peer=Same&&peerSpell30>localSpell30;
+                casters30[sp]=peer;
+            }
+            int theme=Part30(peer?peerLook30:look30,0);
+            if(theme!=0&&(!peer||intensity30!=0))Tint30(sp,theme,peer);
         }
-        // Detached spell objects come from the player attack pool.
-        foreach(var hit in UnityEngine.Object.FindObjectsOfType<DamageEnemies>()){
-            if(!hit||hit.attackType!=AttackTypes.Spell)continue;
-            string n=hit.name.ToLowerInvariant();
-            if(!n.Contains("fireball")&&!n.Contains("quake")&&!n.Contains("scream")&&!n.Contains("shriek"))continue;
-            bool peer=Same&&Vector2.Distance(hit.transform.position,partnerPos)<Vector2.Distance(hit.transform.position,hero.transform.position);
-            int k=peer?Part30(peerLook30,0):theme;
-            if(k==0||peer&&intensity30==0)continue;
-            foreach(var sp in hit.GetComponentsInChildren<tk2dSprite>())Tint30(sp,k,peer);
-        }
+    }
+    readonly Dictionary<tk2dSprite,bool> casters30=new Dictionary<tk2dSprite,bool>();
+    float peerSpell30,localSpell30;
+    void Wing30(On.HeroController.orig_DoDoubleJump orig,HeroController hero){
+        orig(hero);
+        if(hero&&hero==HeroController.instance&&hero.cState.doubleJumping)
+            Emit30(2,false,hero.transform.position,hero.cState.facingRight?1:-1);
     }
     void Tint30(tk2dSprite sp,int theme,bool peer){
         if(!sp||painted30.ContainsKey(sp))return;
@@ -113,8 +123,8 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance;
         if(!h){RestoreSpells30();ink30.Clear();return;}
         if(Room22!=roomFx30){
-            ink30.Clear();roomFx30=Room22;RestoreSpells30();castDue30=0;
-            wasWing30=wasDash30=wasCast30=false;
+            ink30.Clear();roomFx30=Room22;casters30.Clear();RestoreSpells30();castDue30=0;
+            wasDash30=wasCast30=false;
         }
         if(Fresh&&Compatible27&&Now>=lookDue30){
             string value=look30+"|"+rgb23+"|"+skin+"|"+Style23+"|"+blade+"|"+tint+"|"+flair;
@@ -124,17 +134,22 @@ public sealed partial class SharedBoss {
             lookDue30=Now+(CombatBusy30?1.5f:.35f);
         }
         var c=h.cState;var at=h.transform.position;int dir=c.facingRight?1:-1;
-        if(c.casting&&!wasCast30)Emit30(0,false,at,dir);
+        // The spell controller can enter a cast before the hero casting flag is set.
+        string state=h.spellControl?h.spellControl.ActiveStateName:null;
+        bool casting=c.casting||state!=null&&(state.StartsWith("Fireball",StringComparison.Ordinal)||
+            state.StartsWith("Quake",StringComparison.Ordinal)||state.StartsWith("Scream Antic",StringComparison.Ordinal)||
+            state.StartsWith("Scream Burst",StringComparison.Ordinal));
+        if(casting&&!wasCast30){localSpell30=Now;castDue30=0;Emit30(0,false,at,dir);}
         if(c.dashing&&!wasDash30)Emit30(1,false,at,dir);
-        if(c.doubleJumping&&!wasWing30)Emit30(2,false,at,dir);
         bool fallen=c.dead||down!=0;
         if(fallen!=wasDead30)Emit30(fallen?3:4,false,at,dir);
-        wasCast30=c.casting;wasDash30=c.dashing;wasWing30=c.doubleJumping;wasDead30=fallen;
-        if(Now>=spellEnd30&&!c.casting&&painted30.Count>0)RestoreSpells30();
-        if(Now>=castDue30&&(c.casting||Now<spellEnd30)){
-            castDue30=Now+.12f;Spells30(h);
+        wasCast30=casting;wasDash30=c.dashing;wasDead30=fallen;
+        if(Now>=spellEnd30&&!casting&&(painted30.Count>0||casters30.Count>0)){RestoreSpells30();casters30.Clear();}
+        if(Now>=castDue30&&(casting||Now<spellEnd30)){
+            castDue30=Now+.08f;
+            if(Part30(look30,0)!=0||Same&&Part30(peerLook30,0)!=0)Spells30(h);else RestoreSpells30();
         }
-        if(c.casting)spellEnd30=Now+1;
+        if(casting)spellEnd30=Now+1;
         for(int i=ink30.Count-1;i>=0;i--){
             var e=ink30[i];
             if(Now-e.start>.85f){ink30.RemoveAt(i);continue;}

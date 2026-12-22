@@ -42,7 +42,7 @@ public sealed partial class SharedBoss {
     void BeginPad26(){
         if(Event.current.type==EventType.Repaint){
             total26=count26;count26=0;
-            if(focus26>=total26)focus26=0;
+            if(total26>0&&focus26>=total26)focus26=0;
         }
     }
     bool PadButton26(Rect r,bool arrows=true){
