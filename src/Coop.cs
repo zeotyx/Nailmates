@@ -19,7 +19,7 @@ public sealed partial class SharedBoss {
     bool Fresh=>Connected && Now-heard<3;
     bool Same=>Fresh && partnerRoom==Scenes.GetActiveScene().name;
     bool MapOpen=>Connected && Field(pipe.ClientApi.ClientManager.MapManager,"_displayingIcons") is bool open && open;
-    bool Far=>Fresh && HeroController.instance && (!Same || Vector2.Distance(HeroController.instance.transform.position,partnerPos)>=Range);
+    bool Far=>!Running29&&Fresh && HeroController.instance && (!Same || Vector2.Distance(HeroController.instance.transform.position,partnerPos)>=Range);
     void MapSettings(){
         var manager=server.ServerApi.ServerManager;
         var source=manager.ServerSettings;
@@ -204,7 +204,7 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Tick29();Rescue();
+        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Tick29();Tick30();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;
@@ -217,11 +217,14 @@ public sealed partial class SharedBoss {
         Travel();
     }
     void CoopHUD(){
+        if(HallGame30)return;
         if(!hide22)SocialDraw();
         float s=Mathf.Clamp(Screen.height/800f,.72f,1.5f);
         if(!hide22&&!MenuActive() && Fresh){
             float scale=s;s*=sizes23[scale23]*.01f;
             Rect r=new Rect(hudPlace22==1?12*s:Screen.width-228*s,hudPlace22==2?Screen.height-84*s:20*s,216*s,42*s);
+            r.x=Mathf.Clamp(r.x+offsetX30*Screen.width/100f,0,Mathf.Max(0,Screen.width-r.width));
+            r.y=Mathf.Clamp(r.y+offsetY30*Screen.height/100f,0,Mathf.Max(0,Screen.height-r.height));
             GUI.DrawTexture(r,BarImage("button"));
             if(remoteDown!=0)DownBadge(r,s);else Masks(r);s=scale;
         }

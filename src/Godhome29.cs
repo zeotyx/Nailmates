@@ -17,7 +17,7 @@ public sealed partial class SharedBoss {
     string Target29=>route29[wave29%route29.Count];
     bool Profile29=>trial29&&slot29==Current22&&local24!=""&&Current22>0&&PlayerData.instance!=null&&PlayerData.instance.permadeathMode==0;
     bool Both29=>Profile29&&Compatible27&&partner29!=""&&Now-heard29<5;
-    bool HallReady29=>Both29&&Same&&Room22==Hall29&&gate29!=""&&down==0&&remoteDown==0&&!travelStarted;
+    bool HallReady29=>Both29&&HeroController.instance&&Same&&Room22==Hall29&&gate29!=""&&down==0&&remoteDown==0&&!travelStarted;
     bool Custom29=>Both29&&opt29&&otherOpt29;
     void Copy29(int source){
         int n=Free22();
@@ -70,14 +70,16 @@ public sealed partial class SharedBoss {
             if(circuits29.Count==0){Tell("No unlocked circuit loaded");return;}
             route.AddRange(circuits29[circuit29]);
         }else if(mode29==1)route.AddRange(order29);
-        else if(mode29==2||mode29==3)route.AddRange(bosses29.OrderBy(x=>Guid.NewGuid()).Take(5));
+        else if(mode29==2||mode29==3||mode29==13)route.AddRange(bosses29.OrderBy(x=>Guid.NewGuid()).Take(5));
+        else if(mode29==8||mode29==9)route.Add(mode29==8?"GG_Radiance":"GG_Ghost_No_Eyes");
+        else if(mode29==10||mode29==11)route.Add(Hall29);
         else route.Add(bosses29[pick29]);
-        if(route.Count==0||!route.All(bosses29.Contains)){Tell("Choose a boss first");return;}
-        rules29=Custom29?draft29:"0000";
+        if(route.Count==0||!route.All(x=>x==Hall29||bosses29.Contains(x))){Tell("Unlock the required statue first");return;}
+        rules29=Custom29&&mode29!=10&&mode29!=11?draft29:"0000";
         route29.Clear();route29.AddRange(route);
         proposal29=Guid.NewGuid().ToString("N");expires29=Now+45;result29="";
         Send29("offer|"+proposal29+"|"+mode29+"|"+rules29+"|"+Tag29(route)+"|"+
-            (mode29==0?"p":string.Join(",",route.Select(x=>bosses29.IndexOf(x).ToString()).ToArray())));
+            (mode29==0?"p":mode29==10||mode29==11?radius30.ToString():string.Join(",",route.Select(x=>bosses29.IndexOf(x).ToString()).ToArray())));
     }
     void Read29(string[] a){
         if(a.Length<4)return;
@@ -98,17 +100,20 @@ public sealed partial class SharedBoss {
             if(!HallReady29)return;
             if(op=="offer"&&proposal29==""&&!Hosting&&a.Length==8&&Identity24(key)){
                 int m;
-                if(!int.TryParse(a[4],out m)||m<0||m>7||a[5].Length!=4||a[5].Any(c=>c!='0'&&c!='1')||
+                if(!int.TryParse(a[4],out m)||m<0||m>13||a[5].Length!=4||a[5].Any(c=>c!='0'&&c!='1')||
                     (a[5]!="0000"&&!Custom29))return;
                 var route=new List<string>();
-                if(m==0){
+                if(m==10||m==11){
+                    if(a[5]!="0000"||!int.TryParse(a[7],out int radius)||radius<0||radius>2)return;
+                    radius30=radius;route.Add(Hall29);
+                }else if(m==0){
                     var found=circuits29.FirstOrDefault(x=>Tag29(x)==a[6]);
                     if(found!=null)route.AddRange(found);
                 }else foreach(string field in a[7].Split(',')){
                     int i;if(!int.TryParse(field,out i)||i<0||i>=bosses29.Count||route.Count>=8)return;
                     route.Add(bosses29[i]);
                 }
-                if(route.Count==0||m>=4&&route.Count!=1||(m==2||m==3)&&route.Count>5||Tag29(route)!=a[6]){Tell("Different unlocked bosses");return;}
+                if(route.Count==0||m>=4&&m!=13&&route.Count!=1||(m==2||m==3||m==13)&&route.Count>5||m==8&&route[0]!="GG_Radiance"||m==9&&route[0]!="GG_Ghost_No_Eyes"||Tag29(route)!=a[6]){Tell("Different unlocked bosses");return;}
                 mode29=m;rules29=a[5];route29.Clear();route29.AddRange(route);
                 proposal29=key;expires29=Now+45;accepted29=false;result29="";Page29(0);
                 Tell("Godhome invitation   •   Adventure / Godhome");
@@ -127,10 +132,10 @@ public sealed partial class SharedBoss {
                 break;
             case "ready":ready29=true;break;
             case "go":if(!Hosting&&!live29&&a.Length==5&&int.TryParse(a[4],out n)&&n>=2&&n<=100){pool29=n;Go29();}break;
-            case "won":if(live29)otherWon29=true;break;
-            case "next":if(!Hosting&&won29)Load29(wave29+1);break;
+            case "won":if(live29&&!HallGame30)otherWon29=true;break;
+            case "next":if(!Hosting&&won29&&(mode29==3||wave29+1<route29.Count||mode29==13&&wave29<4))Load29(wave29+1);break;
             case "lost":fail29=true;break;
-            case "finish":if(!Hosting&&won29&&a.Length==5&&int.TryParse(a[4],out n)&&n>=0){elapsed29=n/1000f;End29(true);}break;
+            case "finish":if(!Hosting&&(won29||HallGame30)&&a.Length==5&&int.TryParse(a[4],out n)&&n>=0){elapsed29=n/1000f;End29(true);}break;
             case "hit":
                 if(!live29||a.Length!=5||!int.TryParse(a[4],out n)||n<1||n>100)return;
                 if(mode29==5&&Hosting)Pool29(n);
@@ -157,18 +162,20 @@ public sealed partial class SharedBoss {
         Release();wave29=index;live29=ready29=won29=otherWon29=false;scaled29.Clear();
         loadedScene29=-1;oldScene29=UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
         expires29=Now+40;string stage=Stage29;
+        Prepare30();
+        if(HallGame30){Send29("ready|"+Stage29);return;}
         var p=PlayerData.instance;p.dreamReturnScene=Hall29;p.bossReturnEntryGate=gate29;
         BossSceneController.SetupEvent=arena=>{
             if(!Running29||Stage29!=stage)return;
             arena.BossLevel=0;arena.DreamReturnEvent="DREAM RETURN";
-            arena.OnBossesDead+=()=>{if(Stage29==stage&&live29){won29=true;Send29("won|"+stage);}};
+            arena.OnBossesDead+=()=>{if(Stage29==stage&&live29){ClearStage30();won29=true;Send29("won|"+stage);}};
         };
         GameManager.instance.ChangeToScene(Target29,"door1",0f);
     }
     void Go29(){
         // Protect the spawn during the boss introduction, including retries.
         linkedUntil29=0;
-        live29=true;intro29=Now;if(wave29==0)start29=Now;
+        live29=true;intro29=Now;Entered30();if(wave29==0)start29=Now;
     }
     void Tick29(){
         if(!Connected||!Compatible27){if(Running29)Clear29();return;}
@@ -191,8 +198,8 @@ public sealed partial class SharedBoss {
         if(!live29){
             if(Now>expires29){fail29=true;return;}
             int handle=UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
-            if(handle==oldScene29||Room22!=Target29||!HeroController.instance)return;
-            if(loadedScene29!=handle){loadedScene29=handle;Send29("ready|"+Stage29);}
+            if((!HallGame30&&handle==oldScene29)||Room22!=Target29||!HeroController.instance)return;
+            if(!HallGame30&&loadedScene29!=handle){loadedScene29=handle;Send29("ready|"+Stage29);}
             if(Hosting&&ready29&&Same){
                 if(wave29==0)pool29=Mathf.Clamp(PlayerData.instance.maxHealth+maxHp,2,100);
                 Send29("go|"+Stage29+"|"+pool29);Go29();
@@ -200,25 +207,27 @@ public sealed partial class SharedBoss {
             return;
         }
         elapsed29=Now-start29;
+        Trial30();
+        if(!Running29||fail29)return;
         if(mode29==7&&Hosting&&Now>=clock29){
             clock29=Now+1;Send29("clock|"+Stage29+"|"+Mathf.RoundToInt(elapsed29*1000));
         }
         if(Room22!=Target29||down!=0&&(remoteDown!=0||remaining<=Time.deltaTime)||mode29==7&&Hosting&&elapsed29>=90){
             fail29=true;return;
         }
-        if(Hosting&&won29&&otherWon29){
-            if(mode29==3||wave29+1<route29.Count){Send29("next|"+Stage29);Load29(wave29+1);}
+        if(Hosting&&won29&&otherWon29&&!HallGame30){
+            if(mode29==3||mode29==13&&wave29<4||wave29+1<route29.Count){Send29("next|"+Stage29);Load29(wave29+1);}
             else{Send29("finish|"+Stage29+"|"+Mathf.RoundToInt(elapsed29*1000));End29(true);}
         }
     }
     string Record29(bool duo){
         string pair=string.CompareOrdinal(local24,partner29)<0?local24+partner29:partner29+local24;
-        return "nm29."+(duo?pair:local24)+"."+mode29+"."+rules29+"."+Tag29(route29);
+        return "nm29."+(duo?pair:local24)+"."+mode29+"."+rules29+"."+Tag29(route29)+(mode29==10||mode29==11?"."+radius30:"");
     }
     void End29(bool success){
-        view29=0;retryId29="";last29=id29;id29="";live29=false;Release();
+        Finish30();view29=0;retryId29="";last29=id29;id29="";live29=false;Release();
         int score=mode29==3?wave29:Mathf.Max(1,Mathf.RoundToInt(elapsed29*1000));
-        result29=mode29==3?wave29+" cleared":success?"Victory   "+Time29(score):"Trial ended";
+        result29=mode29==10&&!success&&elapsed29>=72?"Hider wins":mode29==3?wave29+" cleared":success?"Victory   "+Time29(score):"Trial ended";
         if(Profile29&&(success||mode29==3)){
             foreach(bool duo in new[]{false,true}){
                 string k=Record29(duo);int prev=PlayerPrefs.GetInt(k);
@@ -227,7 +236,7 @@ public sealed partial class SharedBoss {
             PlayerPrefs.Save();
         }
         Tell(result29+"   •   Godhome to retry");
-        if(Profile29&&Room22==Target29)GameManager.instance.ChangeToScene(Hall29,gate29,0f);
+        if(Profile29&&Target29!=Hall29&&Room22==Target29)GameManager.instance.ChangeToScene(Hall29,gate29,0f);
     }
     void Clear29(){
         if(Running29)End29(false);
@@ -235,7 +244,7 @@ public sealed partial class SharedBoss {
     }
     void Scale29(HealthManager h){
         if(!live29||!Hosting||Room22!=Target29||h.hp<=0||!scaled29.Add(h.GetInstanceID()))return;
-        float scale=(rules29[0]=='1'?1.5f:1f)+(mode29==3?Mathf.Min(3f,wave29*.15f):0);
+        float scale=(rules29[0]=='1'?1.5f:1f)+(mode29==3||mode29==13?Mathf.Min(3f,wave29*.15f):0);
         h.hp=Mathf.CeilToInt(h.hp*scale);
     }
     void Pool29(int n){
@@ -244,7 +253,7 @@ public sealed partial class SharedBoss {
     }
     int Heal29(int n)=>Running29&&(rules29[2]=='1'||mode29==4||mode29==5)?0:n;
     int Damage29(int n){
-        if(!live29||fail29)return 0;
+        if(!live29||fail29||PracticeShield30||HallGame30)return 0;
         // A local collision and the partner's copy share one invulnerability window.
         // Mirrored damage already includes the sender's multiplier.
         if(mode29==6){
@@ -252,6 +261,12 @@ public sealed partial class SharedBoss {
             linkedUntil29=Now+.65f;
         }
         if(!mirror29&&rules29[1]=='1')n*=2;
+        if(mode29==12&&!Hosting){
+            guardHits30=Math.Max(0,guardHits30-n);
+            Send30("guard|"+Stage29+"|"+guardHits30);
+            if(guardHits30==0)fail29=true;
+            return 0;
+        }
         if(mode29==4){fail29=true;return 0;}
         if(mode29==5){if(Hosting)Pool29(n);else Send29("hit|"+Stage29+"|"+n);return 0;}
         if(mode29==6&&!mirror29)Send29("hit|"+Stage29+"|"+n);

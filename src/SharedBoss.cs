@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.29.0";
+    public override string GetVersion() => "0.30.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -325,13 +325,13 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             if(link.error!=null)Log("Room connection: "+link.error);
             if(wasConnected||recovering)Retry();else Leave(link.ready?"Room closed":"Check code or connection");return;
         }
-        if(!link.ready)return;
+        if(!link.ready){if(recovering&&Now-lastRetry>25)Retry();return;}
         if(!attempted){
             attempted=true;deadline=Time.realtimeSinceStartup+25;
             try{
                 connecting=true;
                 CallManager(pipe.ClientApi.ClientManager,"Connect","127.0.0.1",link.host?HostPort():link.port,alias);
-            }catch(Exception e){Log("Join: "+e.GetBaseException().Message);Leave("Connection failed");return;}
+            }catch(Exception e){Log("Join: "+e.GetBaseException().Message);if(recovering)Retry();else Leave("Connection failed");return;}
         }
         if(Connected){wasConnected=true;connecting=false;
             if(stable==0)stable=Now;
@@ -363,13 +363,13 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     static float Advance(char c)=>c>=32&&c<=126?widths[c-32]:.55f;
     void Label(Rect area,string caption,float size,Color color){
         if(Event.current.type!=EventType.Repaint || string.IsNullOrEmpty(caption))return;
-        size*=1+.15f*text22;if(contrast22)color=Color.white;
+        size*=(book?1.06f:1f)+.15f*text22;if(contrast22)color=Color.white;
         caption=caption.Replace("…","...");
         var atlas=BarImage("glyphs");
         float width=0;foreach(char c in caption)width+=Advance(c);
         size=Mathf.Min(Mathf.Max(13f,size*1.09f),Mathf.Min(area.height*.94f,area.width/width));
         float x=area.center.x-width*size/2;
-        Color old=GUI.color;GUI.color=color;
+        Color old=GUI.color;color.a*=old.a;GUI.color=color;
         foreach(char c in caption){
             int i=c-32;float step=Advance(c)*size;
             if(i>0 && i<95)GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(x+step/2-size*40/56),Mathf.Round(area.center.y-size*48/56),size*80/56,size*96/56),atlas,new Rect((i%16)/16f,1-(1+i/16)/6f,1f/16,1f/6));
@@ -393,6 +393,10 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     internal void Draw(){
         BeginPad26();
         if(Title24())return;
+        if(Seeking30){
+            Draw30();Hud29();return;
+        }
+        if(!book&&!MenuActive())Draw30();
         if(photo&&!book&&!MenuActive()){Frame27();return;}
         if(!book&&!hide22&&Fresh&&!MenuActive()){if(Running29)Hud29();else Hud27();}
         if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(!hide22)DrawBars();CoopHUD();Shield();
@@ -880,12 +884,12 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             scale.x=Math.Abs(scale.x)*(p[4]=="1"?1:-1); t.localScale=scale;
         }
         var body=h.GetComponent<Rigidbody2D>();
-        var next=goal;
+        var next=slow231&&distance<.6f&&body&&!body.isKinematic?Vector3.Lerp(t.position,goal,.82f):goal;
         if(body && !body.isKinematic) { body.position=next; body.velocity=new Vector2(vx,vy); }
         else t.position=next;
     }
     public override void Initialize() {
-        instance=this;RestorePrefs22();Init27();
+        instance=this;Load30();RestorePrefs22();Init27();
         On.UIManager.ReturnToMainMenu+=Leave24;
         Modding.ModHooks.SavegameLoadHook+=Resume22;
         Modding.ModHooks.AfterSaveGameClearHook+=Archive24;
@@ -911,6 +915,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             // Unity can deliver trigger callbacks to disabled scripts.
             if(source && masked.Count!=0 && source.name==NailName &&
                source.GetComponent<DamageHero>() is DamageHero original && masked.ContainsKey(original))return;
+            if(amount>0&&PracticeShield30&&hazard==1)return;
             if(amount>0&&Time.time>=shieldUntil&&Guard28(hazard))return;
             if(Time.time>=shieldUntil && !(joining&&travelStarted&&Now<travelUntil&&Connected)){
                 var health=PlayerData.instance;

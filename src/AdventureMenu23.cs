@@ -21,6 +21,7 @@ public sealed partial class SharedBoss {
                 Label(rect(220,y,95,32),new[]{"Red","Green","Blue"}[i],15*s,Color.white);
                 int n=(rgb23>>shift)&255;
                 int value=Mathf.RoundToInt(GUI.HorizontalSlider(rect(316,y+9,255,22),n,0,255));
+                if(PadButton26(rect(316,y+4,255,31)))value=(n+17)%256;
                 if(value!=n){rgb23=(rgb23&~(255<<shift))|(value<<shift);custom23=true;next19=0;}
                 Label(rect(575,y,54,32),value.ToString(),16*s,Color.white);
             }
@@ -34,7 +35,7 @@ public sealed partial class SharedBoss {
                 if(!inventory23)All19("bag23|off");
             }
             Text(2,"Shares Geo, grubs, essence and keys until you leave.");
-            Text(3,"Partner inventory");
+            Text(3,Now<bagUntil30?"Partner asks to see your inventory":"Partner inventory");
             Text(4,Fresh&&Now<itemsUntil23?items23:"Private");
             break;
         case 3:

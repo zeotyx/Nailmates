@@ -12,20 +12,31 @@ public sealed partial class SharedBoss {
         }
         if(!book&&!menu24&&(!MenuActive()||Room22=="Menu_Title"))return;
         bool keyboard=book||menu24;
-        if(menu24&&!loading24&&(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.JoystickButton1))){
+        var actions=GameManager.instance&&GameManager.instance.inputHandler?GameManager.instance.inputHandler.inputActions:null;
+        bool cancel=Input.GetKeyDown(KeyCode.JoystickButton1)||actions!=null&&actions.menuCancel.WasPressed;
+        if(menu24&&!loading24&&(Input.GetKeyDown(KeyCode.Escape)||cancel)){
             if(preview25!=0)preview25=0;else menu24=false;
             press26=false;focus26=0;return;
         }
         if(book&&Input.GetKeyDown(KeyCode.Escape)){Back261();return;}
-        if(Input.GetKeyDown(KeyCode.JoystickButton1)&&book){Back261();return;}
+        if(cancel&&book){Back261();return;}
         int move=Input.GetKeyDown(KeyCode.JoystickButton5)?1:Input.GetKeyDown(KeyCode.JoystickButton4)?-1:0;
+        if(actions!=null){
+            if(actions.up.WasPressed)move=-1;
+            if(actions.down.WasPressed)move=1;
+            if(actions.menuSubmit.WasPressed)press26=pad26=true;
+        }
         if(keyboard){
             if(Input.GetKeyDown(KeyCode.DownArrow))move=1;
             if(Input.GetKeyDown(KeyCode.UpArrow))move=-1;
             if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter)){press26=pad26=true;}
         }
+        if(keyboard&&move==0){
+            if(Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.JoystickButton7))move=1;
+            if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.JoystickButton6))move=-1;
+        }
         if(move!=0){pad26=true;focus26=(focus26+move+Math.Max(1,total26))%Math.Max(1,total26);}
-        if(pad26&&Input.GetKeyDown(KeyCode.JoystickButton0))press26=true;
+        if(Input.GetKeyDown(KeyCode.JoystickButton0))press26=pad26=true;
         if(Input.GetMouseButtonDown(0))pad26=false;
     }
     void BeginPad26(){

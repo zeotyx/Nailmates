@@ -34,7 +34,7 @@ public sealed partial class SharedBoss {
     string Slot23=>"nm23.look."+preset23;
     void Store23(){
         PlayerPrefs.SetString(Slot23,string.Join(",",new[]{skin,tint,flair,blade,Style23,rgb23}));
-        PlayerPrefs.Save();Tell("Look saved");
+        PlayerPrefs.SetInt(Slot23+".effects",look30);PlayerPrefs.Save();Tell("Look saved");
     }
     void Apply23(){
         var values=PlayerPrefs.GetString(Slot23,"").Split(',');
@@ -46,9 +46,11 @@ public sealed partial class SharedBoss {
         }
         tint=v[1];flair=v[2];blade=v[3];title23=v[4]&7;
         custom23=(v[4]&8)!=0;gradient23=(v[4]&16)!=0;rgb23=v[5];
-        linked=false;Choose(v[0]);Save19();Tell("Look applied");
+        look30=ValidLook30(PlayerPrefs.GetInt(Slot23+".effects",0));linked=false;Choose(v[0]);Save19();Tell("Look applied");
     }
     void Send23(){
+        if(CombatBusy30&&Now<cosmeticDue30)return;
+        cosmeticDue30=Now+(slow231?2f:1f);
         string look=Style23+"|"+rgb23;
         if(!Fresh)lastLook231="";
         else if(look!=lastLook231||Now>=lookDue231){

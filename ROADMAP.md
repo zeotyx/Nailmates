@@ -8,7 +8,7 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
-## Status through 0.29.0
+## Status through 0.30.0
 
 The numbered research sections below describe the original goals. Older menu paths and manual pairing steps are historical. The current menu opens with F12 and groups tools under Party, Adventure, Appearance and Settings.
 
@@ -39,6 +39,36 @@ The numbered research sections below describe the original goals. Older menu pat
 | Dream Nail rescue | Hold Dream Nail within five units of a downed partner for 0.85 seconds. |
 | Shade recovery | Both players enable Party → Teamwork in the same linked campaign room. Slash near the partner's Shade marker. The owner's game handles the payout. |
 
+### 0.30.0 • Echoes of Hallownest
+
+Branch preview. Use matching 0.30 builds on both PCs. Both DLLs compiled and 25 new entry points were inspected. No gameplay, controller, visual or network tests were run for this build. No installer release.
+
+**Appearance → Soul effects** keeps the four main categories. The skin preview shows the selected palette and wing motif. Choose Original to leave an effect off. Crystal, Dream, Ember, Void, Petal and Nail RGB are available for each effect.
+
+| Feature | Scope |
+|---|---|
+| Spell colors | Tint recognized player spell sprites and add cast particles. Detached spell ownership uses proximity. |
+| Dash trails | Tapered streaks and fading particles follow a dash. |
+| Wing styles | Feather and crystal overlays on double jump. |
+| Death and return | Outward and inward bursts on death, downing, revive and return. |
+| Matching looks | Three existing slots now save effects too. Match partner copies a compatible look once. |
+
+**Adventure → Godhome** requires two challenge copies, a meeting in the Hall of Gods and an accepted invitation. Experimental combat modifiers still require both players to opt in. Hall games exclude custom modifiers.
+
+| Feature | Scope |
+|---|---|
+| Phase practice | Advance through the Radiance controller's native checks toward the climb. No Eyes starts at one third health. Setup times out after 75 seconds. |
+| Hide and Seek | The host waits behind a dark screen for 12 seconds, then has 60 seconds to approach the guest. Choose a Hall radius of 20, 40 or 60 units. |
+| Treasure Hunt | Find five statue lights together within 90 seconds and the agreed Hall radius. Start close to a group of statues. |
+| Bodyguard | The guest has a three-point damage budget for one selected boss. The host protects them. |
+| Survival Night | Five boss waves drawn from unlocked statues with rising health. Short lists repeat. |
+
+**Other improvements** include per-boss attempts, clears and standard best times, distance-based retargeting on compatible boss controllers, smoother small position corrections under jitter and fewer cosmetic updates in fights. Cosmetic events are best effort and can drop on slow links. This does not change relay queue priority. Reconnection shows the current attempt and retries stalled relay setup.
+
+The menus use larger lettering, silver dividers, animated lights and the game's mapped navigation actions. **Settings → HUD and privacy** moves the partner masks and lets players request a session-only view of Geo, grubs, essence and keys. Requests never grant permission automatically. Set partner effect intensity under Soul effects.
+
+**Before release** verify all 0.29 challenges with real combat, both phase starts and safe exits, role changes, saved looks, spell sprite coverage, controller navigation, consent revocation, HUD readability and both clients under jitter. Confirm the new effects and menus in-game on Windows and Linux.
+
 ### 0.29.0 • Godhome trials preview
 
 Both players should use the same 0.29.0 branch build. No new installer release.
@@ -68,7 +98,7 @@ These checks used disposable profiles, test unlocks, controlled hits and scripte
 
 ### Longer term
 
-- **Later** • Additional Godhome challenges, colored spells, dash and respawn effects, traffic prioritization and the remaining optional modes. A walkable lobby is a separate idea.
+- **Later** • Additional Godhome phases, transport-level traffic prioritization and the remaining optional modes. A walkable lobby is a separate idea.
 
 ## 0.24.0 • Linked campaigns
 

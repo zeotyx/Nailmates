@@ -18,7 +18,7 @@ public sealed partial class SharedBoss {
         if(remembered22!="")ReadRules(remembered22);
     }
     void SavePrefs22(){
-        WritePrefs23();NetworkPrefs231(true);
+        Save30();WritePrefs23();NetworkPrefs231(true);
         PlayerPrefs.SetInt("nm.display",text22+3*hudPlace22+(contrast22?16:0)+(reduce22?32:0)+(hide22?64:0)+(hints22?0:128)+(wait22?0:256));
         if(Hosting||!Connected)PlayerPrefs.SetString("nm.rules",Rules());
         PlayerPrefs.Save();
@@ -47,7 +47,7 @@ public sealed partial class SharedBoss {
     }
     string StatsLine22()=>Mathf.FloorToInt(together22/60)+" min   "+rooms22+" rooms   "+damage22+" damage   "+bonus+" combos";
     void Alerts22(){
-        if(recovering&&retryCode!=null)Label(new Rect(0,Screen.height*.31f,Screen.width,30),"Reconnect in "+Mathf.Max(0,Mathf.CeilToInt(lastRetry-Now))+" s   "+retries+"/12",19,Color.white);
+        if(recovering&&!Fresh)Label(new Rect(0,Screen.height*.31f,Screen.width,30),(lastRetry>Now?"Reconnecting in "+Mathf.CeilToInt(lastRetry-Now)+" s":"Connecting")+"    Attempt "+retries+" / 12",19,Color.white);
         if(Fresh&&version22!=""&&version22!=GetVersion())Label(new Rect(0,Screen.height*.34f,Screen.width,30),"Partner uses "+version22+"   Match versions before playing",17,dyes[3]);
     }
 }

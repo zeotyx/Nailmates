@@ -108,7 +108,7 @@ public sealed partial class SharedBoss {
  var a=c+new Vector2(side*.22f,-.2f)*u;Stroke(a,tip,u*.09f,dye);}
  }
  void ExtraDraw(){
- if(photo)return;
+ if(photo||HallGame30)return;
  if(!hide22&&!book&&Connected&&Same&&!MenuActive()&&HeroController.instance&&Camera.main&&!MapOpen&&Event.current.type==EventType.Repaint){
  Vector3 me=HeroController.instance.transform.position, other=smooth22;
  if(!reduce22&&peerFlair>=2){int j=0;foreach(var w in tracks){var col=dyes[peerTint];col.a=++j*.05f;Stroke(ScreenAt(w),ScreenAt(w+Vector3.up*.08f),j*.42f,col);}}

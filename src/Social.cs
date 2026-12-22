@@ -25,6 +25,7 @@ public sealed partial class SharedBoss {
     if(a.Length<3||a[0]==token)return;
     if(a[1]=="version22"){Hello27(a);return;}
     if(!Compatible27||a[0]!=peer27)return;
+    if(a[1]=="echo30"){Read30(a);return;}
     if(a[1]=="trial29"){Read29(a);return;}
     if(a[1]=="bond28"){BondRead28(a);return;}
     if(a[1]=="campaign28"){CampaignRead28(a);return;}
