@@ -12,6 +12,7 @@ public sealed partial class SharedBoss {
  readonly Dictionary<HealthManager,int[]> scores=new Dictionary<HealthManager,int[]>();
  void Credit(HealthManager h,int n,bool guest){
     if(!h||!Recognize(h))return;
+    if(Hosting&&n>0){attacked31=h;guestHit31=guest;until31=Now+2;}
     if(!scores.TryGetValue(h,out var s))scores[h]=s=new[]{0,0,h.hp+(guest?0:n)};
     if(!guest)damage22+=n;
     s[guest?1:0]+=n;focus=h;nextScore=0;
@@ -25,13 +26,14 @@ public sealed partial class SharedBoss {
     if(a.Length<3||a[0]==token)return;
     if(a[1]=="version22"){Hello27(a);return;}
     if(!Compatible27||a[0]!=peer27)return;
+    if(a[1]=="together31"){Read31(a);return;}
     if(a[1]=="echo30"){Read30(a);return;}
     if(a[1]=="trial29"){Read29(a);return;}
     if(a[1]=="bond28"){BondRead28(a);return;}
     if(a[1]=="campaign28"){CampaignRead28(a);return;}
     Receive26(a);Receive25(a);Read19(a);CampaignMessage22(a);if(a[1]=="repair22")Snapshot22(a[2]);
 
-    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=9)peerWant=req;
+    if(a[1]=="pair"&&a.Length==3&&int.TryParse(a[2],out int req)&&req>=0&&req<=16)peerWant=req;
     if(a[1]=="ping"&&int.TryParse(a[2],out int probeId))pipe.Broadcast("social19",token+"|pong|"+probeId,false,false);
     if(a[1]=="pong"&&a[2]==probe.ToString()){ping=(int)((Now-pingStart)*1000);Record22(ping);Reply25(true);nextPing=Now+1.5f;probe++;}
     if(a[1]=="skin"&&a.Length==4&&int.TryParse(a[2],out int sn)&&int.TryParse(a[3],out int sid))LearnSkin(a[0],sn,sid);

@@ -16,7 +16,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
     readonly Queue<string> recent = new Queue<string>();
     long sequence;
     bool applying;
-    public override string GetVersion() => "0.30.0";
+    public override string GetVersion() => "0.31.0";
     static SharedBoss instance;
     Hook gate, enter;
     readonly Dictionary<Fsm,float> leases=new Dictionary<Fsm,float>();
@@ -397,7 +397,8 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
             Draw30();Hud29();return;
         }
         if(!book&&!MenuActive())Draw30();
-        if(photo&&!book&&!MenuActive()){Frame27();return;}
+        if(photo&&!book&&!MenuActive()){PairDraw();Frame27();PhotoDraw31();return;}
+        Draw31();
         if(!book&&!hide22&&Fresh&&!MenuActive()){if(Running29)Hud29();else Hud27();}
         if(book){Menu22();return;}Hud22();Draw26();if(!hide22)PairDraw();ExtraDraw();if(!hide22)DrawBars();CoopHUD();Shield();
         if(!MenuActive())return;
@@ -889,7 +890,7 @@ public sealed partial class SharedBoss : Modding.Mod, Modding.IMenuMod {
         else t.position=next;
     }
     public override void Initialize() {
-        instance=this;Load30();RestorePrefs22();Init27();
+        instance=this;Load30();Init31();RestorePrefs22();Init27();
         On.UIManager.ReturnToMainMenu+=Leave24;
         Modding.ModHooks.SavegameLoadHook+=Resume22;
         Modding.ModHooks.AfterSaveGameClearHook+=Archive24;

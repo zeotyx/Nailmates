@@ -11,12 +11,12 @@ public sealed partial class SharedBoss {
  bool Carrying=>paired==3&&remoteDown!=0;
  readonly List<Renderer> hidden=new List<Renderer>();
  void PairRead(string[] a){
-    if(int.TryParse(a[24],out int state)&&state>=0&&state<=9)peerWant=state;
+    if(int.TryParse(a[24],out int state)&&state>=0&&state<=16)peerWant=state;
     peerPhoto=a[25]=="1";
     if(!Hosting&&resting&&int.TryParse(a[26],out int phase)&&phase>0&&phase<4000)restStart=Time.time-phase*.001f;
  }
  void Photo(bool on){
-    photo=on;sent=0;help27=on?Now+4:0;zoom27=1;pan27=0;if(!on)ResetCamera27();
+    photo=on;sent=0;help27=on?Now+4:0;zoom27=1;pan27=0;if(!on){ResetCamera27();shutter31=readyShot31=0;pendingShot31="";joint31=false;}
     if(!on){foreach(var r in hidden)if(r)r.enabled=true;hidden.Clear();return;}
     if(GameCameras.instance&&GameCameras.instance.hudCanvas)
         foreach(var r in GameCameras.instance.hudCanvas.GetComponentsInChildren<Renderer>())if(r.enabled){hidden.Add(r);r.enabled=false;}
@@ -44,13 +44,14 @@ public sealed partial class SharedBoss {
         if(Press19(7-1))RequestPair(2);
         if(Press19(8-1))RequestPair(3);
         if(Press19(9-1))Photo(!photo);
-        if(photo&&Press19(9)){help27=0;ScreenCapture.CaptureScreenshot("SharedBoss-"+DateTime.Now.ToString("yyyyMMdd-HHmmssfff")+".png");}
+        if(photo&&Press19(9))Photo31();
     }else if(photo)Photo(false);
     if(want!=0&&paired==0&&Now>inviteUntil)RequestPair(0);
     if(want!=0&&paired==0&&want==peerWant&&dist<3.6f&&!InBossRoom()){
         paired=want;pairStart=Now;pairHealth=p.health+p.healthBlue;
     }
-    if(paired>=6&&(!Still()||Now-pairStart>(paired==7?2.1f:paired==8?3f:6f)))RequestPair(0);
+    if(NewPair31)PairMotion31(h);
+    if(paired>=6&&paired<=9&&(!Still()||Now-pairStart>(paired==7?2.1f:paired==8?3f:6f)))RequestPair(0);
     if(paired!=0){
         if(want!=peerWant||dist>4.5f||p.health+p.healthBlue<pairHealth||h.cState.dead||h.cState.hazardDeath||InBossRoom()||
             (paired==3?(down==0)==(remoteDown==0):down!=0||remoteDown!=0)||
@@ -81,7 +82,7 @@ public sealed partial class SharedBoss {
     if(!Same||!Camera.main||!HeroController.instance||MenuActive())return;
     if(!photo&&paired==0&&(want!=0||peerWant!=0)){
         string[] names={"",KeyText(keys19[5])+"   Hug",KeyText(keys19[6])+"   Hold hands",KeyText(keys19[7])+"   Carry",KeyText(keys19[18])+"   Ride",KeyText(keys19[19])+"   Sleep","Gestures   Dance","Gestures   High five","Gestures   Head pat","Gestures   Cuddle"};
-        Label(new Rect(0,Screen.height*.19f,Screen.width,32),want==0?"Accept   "+names[peerWant]:"Waiting   "+names[want],17,Color.white);
+        Label(new Rect(0,Screen.height*.19f,Screen.width,32),want==0?"Accept   "+(peerWant>=10?"Together   "+PairName31(peerWant):names[peerWant]):"Waiting   "+(want>=10?PairName31(want):names[want]),17,Color.white);
     }
     if(Event.current.type!=EventType.Repaint)return;
     var me=HeroController.instance.transform.position;
@@ -89,7 +90,8 @@ public sealed partial class SharedBoss {
     foreach(var player in pipe.ClientApi.ClientManager.Players)if(player.IsInLocalScene&&player.Username!=alias&&player.PlayerObject){other=player.PlayerObject.transform.position;break;}
     var a=ScreenAt(me);var b=ScreenAt(other);var mid=(a+b)*.5f;
     float u=Mathf.Abs(ScreenAt(me+Vector3.up).y-a.y);
-    if(!photo){
+    Hands31(a,b,u);
+    {
         DrawGift28(a,b,pose,began,u);
         DrawGift28(b,a,peerPose,peerBegan,u);
     }

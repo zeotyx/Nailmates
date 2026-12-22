@@ -105,7 +105,7 @@ public sealed partial class SharedBoss {
         lastResult23=arena23.Substring(3).Replace('_',' ')+"   "+elapsed.ToString("0.0",inv)+"s   Best "+
             best.ToString("0.0",inv)+"s   Clears "+clears+(limit23==0?"":elapsed<=limit23?"   On time":"   Over time");
         PlayerPrefs.SetString("nm23.result",lastResult23);PlayerPrefs.Save();
-        Record25();Tell(lastResult23);Win26(arena23);
+        Record25();Remember31("First clear "+arena23,true);Tell(lastResult23);Win26(arena23);
         if(capture23)SaveVictory();
     }
     void Clock23(){

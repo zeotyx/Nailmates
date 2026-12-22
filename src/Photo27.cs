@@ -29,7 +29,7 @@ public sealed partial class SharedBoss {
         if(Input.GetKeyDown(KeyCode.End))pan27=Mathf.Min(4,pan27+.5f);
         if(Input.GetKeyDown(KeyCode.F))frame27=(frame27+1)%3;
         if(Input.GetKeyDown(KeyCode.H))help27=Now+4;
-        if(Input.GetKeyDown(KeyCode.V)&&Still()&&!InBossRoom()){
+        if(Input.GetKeyDown(KeyCode.V)&&peerPhoto&&Still()&&!InBossRoom()){
             int[] poses={1,2,4,0};int id=poses[pose27++%poses.Length];
             ChangePose(id);SocialSend("portrait27|"+id);
         }

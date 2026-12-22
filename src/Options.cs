@@ -11,7 +11,7 @@ public sealed partial class SharedBoss {
  if(peerWant==0)accepted=0;
  if(peerPose!=4)autoSit=false;
  if(!autoAccept||MenuActive()||book||photo||InBossRoom())return;
- if(peerWant!=0&&accepted!=peerWant&&want==0&&paired==0&&Vector2.Distance(HeroController.instance.transform.position,partnerPos)<3.5f&&
+ if(peerWant!=12&&peerWant!=16&&peerWant!=0&&accepted!=peerWant&&want==0&&paired==0&&Vector2.Distance(HeroController.instance.transform.position,partnerPos)<3.5f&&
  (peerWant==3?(down==0)!=(remoteDown==0):down==0&&remoteDown==0&&Still())){
  accepted=peerWant;RequestPair(peerWant);
  }

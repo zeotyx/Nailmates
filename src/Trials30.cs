@@ -138,7 +138,8 @@ public sealed partial class SharedBoss {
             }
             Vector2 pos=h.transform.position;
             float local=Vector2.Distance(hero.transform.position,pos),other=Vector2.Distance(partnerPos,pos);
-            if(down!=0||other+2<local)target.Value=peer;
+            if(down==0&&h==attacked31&&Now<until31)target.Value=guestHit31?peer:hero;
+            else if(down!=0||other+2<local)target.Value=peer;
             else if(local+2<other)target.Value=hero;
         }
     }

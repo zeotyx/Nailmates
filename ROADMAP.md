@@ -8,6 +8,20 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
+## 0.31.0 • Together in Hallownest
+
+Local preview on `codex/nailmates-0.31`. Use matching builds. Gameplay verification is pending.
+
+- Open **Party → Together** to assign eight wheel slots from 18 actions. Running hugs and walking require manual acceptance. Other paired gestures include forehead touch, shoulder nap, duet, nail tap and celebration.
+- Both players can enable shared photos for the session and open their cameras. The shutter starts a countdown after acknowledgment. Each PC captures its own view locally. No image is transmitted.
+- Memories lists ten recent entries per active campaign, including discoveries, first arena clears, portraits and twin seals. Open the existing album for pictures.
+- Twin seals requires both players to opt in on level ground in a linked campaign. Stand on opposite marks for 1.5 seconds to record a memory.
+- Teamwork adds a falling-partner boost, a brief rescue ward and a comfort prompt. Idle facing can be switched off.
+- Optional reconnect recovery checks the same save, partner, room and nearby terrain. It skips moving players, long gaps and boss fights. It never loads another save.
+- Challenge targeting considers recent hits. Concurrent fireballs use proximity to estimate their caster.
+
+Before release, check both roles with latency, interrupted photos, wheel navigation, scene changes, reconnect safety and concurrent spell colors. The playable sanctuary and extra minigames remain deferred.
+
 ## Status through 0.30.0
 
 The numbered research sections below describe the original goals. Older menu paths and manual pairing steps are historical. The current menu opens with F12 and groups tools under Party, Adventure, Appearance and Settings.

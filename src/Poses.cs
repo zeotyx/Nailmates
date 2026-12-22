@@ -28,7 +28,10 @@ public sealed partial class SharedBoss {
             if(sprite.spriteId!=shown){Restore();original=sprite.spriteId;}
             if(id!=4&&id!=0&&id<10)Restore();
             string clip;float f;
-            if(id==13){clip="LookDown";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*3);}
+            if(id>=15){
+                clip=id==16?"Sitting Asleep":id==17?"Sit Idle":id==18||id==19||id==20||id==22?"Airborne":id==21?"LookUp":"LookDown";
+                f=id==16||id==17?-1:Mathf.Clamp01(elapsed*3);
+            }else if(id==13){clip="LookDown";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*3);}
             else if(id==14){clip="LookUp";f=Mathf.Clamp01(Mathf.Min(elapsed,2-elapsed)*4);}
             else if(id==10){clip="Sit Idle";f=-1;}
             else if(id==11){clip="Sitting Asleep";f=-1;}
@@ -72,6 +75,12 @@ public sealed partial class SharedBoss {
                             shift=id==10?.08f*Mathf.Sin(elapsed*7):id==11?.22f+.03f*Mathf.Cos(elapsed*3):-.65f*Mathf.Abs(Mathf.Sin(elapsed*5));
                         }
                         float tilt=id==12?.21f*Mathf.Sin(elapsed*5):id==11?.16f*Mathf.Sin(elapsed*2):0;
+                        if(id>=15){
+                            float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed*3));
+                            float beat=Mathf.Sin(elapsed*5+(id==20?Mathf.PI:0));
+                            tilt=t*(id==15?.16f:id==16?.22f:id==19||id==20?.24f*beat:.05f*beat);
+                            shift=t*(id==22?-.85f*Mathf.Abs(beat):id==19||id==20?-.4f*Mathf.Max(0,beat):id==18?-.3f:.04f*beat);
+                        }
                         for(int j=0;j<v.Length;j++){
                             v[j].x=baseline[j].x-tilt*baseline[j].y;
                             v[j].y=baseline[j].y-shift+tilt*baseline[j].x;
@@ -109,10 +118,10 @@ public sealed partial class SharedBoss {
         var h=HeroController.instance;
         if(!Connected||!h){ownPose.Clear();otherPose.Clear();return;}
         var anim=h.GetComponent<tk2dSpriteAnimator>();
-        localFrame=ownPose.Paint(h.gameObject,anim,paired==9?11:paired==8?8:paired==6?12:paired==7?9:Comfort25?8:paired==2?7:Rider22?10:Sleep22?11:Carried?6:paired==5?4:Hugging?5:pose,paired>=4&&paired!=7?Rhythm26:Comfort25?Rhythm26:paired!=0?Now-pairStart:Now-began);
+        localFrame=ownPose.Paint(h.gameObject,anim,NewPair31?Pose31(false):paired==9?11:paired==8?8:paired==6?12:paired==7?9:Comfort25?8:paired==2?7:Rider22?10:Sleep22?11:Carried?6:paired==5?4:Hugging?5:pose,NewPair31?Now-pairStart:paired>=4&&paired!=7?Rhythm26:Comfort25?Rhythm26:paired!=0?Now-pairStart:Now-began);
         GameObject remote=null;
         if(Same&&(BenchTogether27||paired>=6||ComfortPeer25||paired==2||Hugging||Carrying||Mount22||paired==5||peerPose>=0&&remoteDown==0&&(peerPose==4||Now-peerBegan<2.1f)))
             foreach(var p in pipe.ClientApi.ClientManager.Players)if(p.IsInLocalScene&&p.Username!=alias){remote=p.PlayerObject;break;}
-        otherFrame=otherPose.Paint(remote,anim,BenchTogether27?4:paired==9?11:paired==8?8:paired==6?12:paired==7?9:ComfortPeer25?8:paired==2?7:Mount22?10:Sleep22?11:Carrying?6:paired==5?4:Hugging?5:peerPose,BenchTogether27?Rhythm26:paired>=4&&paired!=7?Rhythm26:ComfortPeer25?Rhythm26:paired!=0?Now-pairStart:Now-peerBegan);
+        otherFrame=otherPose.Paint(remote,anim,NewPair31?Pose31(true):BenchTogether27?4:paired==9?11:paired==8?8:paired==6?12:paired==7?9:ComfortPeer25?8:paired==2?7:Mount22?10:Sleep22?11:Carrying?6:paired==5?4:Hugging?5:peerPose,NewPair31?Now-pairStart:BenchTogether27?Rhythm26:paired>=4&&paired!=7?Rhythm26:ComfortPeer25?Rhythm26:paired!=0?Now-pairStart:Now-peerBegan);
     }
 }

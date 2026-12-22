@@ -101,6 +101,10 @@ public sealed partial class SharedBoss {
             if(root.name!="Fireball(Clone)"&&root.name!="Fireball Top(Clone)"&&root.name!="Fireball Blast(Clone)")continue;
             if(!casters30.TryGetValue(sp,out bool peer)){
                 peer=Same&&peerSpell30>localSpell30;
+                if(Same&&Mathf.Abs(peerSpell30-localSpell30)<.4f&&Now-Mathf.Max(peerSpell30,localSpell30)<1){
+                    Vector2 origin=sp.transform.position;
+                    peer=Vector2.Distance(origin,partnerPos)<Vector2.Distance(origin,hero.transform.position);
+                }
                 casters30[sp]=peer;
             }
             int theme=Part30(peer?peerLook30:look30,0);

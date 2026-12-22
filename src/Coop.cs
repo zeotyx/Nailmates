@@ -204,7 +204,7 @@ public sealed partial class SharedBoss {
     }
     void CancelTravel(){joining=false;destination="";travelStarted=false;Tell("Travel cancelled");}
     internal void CoopUpdate(){
-        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Tick29();Tick30();Rescue();
+        Stats22();Rejoin22();ExtraTick();Tick27();CampaignTick22();Bugs22();Practice22();PairTick();Pair22();Tick28();Tick29();Tick30();Tick31();Rescue();
         SocialTick();
         if(!Connected||!HeroController.instance||!GameManager.instance)return;
         var player=PlayerData.instance;
@@ -242,6 +242,7 @@ public sealed partial class SharedBoss {
     bool finishing,recovering;
     float stable;
     void Retry(){
+        Arm31();
         inventory23=false;items23="";if(kickAt>0){FinishKick();return;}if(link==null||(!recovering&&!wasConnected)||retries>=12){Leave("Room closed");return;}
         string key=link.code;bool hosting=link.host;
         if(hosting && Hosting && Connected){

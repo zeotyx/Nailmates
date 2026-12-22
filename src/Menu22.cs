@@ -42,8 +42,7 @@ public sealed partial class SharedBoss {
     void ReleaseWheel22(){
         if(wheel22){
             wheel22=false;
-            if(choice22>=0&&choice22<5)Gesture(choice22);
-            else if(choice22>=5)RequestPair(choice22-4);
+            if(choice22>=0&&choice22<8)Use31(ring31[choice22]);
         }
     }
     void Hud22(){
@@ -58,7 +57,7 @@ public sealed partial class SharedBoss {
                 var p=c+new Vector2(Mathf.Sin(a),-Mathf.Cos(a))*r;
                 var box=new Rect(p.x-r*.37f,p.y-21,r*.74f,42);
                 GUI.DrawTexture(box,BarImage("button"));
-                Label(box,actions22[i],18,i==choice22?dyes[3]:Color.white);
+                Label(box,actions31[ring31[i]],18,i==choice22?dyes[3]:Color.white);
             }
             Label(new Rect(c.x-75,c.y-16,150,32),choice22<0?"Cancel":"Release",17,dyes[1]);
         }
@@ -76,7 +75,8 @@ public sealed partial class SharedBoss {
         float s=Scale261;
         Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-462)*s,(Screen.height-460*s)/2+(y-(tab19>=11?26:0))*s,w*s,h*s);
         if(Index261(s))return;
-        if(tab19==21||tab19==22)Menu30(R,s);
+        if(tab19==23)Menu31(R,s);
+        else if(tab19==21||tab19==22)Menu30(R,s);
         else if(tab19==19||tab19==20)Menu29(R,s);
         else if(tab19==16)Gifts28(R,s);
         else if(tab19==17)Story28(R,s);
