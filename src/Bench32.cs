@@ -55,7 +55,7 @@ public sealed partial class SharedBoss {
     }
     string Context32(string fallback){
         switch(tab19){
-            case 14:return Fresh?"Both players must ready up to leave.":"Host or join from the pause menu.";
+            case 14:return Fresh?"Both players must ready up to leave.":"Choose a room when you are ready.";
             case 21:return panel30==1?"Select an effect to change its colour.":panel30==2?"Saved looks stay on this device.":panel30==3?"Adjust the nail colour on the left.":"Partner effects change only your view.";
             case 22:return "Move the masks to keep the view clear.";
             case 11:if(page23==2)return "Sharing ends when you disconnect.";break;

@@ -12,6 +12,7 @@ Keep our wallets, collections and bench choices individual. Let us send each oth
 
 Local preview on `codex/nailmates-0.32`. Both players need the same mod version.
 
+- Select Multiplayer → a shared journey → Open lobby. Once the save loads, host a private or listed room, join by code, or resume a saved room. No room starts until you choose one.
 - Open the companion menu with F12 or F11. The four categories stay centered. Widescreen menus place the actions on the left and the party on the right. Windows below 840 pixels wide or a 1.52 aspect ratio use a centered layout.
 - Party includes the lobby, friends, travel, shared photos and teamwork. The lobby wardrobe shortcut returns to the lobby.
 - Adventure includes campaign management, the journey, boss records, challenges and the local album. Use Adventure → Challenges → Godhome for trials.

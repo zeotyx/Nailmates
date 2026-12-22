@@ -51,7 +51,14 @@ public sealed partial class SharedBoss {
     }
     static readonly string[] abilities27={"hasDash","hasWalljump","hasSuperDash","hasDoubleJump","hasAcidArmour","hasDreamNail","hasShadowDash"};
     static readonly string[] names27={"Mothwing Cloak","Mantis Claw","Crystal Heart","Monarch Wings","Isma's Tear","Dream Nail","Shade Cloak"};
+    int starterSlot32,starterPage32;
     void Tick27(){
+        if(starterSlot32!=0&&Room22!="Menu_Title"&&HeroController.instance&&PlayerData.instance!=null&&Still()&&!MenuActive()){
+            if(Current22==starterSlot32&&Campaign22&&!Connected&&link==null){
+                book=true;Go261(0,6);
+            }
+            starterSlot32=0;
+        }
         if(!Fresh||!Compatible27||!HeroController.instance||PlayerData.instance==null)return;
         var p=PlayerData.instance;
         if(!lobby27&&recovering)lobby27=true;
@@ -109,7 +116,49 @@ public sealed partial class SharedBoss {
         }
         GUI.color=old;
     }
+    void StarterPage32(int page){
+        starterPage32=page;press26=false;focus26=0;roomMessage="";
+        if(page==2)codeInput="";
+    }
+    void Starter32(Func<float,float,float,float,Rect> r,float s){
+        bool Row(int i,string title)=>Choice24(r(238,127+i*46,448,42),title,.93f*s);
+        void Note(int i,string title)=>Label(r(238,127+i*46,448,42),title,17*s,dyes[1]);
+        if(link!=null||Connected||Hosting||retryCode!=null){
+            if(link!=null&&link.host&&link.ready){
+                Note(0,Now<copiedUntil?"Code copied":"Select the room code to copy it");
+                if(Row(1,link.code)){GUIUtility.systemCopyBuffer=link.code;copiedUntil=Now+2;}
+                Note(2,listed?"Listed room":"Private room");
+            }else Note(1,Fresh?"Check your partner's version":"Connecting...");
+            if(Row(4,owned?"End room":"Leave room"))Leave();
+            return;
+        }
+        if(starterPage32==0){
+            if(Row(0,"Host game")){listed=false;StarterPage32(1);}
+            if(Row(1,"Join game"))StarterPage32(2);
+            if(Campaign22&&RoomLink.Valid(resumeCode22)&&Row(2,resumeHost22?"Rehost last room":"Rejoin last room"))ResumeRoom22();
+            if(Row(3,"Change skin")){Go261(2,0);return32=1;}
+        }else if(starterPage32==1){
+            var field=r(245,127,434,42);
+            roomName=System.Text.RegularExpressions.Regex.Replace(GUI.TextField(field,roomName,18,GUIStyle.none),"[^a-zA-Z0-9 _-]","");
+            Note(0,roomName==""?"Enter room name":roomName);
+            if(Row(1,listed?"Listed room":"Private room"))listed=!listed;
+            if(Row(2,"Join fights    "+OnOff(allowFight)))allowFight=!allowFight;
+            if(Row(3,"Create room")){
+                roomName=roomName.Trim();if(roomName=="")roomName="Hallownest";
+                StartRoom(true,"");
+            }
+        }else{
+            Note(0,"Enter a room code or invite link");
+            codeInput=GUI.TextField(r(245,173,434,42),codeInput,100,GUIStyle.none);
+            Note(1,codeInput==""?"Click here to enter code":codeInput.Length>24?"Invite link":codeInput);
+            if(Row(2,"Paste from clipboard"))codeInput=(GUIUtility.systemCopyBuffer??"").Trim();
+            if(Row(3,"Join room"))StartRoom(false,codeInput.Trim());
+        }
+        if(roomMessage!="")Note(5,roomMessage);
+    }
     void Lobby27(Func<float,float,float,float,Rect> r,float s){
+        if(!Fresh||!Compatible27){Starter32(r,s);return;}
+        lobby27=true;
         if(Split32){
             bool connected=Fresh&&Compatible27;
             Label(r(238,165,448,42),connected?(peerReady?Them27+" is ready":"Waiting for "+Them27):"Waiting for a partner",19*s,Color.white);

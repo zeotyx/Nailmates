@@ -127,6 +127,7 @@ public sealed partial class SharedBoss {
     bool pausedLink24,leaving24;
     float retryLink24;
     System.Collections.IEnumerator Leave24(On.UIManager.orig_ReturnToMainMenu original,UIManager ui){
+        starterSlot32=0;
         if(leaving24)yield break;
         leaving24=true;
         try{

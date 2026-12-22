@@ -17,7 +17,17 @@ public sealed partial class SharedBoss {
             if(localize)localize.enabled=false;
             multiplayer261.GetComponentInChildren<Text>(true).text="Multiplayer";
             multiplayer261.buttonType=(MenuButton.MenuButtonType)2;
-            multiplayer261.submitAction=_=>Open24();
+            // The cloned Start button carries its original Unity click handlers.
+            // Remove them so this button can only open the co-op save screen.
+            var clonedButton=multiplayer261.GetComponent<Button>();
+            if(clonedButton){
+                clonedButton.onClick=new Button.ButtonClickedEvent();
+                clonedButton.onClick.AddListener(()=>{if(!menu24)Open24();});
+            }
+            multiplayer261.submitAction=_=>{
+                if(menu24)return;
+                Open24();
+            };
             var rows=new MenuButton[]{b.startButton,multiplayer261,b.optionsButton,b.achievementsButton,b.extrasButton,b.quitButton};
             for(int i=0;i<rows.Length;i++){
                 ((RectTransform)rows[i].transform).anchoredPosition=play.anchoredPosition+step*(.92f*i);

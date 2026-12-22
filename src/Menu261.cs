@@ -13,7 +13,7 @@ public sealed partial class SharedBoss {
     void Go261(int category,int section=-1){
         pane31=0;panel30=0;pane29=0;opened27=Now;bind=-1;press26=false;focus26=0;
         DropImage26();
-        return32=0;nav32=category;group32=-1;category261=category;section261=section;
+        starterPage32=0;return32=0;nav32=category;group32=-1;category261=category;section261=section;
         if(section<0)return;
         Locate32(category*100+section);
         var route=sections261[category][section];
@@ -27,6 +27,7 @@ public sealed partial class SharedBoss {
         book=!book;Go261(-1);
     }
     void Back261(){
+        if(section261>=0&&tab19==14&&starterPage32!=0){StarterPage32(0);return;}
         if(tab19==23&&pane31!=0){pane31=0;focus26=0;return;}
         if(tab19==21&&section261>=0&&panel30!=0){Panel30(0);return;}
         if(tab19==19&&section261>=0&&pane29!=0){Page29(0);return;}
@@ -44,7 +45,7 @@ public sealed partial class SharedBoss {
         var groups=root?null:groups32[nav32];
         var group=group32<0?null:groups[group32];
         string title=root?"Nailmates":leaf?sections261[category261][section261].title:group!=null?group.name:categories261[nav32];
-        if(leaf&&tab19==14)title=Plain(Hosting?roomName:otherServer,24);
+        if(leaf&&tab19==14&&(Fresh||Hosting))title=Plain(Hosting?roomName:otherServer,24);
         if(string.IsNullOrWhiteSpace(title))title="Lobby";
         string parent=root?"":group==null?"Nailmates":leaf&&group.ids.Length>1?group.name:categories261[nav32];
         if(parent==title)parent=categories261[nav32];

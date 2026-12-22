@@ -49,7 +49,7 @@ public sealed partial class SharedBoss {
         });
     }
     void Continue24(int slot){
-        Resume22(slot);menu24=false;loading24=false;message24="";
+        Resume22(slot);starterSlot32=slot;menu24=false;loading24=false;message24="";
         GameManager.instance.ContinueGame();
     }
     void Recover24(int slot){
@@ -175,14 +175,14 @@ public sealed partial class SharedBoss {
             var c=R(255,y,0,0).center;
             Ornament261(c,s);
         }
-        Label(R(25,28,460,38),"Multiplayer",30*s,Color.white);
-        Label(R(26,69,458,28),"Choose a journey",16*s,dyes[1]);
+        Label(R(25,28,460,38),"Hallownest",30*s,Color.white);
+        Label(R(26,69,458,28),"Choose a shared journey",16*s,dyes[1]);
         if(preview25!=0){
             int slot=preview25;
             Label(R(25,114,460,40),names24[slot],23*s,Color.white);
             Label(R(22,169,466,36),summaries25[slot],18*s,dyes[1]);
             Label(R(22,216,466,36),looks25[slot],17*s,Color.white);
-            if(Choice24(R(55,276,400,48),"Continue together",s)&&!loading24)Launch24(slot);
+            if(Choice24(R(55,276,400,48),"Open lobby",s)&&!loading24)Launch24(slot);
             if(!loading24&&message24==""&&!File.Exists(Path.Combine(Folder22(slot),"trial"))){
                 if(Choice24(R(55,326,400,38),"Copy to a free challenge slot",s*.8f))Copy29(slot);
             }else Label(R(26,326,458,36),message24,15*s,dyes[1]);
@@ -200,7 +200,7 @@ public sealed partial class SharedBoss {
                 else{selected24=i;message24="Creates a separate slot. Solo save stays intact.";}
             }
         }
-        Label(R(26,322,458,38),message24==""?"Paired journeys reconnect and save on exit":message24,16*s,dyes[1]);
+        Label(R(26,322,458,38),message24==""?"Choose a journey to host or join":message24,16*s,dyes[1]);
         if(Choice24(R(130,369,250,42),"Back",s*.86f)&&!loading24){menu24=false;selected24=0;}
         return true;
     }
