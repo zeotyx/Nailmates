@@ -13,16 +13,10 @@ public sealed partial class SharedBoss {
             if(Row(1,"Horizontal offset    "+offsetX30+"%"))offsetX30=offsetX30==0?(hudPlace22==1?10:-10):Math.Abs(offsetX30)>=100?0:offsetX30+Math.Sign(offsetX30)*10;
             if(Row(2,"Vertical offset    "+offsetY30+"%"))offsetY30=offsetY30==0?(hudPlace22==2?-10:10):Math.Abs(offsetY30)>=100?0:offsetY30+Math.Sign(offsetY30)*10;
             if(Row(3,"Reset position"))offsetX30=offsetY30=0;
-            if(!Fresh){Note(5,"Connect to request a partner inventory");return;}
-            if(Row(4,inventory23?"Stop sharing my inventory":Now<bagUntil30?"Allow inventory request":"Share my inventory this session")){
-                inventory23=!inventory23;bagUntil30=0;next19=0;
-                if(!inventory23)All19("bag23|off");
-            }
-            if(Now<itemsUntil23)Note(5,items23);
-            else if(Now<requestDue30)Note(5,"Request sent");
-            else if(Row(5,"Ask to see partner inventory")){Send30("bag|request");requestDue30=Now+15;}
-            Note(6,"Geo, grubs, essence and keys only");return;
+            Note(5,"Set the screen corner in Display");
+            return;
         }
+        if(!Split32){
         var p=r(462,y+58,0,0).center;
         if(Event.current.type==EventType.Repaint){
             float pulse=reduce22?.5f:.5f+.5f*Mathf.Sin(Now*2);
@@ -39,6 +33,7 @@ public sealed partial class SharedBoss {
         PreviewSkin(r(404,y-3,116,110),skin);
         Ornament261(r(462,y+106,0,0).center,s*(.63f+.24f*open));
         y+=117;
+        }else y+=63;
         if(panel30==0){
             if(Row(0,"Choose effects"))Panel30(1);
             if(Row(1,"Saved looks    "+(preset23+1)+" / 3"))Panel30(2);

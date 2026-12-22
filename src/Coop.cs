@@ -261,27 +261,17 @@ public sealed partial class SharedBoss {
         if(id<0)id=skin;
         var h=HeroController.instance;if(!h)return;
         var sprite=h.GetComponent<tk2dSprite>();if(!sprite)return;
-        var animator=h.GetComponent<tk2dSpriteAnimator>();
-        var clip=animator?animator.GetClipByName("Idle"):null;
-        var def=sprite.CurrentSprite;
-        if(clip!=null && clip.frames.Length>0){
-            var frame=clip.frames[seated&&reduce22?0:(int)(Now*Mathf.Max(1f,clip.fps))%clip.frames.Length];
-            def=frame.spriteCollection.spriteDefinitions[frame.spriteId];
-        }
-        var uv=def.uvs;if(uv==null||uv.Length<4)return;
-        var tex=id==0?sprite.GetComponent<Renderer>().sharedMaterial.mainTexture:sheets[id];
+        var renderer=sprite.GetComponent<Renderer>();
+        if(!renderer||!renderer.sharedMaterial)return;
+        var tex=id==0?renderer.sharedMaterial.mainTexture:sheets[id];
         if(!tex)return;
-        Vector2 a=uv[2],b=uv[3],c=uv[0];
-        float w=box.width,hgt=box.height;
-        bool rot=Mathf.Abs(b.y-a.y)>Mathf.Abs(b.x-a.x);
-        float ratio=Vector2.Distance(b,a)/Mathf.Max(.0001f,Vector2.Distance(c,a));
-        if(w/hgt>ratio)w=hgt*ratio;else hgt=w/ratio;
-        var center=seated?new Vector2(box.center.x,box.yMax-hgt*.5f):box.center+Vector2.up*(Mathf.Sin(Now*2.7f)*box.height*.04f);
-        var saved=GUI.matrix;
-        if(rot)GUIUtility.RotateAroundPivot(90,center);
-        Rect src=rot?new Rect(a.x,b.y,c.x-a.x,a.y-b.y):new Rect(a.x,a.y,b.x-a.x,c.y-a.y);
-        float width=rot?hgt:w,height=rot?w:hgt;
-        GUI.DrawTextureWithTexCoords(new Rect(center.x-width/2,center.y-height/2,width,height),tex,src);
-        GUI.matrix=saved;
+        // Upright atlas portraits used in the original waystation artwork.
+        // Coordinates in the artwork are top-down, Unity UVs start at the bottom.
+        Rect tile=id==2?new Rect(3832,127,68,108):new Rect(3761,123,69,112);
+        float ratio=tile.width/tile.height;
+        float hgt=Mathf.Min(box.height,box.width/ratio),w=hgt*ratio;
+        var center=seated?new Vector2(box.center.x,box.yMax-hgt*.5f):box.center+Vector2.up*(reduce22?0:Mathf.Sin(Now*2.7f)*box.height*.025f);
+        var src=new Rect(tile.x/4096f,1-tile.yMax/4096f,tile.width/4096f,tile.height/4096f);
+        GUI.DrawTextureWithTexCoords(new Rect(center.x-w/2,center.y-hgt/2,w,hgt),tex,src);
     }
 }

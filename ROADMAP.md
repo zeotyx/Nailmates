@@ -8,6 +8,17 @@ We want to explore independently, meet up easily and see the same fight on both 
 
 Keep our wallets, collections and bench choices individual. Let us send each other gifts deliberately. Give our multiplayer adventure its own save, with a way back if something goes wrong. Make it easy to see what we can do together, especially in combat. Keep the silver ornament, give the menus room to breathe and let us play without memorizing shortcuts.
 
+## 0.32.0 • Benchside
+
+Local preview on `codex/nailmates-0.32`. Both players need the same mod version.
+
+- Open the companion menu with F12 or F11. The four categories stay centered. Widescreen menus place the actions on the left and the party on the right. Windows below 840 pixels wide or a 1.52 aspect ratio use a centered layout.
+- Party includes the lobby, friends, travel, shared photos and teamwork. The lobby wardrobe shortcut returns to the lobby.
+- Adventure includes campaign management, the journey, boss records, challenges and the local album. Use Adventure → Challenges → Godhome for trials.
+- Appearance includes the wardrobe, nail and Soul effects, titles and gestures. Skin previews use upright portraits from the skin sheets.
+- Settings → Display and privacy separates partner mask placement from sharing inventory. Experimental modifiers stay under Settings → Experiments.
+- No installer or public release for this branch. Hardware controller, large text and narrow-window testing remain open.
+
 ## 0.31.0 • Together in Hallownest
 
 Local preview on `codex/nailmates-0.31`. Use matching builds. Gameplay verification is pending.

@@ -5,7 +5,9 @@ using System.IO;
 public sealed partial class SharedBoss {
     int focus26,count26,total26;
     bool pad26,press26;
+    Vector3 lastMouse32;
     void Pad26(){
+        if((Input.mousePosition-lastMouse32).sqrMagnitude>4){pad26=false;lastMouse32=Input.mousePosition;}
         if(bind>=0)return;
         if(Room22!="Menu_Title"&&Input.GetKeyDown(KeyCode.JoystickButton9)){
             Toggle261();pad26=true;focus26=0;press26=false;return;
@@ -87,7 +89,7 @@ public sealed partial class SharedBoss {
             if(Row(0,"Companion    "+pets26[pet26])){pet26=(pet26+1)%4;next26=0;}
             if(Row(1,"Lift and catch    "+(help26?(peerHelp26?"Together":"Waiting"):"Off"))){help26=!help26;next26=0;}
             if(Row(2,"Share map    "+(discover?(otherDiscover?"Together":"Waiting"):"Off"))){discover=!discover;next19=0;}
-            Text(3,"Challenge rules   /   Adventure   /   Godhome");
+            Text(3,"Challenge rules   /   Adventure   /   Challenges   /   Godhome");
             if(!Same&&Fresh&&Dream26(partnerRoom)){
                 if(Row(4,confirmRoom==partnerRoom?"Confirm   "+Fare+" Geo":"Follow dream   "+Fare+" Geo")){
                     if(CanTravel())RequestTravel();else Tell("Waiting for a safe entrance");
@@ -136,8 +138,9 @@ public sealed partial class SharedBoss {
             }else Text(2,"Waiting for a dream invitation");
             Text(4,"Both players choose to enter");
         }else{
-            if(memory26)GUI.DrawTexture(r(237,132,450,205),memory26,ScaleMode.ScaleToFit);
-            else Text(1,"Turn on Victory album in Together");
+            if(Split32&&memory26)Text(1,"Your photo album");
+            else if(memory26)GUI.DrawTexture(r(237,132,450,205),memory26,ScaleMode.ScaleToFit);
+            else Text(1,"Capture a portrait in Party / Together");
             if(ActionButton(r(228,350,112,40),"<",s))Browse26(-1);
             if(ActionButton(r(580,350,112,40),">",s))Browse26(1);
             Label(r(344,346,230,44),memory26?(album26+1)+"  /  "+photos26.Length:"No memories yet",17*s,dyes[1]);

@@ -151,7 +151,9 @@ public sealed partial class SharedBoss {
         Label(new Rect(r.x+24*s,r.y,r.width-48*s,r.height),text,(hover?22:21)*s,hover?Color.white:new Color(.89f,.92f,.97f));
         if(hover){
             foreach(int d in new[]{-1,1}){
-                Vector2 c=r.center+Vector2.right*d*(r.width*.5f-12*s);
+                float span=0;foreach(char ch in text)span+=Advance(ch);
+                float edge=Mathf.Min(r.width*.5f-11*s,(span*(book?1.06f:1f)+span*.15f*text22)*12*s+25*s);
+                Vector2 c=r.center+Vector2.right*d*edge;
                 Vector2 tip=c-Vector2.right*d*10*s;
                 for(int j=-1;j<=1;j++)Stroke(tip,c+new Vector2(6*d,j*5)*s,1.3f*s,Color.white);
             }

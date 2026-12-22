@@ -108,7 +108,7 @@ public sealed partial class SharedBoss {
  var a=c+new Vector2(side*.22f,-.2f)*u;Stroke(a,tip,u*.09f,dye);}
  }
  void ExtraDraw(){
- if(photo||HallGame30)return;
+ if(!book&&(photo||HallGame30))return;
  if(!hide22&&!book&&Connected&&Same&&!MenuActive()&&HeroController.instance&&Camera.main&&!MapOpen&&Event.current.type==EventType.Repaint){
  Vector3 me=HeroController.instance.transform.position, other=smooth22;
  if(!reduce22&&peerFlair>=2){int j=0;foreach(var w in tracks){var col=dyes[peerTint];col.a=++j*.05f;Stroke(ScreenAt(w),ScreenAt(w+Vector3.up*.08f),j*.42f,col);}}
@@ -119,18 +119,18 @@ public sealed partial class SharedBoss {
  if(!book&&Now<chatEnd)Label(new Rect(0,Screen.height*.72f,Screen.width,26),line,17,Color.white);
  if(!book&&Now<pinEnd)Label(new Rect(0,Screen.height*.78f,Screen.width,24),"Meet at "+pin,16,dyes[3]);
  if(!book)return;
- float s=Scale261;
- Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-225)*1.27f*s,(Screen.height-460*s)/2+(y*1.19f-12)*s,w*1.27f*s,h*1.14f*s);
+ float s=Unit32;
+ Rect R(float x,float y,float w,float h)=>new Rect(Left32+(x-225)*1.27f*s,(Screen.height-460*s)/2+(y*1.19f-12)*s,w*1.27f*s,h*1.14f*s);
  bool B(int i,string title)=>ActionButton(R(38,77+i*36,374,34),title,s*.88f);
  string Edit(int i,string value,int n){var box=R(68,81+i*36,314,26);GUI.DrawTexture(box,BarImage("button"));var v=Plain(GUI.TextField(box,value,n,GUIStyle.none),n);Label(box,v==""?(tab19==0?"Write a message":tab19==1?"Nickname":"My objective"):v,16*s,Color.white);return v;}
  switch(tab19){
  case 0:
- if(B(6,"Auto-accept gestures     "+OnOff(autoAccept))){autoAccept=!autoAccept;Save19();}
  draft=Edit(0,draft,64);if(B(1,"Send message"))Chat19();
  if(B(2,"Pin my room"))Ping19();
  if(B(3,"Invite partner here"))All19("come|1");
  if(inviteEnd>Now&&B(4,(confirmRoom==partnerRoom&&confirmUntil>Now?"Confirm":"Travel")+" - "+Fare+" Geo"))RequestTravel();
  if(B(5,"Share explored rooms   "+OnOff(discover))){discover=!discover;next19=0;}
+ if(B(6,"Auto-accept gestures     "+OnOff(autoAccept))){autoAccept=!autoAccept;Save19();}
  if(inviteEnd<=Now)Label(R(40,224,370,24),line,15*s,dyes[1]);break;
  case 1:
  nick=Edit(0,nick,14);if(B(1,"Name   "+new[]{"Silver","Frost","Rose","Amber"}[tint]))tint=(tint+1)%4;

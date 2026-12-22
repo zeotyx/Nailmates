@@ -31,7 +31,7 @@ public sealed partial class SharedBoss {
         if(a.Length<4)return;
         if(a[2]=="look"){PeerLook30(a);return;}
         if(a[2]=="fx"){PeerFx30(a);return;}
-        if(a[2]=="bag"&&Fresh&&Now>=askDue30){askDue30=Now+15;bagUntil30=Now+15;Tell("Inventory request   /   HUD and privacy");return;}
+        if(a[2]=="bag"&&Fresh&&Now>=askDue30){askDue30=Now+15;bagUntil30=Now+15;Tell("Inventory request   /   Display and privacy   /   Partner inventory");return;}
         if(!Running29||a[3]!=Stage29)return;
         if(a[2]=="guard"&&mode29==12&&Hosting&&a.Length==5&&int.TryParse(a[4],out int hits)&&hits>=0&&hits<=guardHits30)guardHits30=hits;
         if(Hosting)return;

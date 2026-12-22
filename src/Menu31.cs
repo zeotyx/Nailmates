@@ -24,7 +24,7 @@ public sealed partial class SharedBoss {
         }else if(pane31==2){
             for(int i=0;i<5;i++)Note(i,Identity24(local24)?PlayerPrefs.GetString(LogKey31+(notesPage31*5+i),i==0?"No memories here yet":""):i==0?"Open a linked save":"");
             if(Row(5,notesPage31==0?"Older entries":"Recent entries"))notesPage31=1-notesPage31;
-            if(Row(6,"Open photo album"))Go261(2,4);
+            if(Row(6,"Open photo album")){Go261(2,4);return32=2;}
         }else{
             if(peerWant>=10&&want==0){
                 if(Row(0,"Accept    "+PairName31(peerWant))){Toggle261();RequestPair(peerWant);return;}

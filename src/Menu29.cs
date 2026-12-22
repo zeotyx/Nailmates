@@ -37,7 +37,7 @@ public sealed partial class SharedBoss {
         if(!HallReady29||bosses29.Count==0){
             Note(0,"Hall of Gods");Line(1);
             Note(2,Profile29?"Meet in the Hall on two challenge saves.":"Multiplayer   /   Choose your campaign");
-            Note(3,Profile29?"Both players need Nailmates 0.31.":"Copy it to a free challenge slot first.");
+            Note(3,Profile29?"Both players need Nailmates 0.32.":"Copy it to a free challenge slot first.");
             if(Row(6,"Godhome settings"))Page29(3);
             return;
         }

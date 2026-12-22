@@ -110,6 +110,15 @@ public sealed partial class SharedBoss {
         GUI.color=old;
     }
     void Lobby27(Func<float,float,float,float,Rect> r,float s){
+        if(Split32){
+            bool connected=Fresh&&Compatible27;
+            Label(r(238,165,448,42),connected?(peerReady?Them27+" is ready":"Waiting for "+Them27):"Waiting for a partner",19*s,Color.white);
+            if(connected){
+                if(Choice24(r(265,219,394,50),myReady?"Cancel ready":"Ready up",s)){ToggleReady();sent=0;}
+                if(Choice24(r(265,276,394,46),"Change skin",.92f*s)){Go261(2,0);return32=1;}
+            }else Label(r(235,224,454,44),"Pause to host or join a room",18*s,dyes[1]);
+            return;
+        }
         // The illustration is 576 x 224. The seat runs along y = 142.
         var scene=r(174,100,576,224);
         GUI.DrawTexture(scene,BarImage("waystation"));

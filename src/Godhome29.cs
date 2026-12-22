@@ -116,7 +116,7 @@ public sealed partial class SharedBoss {
                 if(route.Count==0||m>=4&&m!=13&&route.Count!=1||(m==2||m==3||m==13)&&route.Count>5||m==8&&route[0]!="GG_Radiance"||m==9&&route[0]!="GG_Ghost_No_Eyes"||Tag29(route)!=a[6]){Tell("Different unlocked bosses");return;}
                 mode29=m;rules29=a[5];route29.Clear();route29.AddRange(route);
                 proposal29=key;expires29=Now+45;accepted29=false;result29="";Page29(0);
-                Tell("Godhome invitation   •   Adventure / Godhome");
+                Tell("Godhome invitation   •   Adventure / Challenges / Godhome");
             }else if(proposal29!=""&&key==proposal29){
                 if(op=="cancel")proposal29="";
                 else if(op=="yes"&&Hosting)Start29(key);

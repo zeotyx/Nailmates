@@ -72,8 +72,8 @@ public sealed partial class SharedBoss {
         }
     }
     void Menu22(){
-        float s=Scale261;
-        Rect R(float x,float y,float w,float h)=>new Rect(Screen.width*.5f+(x-462)*s,(Screen.height-460*s)/2+(y-(tab19>=11?26:0))*s,w*s,h*s);
+        float s=Unit32;
+        Rect R(float x,float y,float w,float h)=>new Rect(Left32+(x-462)*s,(Screen.height-460*s)/2+(y-(tab19>=11?26:0))*s,w*s,h*s);
         if(Index261(s))return;
         if(tab19==23)Menu31(R,s);
         else if(tab19==21||tab19==22)Menu30(R,s);
@@ -128,5 +128,6 @@ public sealed partial class SharedBoss {
             }
         }else if(tab19==10)Comfort22((i,title)=>ActionButton(R(216,78+i*49,492,44),title,s*.87f));
         else ExtraDraw();
+        Footer32(s);
     }
 }

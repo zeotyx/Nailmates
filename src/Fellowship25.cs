@@ -169,7 +169,7 @@ public sealed partial class SharedBoss {
                 else if(Do(i+1,"Wear   "+names[i])){custom23=true;rgb23=colors[i];WritePrefs23();PlayerPrefs.Save();Tell(names[i]);}
             }
             Line(4,Quality25());
-            if(Do(5,"Return to party"))Go261(0,0);
+            if(Do(5,"Return to party"))Go261(0);
         }
     }
 }

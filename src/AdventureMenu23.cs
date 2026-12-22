@@ -29,14 +29,15 @@ public sealed partial class SharedBoss {
             GUI.DrawTexture(rect(642,242,48,116),Texture2D.whiteTexture);GUI.color=old;
             break;
         case 2:
-            if(Row(0,"Partner HUD size    "+sizes23[scale23]+"%"))scale23=(scale23+1)%sizes23.Length;
-            if(Row(1,"Share my inventory    "+OnOff(inventory23))){
-                inventory23=!inventory23;next19=0;
+            if(!Fresh){Text(2,"Connect to request a partner inventory");return;}
+            if(Row(1,inventory23?"Stop sharing my inventory":Now<bagUntil30?"Allow inventory request":"Share my inventory this session")){
+                inventory23=!inventory23;bagUntil30=0;next19=0;
                 if(!inventory23)All19("bag23|off");
             }
-            Text(2,"Shares Geo, grubs, essence and keys until you leave.");
-            Text(3,Now<bagUntil30?"Partner asks to see your inventory":"Partner inventory");
-            Text(4,Fresh&&Now<itemsUntil23?items23:"Private");
+            if(Now<itemsUntil23)Text(2,items23);
+            else if(Now<requestDue30)Text(2,"Request sent");
+            else if(Row(2,"Ask to see partner inventory")){Send30("bag|request");requestDue30=Now+15;}
+            Text(3,"Geo, grubs, essence and keys only");
             break;
         case 3:
             if(Row(0,"Next time goal    "+(target23==0?"Off":limits23[target23]+" seconds")))target23=(target23+1)%limits23.Length;
